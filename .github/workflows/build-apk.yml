@@ -20,11 +20,26 @@ jobs:
         with:
           gradle-version: 8.11.1
 
-      - name: Construiește APK-ul de debug
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Pregătește cheia de semnare
+        env:
+          KEYSTORE_B64: ${{ secrets.SSCANER_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::Lipsește secretul SSCANER_KEYSTORE_B64. APK-ul va fi semnat cu cheia de debug și NU va putea face update peste versiunile semnate cu cheia de release."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/sscaner-release.jks"
+          echo "SSCANER_KEYSTORE_PATH=$RUNNER_TEMP/sscaner-release.jks" >> "$GITHUB_ENV"
+
+      - name: Construiește APK-ul de release
+        env:
+          SSCANER_KEYSTORE_PASSWORD: ${{ secrets.SSCANER_KEYSTORE_PASSWORD }}
+          SSCANER_KEY_ALIAS: ${{ secrets.SSCANER_KEY_ALIAS }}
+          SSCANER_KEY_PASSWORD: ${{ secrets.SSCANER_KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon -PversionCode=${{ github.run_number }}
 
       - name: Încarcă APK-ul
         uses: actions/upload-artifact@v4
         with:
-          name: sscaner-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: sscaner-${{ github.run_number }}
+          path: app/build/outputs/apk/release/app-release.apk

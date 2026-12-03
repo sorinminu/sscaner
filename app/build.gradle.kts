@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Cheia de release vine din variabile de mediu (în CI din secrete GitHub).
+// Fără ele, release-ul e semnat cu cheia de debug, ca să rămână buildable local.
+val releaseKeystorePath: String? = System.getenv("SSCANER_KEYSTORE_PATH")
+
 android {
     namespace = "ro.sorin.sscaner"
     compileSdk = 35
@@ -12,13 +16,30 @@ android {
         applicationId = "ro.sorin.sscaner"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // Trebuie să crească la fiecare build distribuit, altfel Android nu acceptă update-ul.
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = "0.1.0"
+    }
+
+    signingConfigs {
+        if (releaseKeystorePath != null) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("SSCANER_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SSCANER_KEY_ALIAS")
+                keyPassword = System.getenv("SSCANER_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (releaseKeystorePath != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
