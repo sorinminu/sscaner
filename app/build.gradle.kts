@@ -51,4 +51,7 @@ dependencies {
 
     // Scanner cu detectare automată a marginilor și corecția perspectivei
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
+
+    // Unirea PDF-urilor când adaugi pagini la un document existent
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
 }
