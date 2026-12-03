@@ -127,8 +127,9 @@ fun SscanerApp(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onScan,
-                text = { Text("Scanează") },
-            )
+            ) {
+                Text("Scanează")
+            }
         },
     ) { padding ->
         if (docs.isEmpty()) {
