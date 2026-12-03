@@ -15,8 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -145,8 +146,11 @@ private fun BrowserScreen(activity: MainActivity) {
         },
         floatingActionButton = {
             if (selected.isEmpty() && !searching) {
-                ExtendedFloatingActionButton(onClick = { activity.startScan() }) {
-                    Text("Scanează")
+                ExtendedFloatingActionButton(
+                    onClick = { activity.startScan() },
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+                ) {
+                    Text("Scanează", style = MaterialTheme.typography.labelLarge)
                 }
             }
         },
@@ -295,12 +299,12 @@ private fun ItemCard(
 ) {
     val version = activity.version
     val cardColors = if (selected) {
-        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     } else {
         CardDefaults.cardColors()
     }
 
-    Card(
+    OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
@@ -309,7 +313,8 @@ private fun ItemCard(
         Column(modifier = Modifier.padding(16.dp)) {
             when (item) {
                 is StoreItem.Folder -> {
-                    Text("📁 ${item.name}", style = MaterialTheme.typography.titleMedium)
+                    Text("FOLDER", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(item.name, style = MaterialTheme.typography.titleMedium)
                     if (subtitle != null) {
                         Text(subtitle, style = MaterialTheme.typography.bodySmall)
                     }
@@ -485,7 +490,7 @@ private fun PageRow(activity: MainActivity, doc: StoreItem.Document, index: Int,
         }
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 "Pagina ${index + 1} din $count",

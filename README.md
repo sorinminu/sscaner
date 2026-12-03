@@ -23,3 +23,7 @@ Versiunea 0.1.0: scanare cu ML Kit Document Scanner, listă de documente, partaj
 - `app/src/main/java/ro/sorin/sscaner/MainActivity.kt`: interfața Compose și fluxul de scanare.
 - `app/src/main/java/ro/sorin/sscaner/DocumentStore.kt`: salvarea, listarea și ștergerea PDF-urilor în memoria aplicației.
 - `app/src/main/res/xml/file_paths.xml`: permite partajarea fișierelor prin FileProvider.
+
+## Fonturi
+
+Newsreader și Inter, licențiate sub SIL Open Font License 1.1 (vezi `licenses/`).
