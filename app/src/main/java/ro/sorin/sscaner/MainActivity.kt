@@ -5,49 +5,44 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.Composable
 import androidx.core.content.FileProvider
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanner
+import androidx.lifecycle.lifecycleScope
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanner
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+
+    lateinit var store: DocumentStore
+        private set
+
+    /** Folderul afișat acum. */
+    var folder by mutableStateOf<File?>(null)
+        private set
+
+    /** Documentul deschis în editorul de pagini, sau null dacă e afișată lista. */
+    var preview by mutableStateOf<StoreItem.Document?>(null)
+
+    /** Se incrementează la fiecare schimbare, ca să reîmprospăteze UI-ul. */
+    var version by mutableStateOf(0)
+        private set
 
     private val scanner: GmsDocumentScanner by lazy {
         val options = GmsDocumentScannerOptions.Builder()
@@ -59,87 +54,82 @@ class MainActivity : ComponentActivity() {
         GmsDocumentScanning.getClient(options)
     }
 
-    private val rootDir: File by lazy { DocumentStore.root(this) }
-
-    // Starea ecranului: folderul curent, lista din el și ce se adaugă la scanare.
-    private var currentFolder by mutableStateOf<File?>(null)
-    private var items by mutableStateOf<List<StoreItem>>(emptyList())
-
-    // Folderul în care ajunge scanarea în curs, fixat la pornirea scanerului.
     private var scanFolder: File? = null
-    private var scanAppendTarget: StoreItem.Document? = null
+    private var scanTarget: StoreItem.Document? = null
 
     private val scanLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
         if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
 
-        val pdfUri = GmsDocumentScanningResult
-            .fromActivityResultIntent(result.data)
-            ?.pdf
-            ?.uri
-        if (pdfUri == null) {
+        val uri = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pdf?.uri
+        if (uri == null) {
             toast("Scanerul nu a returnat niciun document")
             return@registerForActivityResult
         }
 
-        val append = scanAppendTarget
-        val ok = if (append != null) {
-            DocumentStore.appendPages(this, append, pdfUri)
+        val target = scanTarget
+        val doc = if (target != null) {
+            target.takeIf { store.appendPages(it, uri) }
         } else {
-            val folder = scanFolder ?: rootDir
-            DocumentStore.importFromUri(this, pdfUri, folder) != null
+            store.importFromUri(uri, scanFolder ?: store.root)
         }
-        toast(if (ok) "Document salvat" else "Nu am putut salva documentul")
-        reload()
+        toast(if (doc != null) "Document salvat" else "Nu am putut salva documentul")
+        refresh()
+        doc?.let { reindex(it) }
+    }
+
+    private val backupPicker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch(Dispatchers.IO) {
+            val ok = store.importBackup(uri)
+            withContext(Dispatchers.Main) {
+                toast(if (ok) "Backup restaurat" else "Backupul nu a putut fi restaurat")
+                refresh()
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PDFBoxResourceLoader.init(applicationContext)
-        currentFolder = rootDir
-        reload()
-
+        store = DocumentStore(this)
+        folder = store.root
         setContent {
-            SscanerApp(
-                folder = currentFolder ?: rootDir,
-                rootDir = rootDir,
-                list = items,
-                onOpenFolder = { folder -> navigate(folder) },
-                onGoUp = ::goUp,
-                onScan = ::startScan,
-                onCreateFolder = ::createFolder,
-                onShare = ::shareDoc,
-                onAddPages = ::startAddPages,
-                onDelete = ::deleteItem,
-            )
+            SscanerTheme {
+                AppRoot(activity = this)
+            }
         }
     }
 
-    private fun reload() {
-        val folder = currentFolder ?: rootDir
-        items = DocumentStore.list(folder)
+    // --- Navigare ---
+
+    fun openFolder(target: File) {
+        folder = target
     }
 
-    private fun navigate(folder: File) {
-        currentFolder = folder
-        reload()
+    fun goUp() {
+        val current = folder ?: return
+        if (current != store.root) folder = current.parentFile
     }
 
-    private fun goUp() {
-        val parent = currentFolder?.parentFile
-        if (parent != null && currentFolder != rootDir) navigate(parent)
+    fun refresh() {
+        version++
     }
 
-    private fun startScan() {
-        scanFolder = currentFolder ?: rootDir
-        scanAppendTarget = null
+    // --- Scanare ---
+
+    fun startScan() {
+        scanFolder = folder ?: store.root
+        scanTarget = null
         launchScanner()
     }
 
-    private fun startAddPages(doc: StoreItem.Document) {
-        scanFolder = currentFolder ?: rootDir
-        scanAppendTarget = doc
+    fun startAddPages(doc: StoreItem.Document) {
+        scanFolder = folder ?: store.root
+        scanTarget = doc
         launchScanner()
     }
 
@@ -153,14 +143,33 @@ class MainActivity : ComponentActivity() {
             }
     }
 
-    private fun createFolder(name: String): Boolean {
-        val parent = currentFolder ?: rootDir
-        val created = DocumentStore.createFolder(parent, name) != null
-        if (created) reload() else toast("Nu am putut crea folderul (nume gol sau deja existent)")
+    // --- Operații pe elemente ---
+
+    fun createFolder(name: String): Boolean {
+        val created = store.createFolder(folder ?: store.root, name) != null
+        if (created) refresh() else toast("Nu am putut crea folderul (nume gol sau deja existent)")
         return created
     }
 
-    private fun shareDoc(doc: StoreItem.Document) {
+    fun renameItem(item: StoreItem, name: String): Boolean {
+        val ok = store.rename(item, name)
+        if (ok) refresh() else toast("Nu am putut redenumi (nume gol sau deja existent)")
+        return ok
+    }
+
+    fun moveItems(items: List<StoreItem>, target: File) {
+        val moved = items.count { store.move(it, target) }
+        toast(if (moved == items.size) "Mutat" else "Mutat $moved din ${items.size}")
+        refresh()
+    }
+
+    fun deleteItems(items: List<StoreItem>) {
+        val deleted = items.count { store.delete(it) }
+        toast(if (deleted == items.size) "Șters" else "Șters $deleted din ${items.size}")
+        refresh()
+    }
+
+    fun shareDoc(doc: StoreItem.Document) {
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", doc.file)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
@@ -170,8 +179,53 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent.createChooser(send, "Trimite documentul"))
     }
 
-    private fun deleteItem(item: StoreItem) {
-        if (DocumentStore.delete(item)) reload() else toast("Nu am putut șterge")
+    // --- Editarea paginilor ---
+
+    /** Rulează o operație pe PDF în fundal, apoi reîmprospătează și reindexează textul. */
+    fun runPageEdit(doc: StoreItem.Document, block: () -> Boolean) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val ok = block()
+            withContext(Dispatchers.Main) {
+                if (!ok) toast("Operația nu a reușit")
+                refresh()
+            }
+            if (ok) reindexInternal(doc)
+        }
+    }
+
+    private fun reindex(doc: StoreItem.Document) {
+        lifecycleScope.launch(Dispatchers.IO) { reindexInternal(doc) }
+    }
+
+    private fun reindexInternal(doc: StoreItem.Document) {
+        val text = runCatching { PdfOps.ocr(doc.file) }.getOrDefault("")
+        store.setOcrText(doc, text)
+    }
+
+    // --- Backup ---
+
+    fun exportBackup() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val out = File(cacheDir, "sscaner_backup.zip")
+            val ok = store.exportBackup(out)
+            withContext(Dispatchers.Main) {
+                if (!ok) {
+                    toast("Backupul nu a putut fi creat")
+                    return@withContext
+                }
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", out)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/zip"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(send, "Salvează backupul"))
+            }
+        }
+    }
+
+    fun pickBackup() {
+        backupPicker.launch(arrayOf("application/zip", "application/octet-stream"))
     }
 
     private fun toast(text: String) {
@@ -179,165 +233,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SscanerApp(
-    folder: File,
-    rootDir: File,
-    list: List<StoreItem>,
-    onOpenFolder: (File) -> Unit,
-    onGoUp: () -> Unit,
-    onScan: () -> Unit,
-    onCreateFolder: (String) -> Boolean,
-    onShare: (StoreItem.Document) -> Unit,
-    onAddPages: (StoreItem.Document) -> Unit,
-    onDelete: (StoreItem) -> Unit,
-) {
-    val isRoot = folder == rootDir
-    var showNewFolder by remember { mutableStateOf(false) }
-
-    BackHandler(enabled = !isRoot) { onGoUp() }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(if (isRoot) "SSCANER" else folder.name) },
-                navigationIcon = {
-                    if (!isRoot) {
-                        TextButton(onClick = onGoUp) { Text("Înapoi") }
-                    }
-                },
-                actions = {
-                    TextButton(onClick = { showNewFolder = true }) { Text("Folder nou") }
-                },
-            )
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onScan) {
-                Text("Scanează")
-            }
-        },
-    ) { padding ->
-        if (list.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("Nimic încă aici", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Apasă Scanează ca să adaugi un document, sau creează un folder nou.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(list, key = { it.file.absolutePath }) { item ->
-                    when (item) {
-                        is StoreItem.Folder -> FolderCard(
-                            folder = item,
-                            onOpen = { onOpenFolder(item.file) },
-                            onDelete = { onDelete(item) },
-                        )
-                        is StoreItem.Document -> DocCard(
-                            doc = item,
-                            onShare = { onShare(item) },
-                            onAddPages = { onAddPages(item) },
-                            onDelete = { onDelete(item) },
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    if (showNewFolder) {
-        NewFolderDialog(
-            onDismiss = { showNewFolder = false },
-            onCreate = { name ->
-                if (onCreateFolder(name)) showNewFolder = false
-            },
-        )
-    }
-}
-
-@Composable
-private fun NewFolderDialog(
-    onDismiss: () -> Unit,
-    onCreate: (String) -> Unit,
-) {
-    var name by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Folder nou") },
-        text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                singleLine = true,
-                label = { Text("Nume folder") },
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = { onCreate(name) }) { Text("Creează") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
-        },
+fun SscanerTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
+        content = content,
     )
-}
-
-@Composable
-private fun FolderCard(
-    folder: StoreItem.Folder,
-    onOpen: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("📁 ${folder.name}", style = MaterialTheme.typography.titleMedium)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onDelete) { Text("Șterge") }
-                TextButton(onClick = onOpen) { Text("Deschide") }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DocCard(
-    doc: StoreItem.Document,
-    onShare: () -> Unit,
-    onAddPages: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale("ro"))
-        .format(Date(doc.modifiedAt))
-
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(doc.name, style = MaterialTheme.typography.titleMedium)
-            Text(date, style = MaterialTheme.typography.bodySmall)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onDelete) { Text("Șterge") }
-                TextButton(onClick = onAddPages) { Text("Adaugă pagini") }
-                TextButton(onClick = onShare) { Text("Partajează") }
-            }
-        }
-    }
 }

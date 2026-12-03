@@ -54,4 +54,7 @@ dependencies {
 
     // Unirea PDF-urilor când adaugi pagini la un document existent
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
+    // OCR pentru căutarea după conținutul documentelor
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }
