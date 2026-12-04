@@ -1351,7 +1351,13 @@ private fun PageRow(
         }
     }
 
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    val cardShape = RoundedCornerShape(12.dp)
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(2.dp, cardShape),
+        shape = cardShape,
+    ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 "Pagina ${index + 1} din $count",
