@@ -132,6 +132,13 @@ private fun BrowserScreen(activity: MainActivity) {
                                     },
                                 )
                                 DropdownMenuItem(
+                                    text = { Text("Reindexează textul (OCR)") },
+                                    onClick = {
+                                        menuOpen = false
+                                        activity.reindexAll()
+                                    },
+                                )
+                                DropdownMenuItem(
                                     text = { Text("Restaurează backup") },
                                     onClick = {
                                         menuOpen = false

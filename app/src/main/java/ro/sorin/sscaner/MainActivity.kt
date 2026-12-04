@@ -188,6 +188,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Reindexează textul tuturor documentelor, util pentru cele scanate înainte de OCR. */
+    fun reindexAll() {
+        toast("Reindexez documentele…")
+        lifecycleScope.launch(Dispatchers.IO) {
+            val docs = store.allDocuments()
+            docs.forEach { reindexInternal(it) }
+            withContext(Dispatchers.Main) {
+                toast("Gata: ${docs.size} documente indexate")
+                refresh()
+            }
+        }
+    }
+
     private fun reindex(doc: StoreItem.Document) {
         lifecycleScope.launch(Dispatchers.IO) { reindexInternal(doc) }
     }
