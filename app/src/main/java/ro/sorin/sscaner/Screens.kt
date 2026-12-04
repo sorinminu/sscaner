@@ -817,6 +817,7 @@ private fun ItemCard(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     TextButton(onClick = { activity.startAddPages(item) }) { Text("Adaugă pagini") }
+                    TextButton(onClick = { activity.openDoc(item) }) { Text("Deschide") }
                     TextButton(onClick = { activity.shareDoc(item) }) { Text("Partajează") }
                 }
             }
@@ -1126,10 +1127,17 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                     TextButton(onClick = { activity.toggleFavorite(doc) }) {
                         Text(if (favorite) "★" else "☆")
                     }
-                    TextButton(onClick = { activity.shareDoc(doc) }) { Text("Partajează") }
+                    TextButton(onClick = { activity.openDoc(doc) }) { Text("Deschide") }
                     Box {
                         TextButton(onClick = { menuOpen = true }) { Text("Mai mult") }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Partajează") },
+                                onClick = {
+                                    menuOpen = false
+                                    activity.shareDoc(doc)
+                                },
+                            )
                             DropdownMenuItem(
                                 text = { Text("Filtru: gri") },
                                 onClick = {

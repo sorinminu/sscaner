@@ -354,6 +354,22 @@ class MainActivity : FragmentActivity() {
         externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul")) }
     }
 
+    /** Deschide documentul cu o aplicație de vizualizare PDF instalată pe telefon. */
+    fun openDoc(doc: StoreItem.Document) {
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", doc.file)
+        val view = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/pdf")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        externalLaunch {
+            try {
+                startActivity(Intent.createChooser(view, "Deschide cu"))
+            } catch (e: android.content.ActivityNotFoundException) {
+                toast("Nu există o aplicație pentru PDF pe telefon")
+            }
+        }
+    }
+
     // --- Editarea paginilor ---
 
     /** Rulează o operație pe PDF în fundal, apoi reîmprospătează și reindexează textul. */
