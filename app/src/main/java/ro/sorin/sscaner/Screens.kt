@@ -529,7 +529,6 @@ private fun BrowserScreen(activity: MainActivity) {
                     }
                 }
             }
-            }
         }
     }
 
