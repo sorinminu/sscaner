@@ -354,6 +354,11 @@ class MainActivity : FragmentActivity() {
         externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul")) }
     }
 
+    /** Deschide un link în browser, fără să ceară din nou amprenta la întoarcere. */
+    fun openUrl(url: String) {
+        externalLaunch { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+    }
+
     /** Deschide documentul cu o aplicație de vizualizare PDF instalată pe telefon. */
     fun openDoc(doc: StoreItem.Document) {
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", doc.file)

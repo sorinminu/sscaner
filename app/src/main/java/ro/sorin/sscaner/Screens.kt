@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -94,6 +95,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -168,6 +170,11 @@ private fun LockScreen(activity: MainActivity) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsScreen(activity: MainActivity) {
+    var legal by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -218,9 +225,76 @@ private fun SettingsScreen(activity: MainActivity) {
                 ChoiceButton("Luminoasă", activity.themeMode == "light") { activity.setTheme("light") }
                 ChoiceButton("Întunecată", activity.themeMode == "dark") { activity.setTheme("dark") }
             }
+
+            Spacer(Modifier.weight(1f))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    "SSCANER $version · Dezvoltat de Minu Sorin",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.Center) {
+                    TextButton(onClick = { legal = "privacy" }) {
+                        Text("Confidențialitate", style = MaterialTheme.typography.labelSmall)
+                    }
+                    TextButton(onClick = { legal = "terms" }) {
+                        Text("Termeni și condiții", style = MaterialTheme.typography.labelSmall)
+                    }
+                    TextButton(onClick = { activity.openUrl("https://github.com/sorinminu") }) {
+                        Text("GitHub", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
         }
     }
+
+    legal?.let { kind ->
+        AlertDialog(
+            onDismissRequest = { legal = null },
+            title = { Text(if (kind == "privacy") "Confidențialitate" else "Termeni și condiții") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        if (kind == "privacy") PRIVACY_TEXT else TERMS_TEXT,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { legal = null }) { Text("Închide") }
+            },
+        )
+    }
 }
+
+private const val PRIVACY_TEXT = """SSCANER nu colectează, nu trimite și nu partajează date personale. Nu cere cont și nu afișează reclame.
+
+Documentele, miniaturile, textul recunoscut (OCR) și setările rămân pe telefonul tău. Recunoașterea textului se face pe dispozitiv.
+
+Exportul, partajarea și backup-ul se fac doar când apeși tu butonul, iar fișierul îl trimiți tu prin meniul Android.
+
+Blocarea cu amprentă folosește sistemul Android. Aplicația nu primește și nu păstrează datele biometrice.
+
+Ștergerea: ștergi documentele din aplicație sau dezinstalezi aplicația, ceea ce șterge toate datele ei.
+
+Contact: minusorin@gmail.com"""
+
+private const val TERMS_TEXT = """Prin folosirea SSCANER accepți aceste condiții.
+
+1. Aplicația este oferită gratuit, „așa cum este”, fără garanții de niciun fel.
+
+2. Ești responsabil pentru documentele tale și pentru copiile de siguranță. Fă backup periodic din meniul cu trei puncte, „Exportă backup”.
+
+3. Dezvoltatorul nu răspunde pentru pierderi de date, documente incorecte sau daune rezultate din folosirea aplicației.
+
+4. Nu folosi aplicația pentru conținut ilegal sau pentru a încălca drepturile altora.
+
+5. Funcțiile pot fi modificate sau actualizate în orice moment.
+
+6. Pentru întrebări: minusorin@gmail.com."""
 
 @Composable
 private fun SettingSwitch(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
