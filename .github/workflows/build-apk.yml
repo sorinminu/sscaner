@@ -36,10 +36,19 @@ jobs:
           SSCANER_KEYSTORE_PASSWORD: ${{ secrets.SSCANER_KEYSTORE_PASSWORD }}
           SSCANER_KEY_ALIAS: ${{ secrets.SSCANER_KEY_ALIAS }}
           SSCANER_KEY_PASSWORD: ${{ secrets.SSCANER_KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon -PversionCode=${{ github.run_number }}
+        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon -PversionCode=${{ github.run_number }}
+
+      - name: Afișează permisiunile din manifestul final
+        run: grep -o 'uses-permission[^/]*' app/build/intermediates/merged_manifests/release/AndroidManifest.xml || echo "Fără permisiuni"
 
       - name: Încarcă APK-ul
         uses: actions/upload-artifact@v4
         with:
           name: sscaner-${{ github.run_number }}
           path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Încarcă pachetul AAB pentru Play Store
+        uses: actions/upload-artifact@v4
+        with:
+          name: sscaner-aab-${{ github.run_number }}
+          path: app/build/outputs/bundle/release/app-release.aab

@@ -18,7 +18,7 @@ android {
         targetSdk = 35
         // Trebuie să crească la fiecare build distribuit, altfel Android nu acceptă update-ul.
         versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     signingConfigs {
