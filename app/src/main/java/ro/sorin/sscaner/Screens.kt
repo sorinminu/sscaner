@@ -720,7 +720,8 @@ private fun ItemTile(
         colors = cardColors,
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
-            ItemPreview(item = item, modifier = Modifier.fillMaxWidth().aspectRatio(0.72f))
+            val previewRatio = if (item is StoreItem.Folder) 2.6f else 0.72f
+            ItemPreview(item = item, modifier = Modifier.fillMaxWidth().aspectRatio(previewRatio))
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -755,14 +756,14 @@ private fun FolderGlyph(modifier: Modifier) {
             val stroke = 2.dp.toPx()
             drawRect(
                 color = color,
-                topLeft = Offset(0f, size.height * 0.22f),
-                size = Size(size.width, size.height * 0.68f),
+                topLeft = Offset(0f, size.height * 0.30f),
+                size = Size(size.width, size.height * 0.62f),
                 style = Stroke(stroke),
             )
             drawRect(
                 color = color,
-                topLeft = Offset(0f, size.height * 0.10f),
-                size = Size(size.width * 0.42f, size.height * 0.16f),
+                topLeft = Offset(0f, size.height * 0.14f),
+                size = Size(size.width * 0.36f, size.height * 0.20f),
                 style = Stroke(stroke),
             )
         },
