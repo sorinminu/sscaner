@@ -42,3 +42,20 @@ internal val EyeIcon: ImageVector by lazy {
         fill = SolidColor(Color.Black),
     ).build()
 }
+
+/** Pagină cu contur, pentru extragerea unei singure pagini. */
+internal val ExtractIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "SscanerExtract",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).addPath(
+        pathData = addPathNodes(
+            "M5,2 L14,2 L19,7 L19,22 L5,22 Z M7,4.5 L7,19.5 L17,19.5 L17,8.5 L12.5,4.5 Z",
+        ),
+        pathFillType = PathFillType.EvenOdd,
+        fill = SolidColor(Color.Black),
+    ).build()
+}

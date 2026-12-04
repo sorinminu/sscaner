@@ -45,6 +45,11 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -1217,13 +1222,17 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
             TopAppBar(
                 title = { Text(doc.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    TextButton(onClick = { activity.preview = null }) { Text("Înapoi") }
+                    IconButton(onClick = { activity.preview = null }) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Înapoi")
+                    }
                 },
                 actions = {
                     TextButton(onClick = { activity.toggleFavorite(doc) }) {
                         Text(if (favorite) "★" else "☆")
                     }
-                    TextButton(onClick = { activity.openDoc(doc) }) { Text("Deschide") }
+                    IconButton(onClick = { activity.openDoc(doc) }) {
+                        Icon(EyeIcon, contentDescription = "Deschide")
+                    }
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Filled.MoreVert, contentDescription = "Mai mult")
@@ -1362,28 +1371,25 @@ private fun PageRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                TextButton(
+                IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.movePage(doc.file, index, index - 1) } },
                     enabled = index > 0,
-                ) { Text("Sus") }
-                TextButton(
+                ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Sus") }
+                IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.movePage(doc.file, index, index + 1) } },
                     enabled = index < count - 1,
-                ) { Text("Jos") }
-                TextButton(
+                ) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Jos") }
+                IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.rotatePage(doc.file, index) } },
-                ) { Text("Rotește") }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                TextButton(onClick = onSign) { Text("Semnează") }
-                TextButton(onClick = { activity.extractPage(doc, index) }) { Text("Extrage") }
-                TextButton(
+                ) { Icon(Icons.Filled.Refresh, contentDescription = "Rotește") }
+                IconButton(onClick = onSign) { Icon(Icons.Filled.Edit, contentDescription = "Semnează") }
+                IconButton(onClick = { activity.extractPage(doc, index) }) {
+                    Icon(ExtractIcon, contentDescription = "Extrage")
+                }
+                IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.deletePage(doc.file, index) } },
                     enabled = count > 1,
-                ) { Text("Șterge") }
+                ) { Icon(Icons.Filled.Delete, contentDescription = "Șterge") }
             }
         }
     }
