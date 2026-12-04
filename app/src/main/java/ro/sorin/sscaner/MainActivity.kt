@@ -201,13 +201,28 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** După scanare: indexează textul și, dacă numele e automat, îl înlocuiește cu unul din OCR. */
     private fun reindex(doc: StoreItem.Document) {
-        lifecycleScope.launch(Dispatchers.IO) { reindexInternal(doc) }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val text = reindexInternal(doc)
+            if (doc.name.startsWith("Scan_")) autoRename(doc, text)
+        }
     }
 
-    private fun reindexInternal(doc: StoreItem.Document) {
+    private fun reindexInternal(doc: StoreItem.Document): String {
         val text = runCatching { PdfOps.ocr(doc.file) }.getOrDefault("")
         store.setOcrText(doc, text)
+        return text
+    }
+
+    private suspend fun autoRename(doc: StoreItem.Document, text: String) {
+        val suggested = DocumentNamer.suggest(text) ?: return
+        // Dacă numele există deja în folder, adaugă un număr la sfârșit
+        val renamed = (0..20).any { attempt ->
+            val candidate = if (attempt == 0) suggested else "$suggested ($attempt)"
+            store.rename(doc, candidate)
+        }
+        if (renamed) withContext(Dispatchers.Main) { refresh() }
     }
 
     // --- Backup ---
