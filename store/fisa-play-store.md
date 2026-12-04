@@ -42,7 +42,7 @@ Ai nevoie de un link public către store/politica-confidentialitate.md (după ce
 - Aplicația partajează date cu terți? **Nu**
 - Datele sunt criptate în tranzit? **Nu se aplică** (aplicația nu trimite date)
 - Utilizatorii pot cere ștergerea datelor? **Da, prin dezinstalare sau ștergerea documentelor din aplicație**
-- Aplicația are permisiunea INTERNET? Verifică în log-ul CI, pasul „Afișează permisiunile”. Dacă apare, răspunsul de mai sus rămâne valabil doar dacă aplicația nu trimite date; în caz de dubiu, scrie-mi.
+- Permisiuni în manifestul final (verificat în CI): USE_BIOMETRIC, USE_FINGERPRINT, ACCESS_NETWORK_STATE și INTERNET. Nu apare CAMERA. INTERNET vine din bibliotecile adăugate (nu din codul aplicației), iar codul SSCANER nu trimite niciun document sau date pe rețea. Răspunsurile de mai sus rămân valabile, dar Google poate cere să explici permisiunea INTERNET în formular.
 
 ## Chestionar de conținut (IARC)
 Nu conține violență, conținut sexual, limbaj ofensator, droguri sau jocuri de noroc. Răspunsurile sunt negative la toate, rezultatul așteptat fiind categoria pentru toate vârstele.

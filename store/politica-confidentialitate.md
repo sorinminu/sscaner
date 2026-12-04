@@ -5,7 +5,7 @@ Ultima actualizare: [DATA]
 SSCANER („aplicația”) este dezvoltată de [NUME DEZVOLTATOR]. Această politică explică ce date sunt prelucrate când folosești aplicația.
 
 ## Pe scurt
-- Aplicația nu colectează, nu trimite și nu partajează date personale.
+- Aplicația nu colectează, nu trimite și nu partajează date personale. Codul aplicației nu trimite date pe internet; permisiunea de rețea din manifest vine din bibliotecile folosite.
 - Nu cere cont și nu folosește analize, reclame sau urmărire.
 - Documentele scanate, miniaturile, indexul de text și setările sunt salvate doar pe telefonul tău.
 
