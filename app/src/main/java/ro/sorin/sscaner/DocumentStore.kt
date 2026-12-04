@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.multipdf.PDFMergerUtility
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
@@ -14,6 +15,28 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+
+enum class SortMode { NAME, DATE }
+
+/** Starea unui document în afara PDF-ului: favorit și etichete. */
+data class DocMeta(val favorite: Boolean = false, val tags: List<String> = emptyList()) {
+    fun toJson(): String = JSONObject()
+        .put("fav", favorite)
+        .put("tags", JSONArray(tags))
+        .toString()
+
+    companion object {
+        fun fromJson(raw: String): DocMeta {
+            if (raw.isBlank()) return DocMeta()
+            return runCatching {
+                val json = JSONObject(raw)
+                val arr = json.optJSONArray("tags")
+                val tags = (0 until (arr?.length() ?: 0)).map { arr!!.getString(it) }
+                DocMeta(json.optBoolean("fav", false), tags)
+            }.getOrDefault(DocMeta())
+        }
+    }
+}
 
 /** Un element din listă: fie un folder, fie un PDF. */
 sealed interface StoreItem {
@@ -34,19 +57,21 @@ sealed interface StoreItem {
 
 /**
  * Folderele și PDF-urile sunt în filesDir/documents.
- * Textul recunoscut (OCR) e ținut separat, într-un index JSON ascuns, cheiat după calea relativă.
+ * Textul OCR și metadatele (favorit, etichete) sunt în indexuri JSON ascunse,
+ * cheiate după calea relativă a documentului.
  */
 class DocumentStore(context: Context) {
 
     private val app = context.applicationContext
     val root: File = File(app.filesDir, "documents").apply { mkdirs() }
-    private val index = OcrIndex(File(root, ".index/ocr.json"))
+    private val ocr = PathIndex(File(root, ".index/ocr.json"))
+    private val meta = PathIndex(File(root, ".index/meta.json"))
     private val nameFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
 
     fun rel(file: File): String = file.relativeTo(root).invariantSeparatorsPath
 
-    /** Conținutul unui folder: foldere întâi, apoi PDF-uri, cele mai noi primele. */
-    fun list(folder: File): List<StoreItem> {
+    /** Conținutul unui folder: foldere întâi, apoi PDF-uri. Favoritele sunt primele. */
+    fun list(folder: File, sort: SortMode): List<StoreItem> {
         val children = folder.listFiles().orEmpty().filter { !it.name.startsWith(".") }
         val folders = children
             .filter { it.isDirectory }
@@ -54,9 +79,27 @@ class DocumentStore(context: Context) {
             .map { StoreItem.Folder(it) }
         val docs = children
             .filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) }
-            .sortedByDescending { it.lastModified() }
             .map { StoreItem.Document(it) }
+            .sortedWith(
+                compareByDescending<StoreItem.Document> { getMeta(it).favorite }
+                    .thenBy { if (sort == SortMode.NAME) it.name.lowercase() else "" }
+                    .thenByDescending { if (sort == SortMode.DATE) it.modifiedAt else 0L }
+            )
         return folders + docs
+    }
+
+    /** Drumul de la rădăcină până la folderul curent, pentru breadcrumb. */
+    fun crumbs(folder: File): List<Pair<String, File>> {
+        val result = mutableListOf("Rădăcină" to root)
+        val path = rel(folder)
+        if (path.isNotEmpty()) {
+            var acc = root
+            path.split('/').forEach { segment ->
+                acc = File(acc, segment)
+                result += segment to acc
+            }
+        }
+        return result
     }
 
     fun allFolders(): List<File> =
@@ -69,6 +112,21 @@ class DocumentStore(context: Context) {
             .filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) && !rel(it).startsWith(".") }
             .map { StoreItem.Document(it) }
             .toList()
+
+    fun recents(count: Int): List<StoreItem.Document> =
+        allDocuments().sortedByDescending { it.modifiedAt }.take(count)
+
+    fun getMeta(doc: StoreItem.Document): DocMeta = DocMeta.fromJson(meta.get(rel(doc.file)))
+
+    fun setFavorite(doc: StoreItem.Document, favorite: Boolean) {
+        meta.put(rel(doc.file), getMeta(doc).copy(favorite = favorite).toJson())
+    }
+
+    fun setTags(doc: StoreItem.Document, tags: List<String>) {
+        meta.put(rel(doc.file), getMeta(doc).copy(tags = tags).toJson())
+    }
+
+    fun setOcrText(doc: StoreItem.Document, text: String) = ocr.put(rel(doc.file), text)
 
     fun createFolder(parent: File, name: String): File? {
         val clean = sanitize(name)
@@ -117,6 +175,33 @@ class DocumentStore(context: Context) {
         }
     }
 
+    /** Combină mai multe documente într-unul nou. Originalele rămân neschimbate. */
+    fun combine(docs: List<StoreItem.Document>, folder: File): StoreItem.Document? {
+        val out = uniqueDocFile(folder, "Combinat")
+        return try {
+            val merger = PDFMergerUtility()
+            merger.destinationFileName = out.absolutePath
+            docs.forEach { merger.addSource(it.file) }
+            merger.mergeDocuments(MemoryUsageSetting.setupTempFileOnly())
+            ocr.put(rel(out), docs.joinToString("\n") { ocr.get(rel(it.file)) })
+            StoreItem.Document(out)
+        } catch (e: Exception) {
+            out.delete()
+            null
+        }
+    }
+
+    /** Numele de fișier liber în folder: adaugă (2), (3) etc. dacă există deja. */
+    fun uniqueDocFile(folder: File, base: String): File {
+        var candidate = File(folder, "$base.pdf")
+        var i = 2
+        while (candidate.exists()) {
+            candidate = File(folder, "$base ($i).pdf")
+            i++
+        }
+        return candidate
+    }
+
     fun rename(item: StoreItem, newName: String): Boolean {
         val clean = sanitize(newName)
         if (clean.isEmpty()) return false
@@ -136,29 +221,33 @@ class DocumentStore(context: Context) {
         if (src.isDirectory && dst.canonicalPath.startsWith(src.canonicalPath + File.separator)) return false
         val oldKey = rel(src)
         if (!src.renameTo(dst)) return false
-        index.renamePrefix(oldKey, rel(dst))
+        ocr.renamePrefix(oldKey, rel(dst))
+        meta.renamePrefix(oldKey, rel(dst))
         return true
     }
 
     fun delete(item: StoreItem): Boolean {
         val key = rel(item.file)
         val ok = item.file.deleteRecursively()
-        if (ok) index.removePrefix(key)
+        if (ok) {
+            ocr.removePrefix(key)
+            meta.removePrefix(key)
+        }
         return ok
     }
 
+    /** Caută după nume, text OCR sau etichetă. */
     fun search(query: String): List<StoreItem.Document> {
         val q = query.trim()
         if (q.isEmpty()) return emptyList()
-        return allDocuments().filter {
-            it.name.contains(q, ignoreCase = true) ||
-                index.get(rel(it.file)).contains(q, ignoreCase = true)
+        return allDocuments().filter { doc ->
+            doc.name.contains(q, ignoreCase = true) ||
+                ocr.get(rel(doc.file)).contains(q, ignoreCase = true) ||
+                getMeta(doc).tags.any { it.contains(q, ignoreCase = true) }
         }
     }
 
-    fun setOcrText(doc: StoreItem.Document, text: String) = index.put(rel(doc.file), text)
-
-    /** Arhivează tot conținutul (PDF-uri, foldere și indexul) într-un ZIP. */
+    /** Arhivează tot conținutul (PDF-uri, foldere și indexurile) într-un ZIP. */
     fun exportBackup(out: File): Boolean = try {
         ZipOutputStream(out.outputStream().buffered()).use { zip ->
             root.walkTopDown().filter { it.isFile }.forEach { f ->
@@ -200,8 +289,8 @@ class DocumentStore(context: Context) {
     private fun newDocName(): String = "Scan_${nameFormat.format(Date())}.pdf"
 }
 
-/** Index JSON: calea relativă a documentului -> textul recunoscut. */
-private class OcrIndex(private val file: File) {
+/** Index JSON: calea relativă a documentului -> o valoare de tip text. */
+private class PathIndex(private val file: File) {
 
     private val map: MutableMap<String, String> = load()
 
@@ -214,8 +303,8 @@ private class OcrIndex(private val file: File) {
     fun get(key: String): String = map[key].orEmpty()
 
     @Synchronized
-    fun put(key: String, text: String) {
-        map[key] = text
+    fun put(key: String, value: String) {
+        map[key] = value
         save()
     }
 

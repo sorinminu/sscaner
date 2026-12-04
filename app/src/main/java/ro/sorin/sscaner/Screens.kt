@@ -1,30 +1,54 @@
 package ro.sorin.sscaner
 
 import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint as AndroidPaint
+import android.graphics.Path as AndroidPath
+import android.util.LruCache
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -36,10 +60,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -47,11 +85,149 @@ import java.util.Locale
 
 @Composable
 fun AppRoot(activity: MainActivity) {
-    val doc = activity.preview
-    if (doc != null) {
-        PageEditorScreen(activity, doc)
-    } else {
-        BrowserScreen(activity)
+    val dark = when (activity.themeMode) {
+        "dark" -> true
+        "light" -> false
+        else -> isSystemInDarkTheme()
+    }
+    SscanerTheme(dark = dark) {
+        val doc = activity.preview
+        when {
+            !activity.unlocked -> LockScreen(activity)
+            activity.showSettings -> SettingsScreen(activity)
+            doc != null -> PageEditorScreen(activity, doc)
+            else -> BrowserScreen(activity)
+        }
+    }
+}
+
+/** Miniaturi ale primei pagini, păstrate în memorie ca să nu le randezi la fiecare derulare. */
+private object ThumbCache {
+    private val cache = LruCache<String, Bitmap>(60)
+
+    fun get(file: File): Bitmap? {
+        val key = "${file.absolutePath}:${file.lastModified()}"
+        cache.get(key)?.let { return it }
+        val bitmap = runCatching { PdfOps.renderPage(file, 0, 240) }.getOrNull() ?: return null
+        cache.put(key, bitmap)
+        return bitmap
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Blocare și setări
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun LockScreen(activity: MainActivity) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("SSCANER", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Documentele sunt blocate.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(24.dp))
+        Button(onClick = { activity.authenticate() }) {
+            Text("Deblochează")
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsScreen(activity: MainActivity) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Setări") },
+                navigationIcon = {
+                    TextButton(onClick = { activity.showSettings = false }) { Text("Înapoi") }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            SettingSwitch(
+                title = "Redenumire automată după OCR",
+                subtitle = "Scanările noi primesc un nume din text",
+                checked = activity.autoRename,
+                onChange = { activity.setAutoRename(it) },
+            )
+            SettingSwitch(
+                title = "Vizualizare în grilă",
+                subtitle = null,
+                checked = activity.gridView,
+                onChange = { activity.setGrid(it) },
+            )
+            SettingSwitch(
+                title = "Blocare cu amprentă",
+                subtitle = "Cere amprenta la deschidere și după ce ieși din aplicație",
+                checked = activity.lockEnabled,
+                onChange = { activity.setLock(it) },
+            )
+
+            Spacer(Modifier.height(16.dp))
+            Text("Sortare", style = MaterialTheme.typography.labelLarge)
+            Row {
+                ChoiceButton("După dată", activity.sortMode == SortMode.DATE) { activity.setSort(SortMode.DATE) }
+                ChoiceButton("După nume", activity.sortMode == SortMode.NAME) { activity.setSort(SortMode.NAME) }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Text("Temă", style = MaterialTheme.typography.labelLarge)
+            Row {
+                ChoiceButton("Sistem", activity.themeMode == "system") { activity.setTheme("system") }
+                ChoiceButton("Luminoasă", activity.themeMode == "light") { activity.setTheme("light") }
+                ChoiceButton("Întunecată", activity.themeMode == "dark") { activity.setTheme("dark") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingSwitch(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun ChoiceButton(label: String, selected: Boolean, onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -66,6 +242,7 @@ private fun BrowserScreen(activity: MainActivity) {
     val current = activity.folder ?: store.root
     val version = activity.version
     val isRoot = current == store.root
+    val sort = activity.sortMode
 
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
@@ -75,10 +252,14 @@ private fun BrowserScreen(activity: MainActivity) {
     var renaming by remember { mutableStateOf<StoreItem?>(null) }
     var deleting by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
     var moving by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
+    var tagging by remember { mutableStateOf<StoreItem.Document?>(null) }
 
-    val items = remember(current, version) { store.list(current) }
+    val folderItems = remember(current, version, sort) { store.list(current, sort) }
     val results = remember(query, version) { store.search(query) }
-    val selectedItems = items.filter { it.file.absolutePath in selected }
+    val recents = remember(version, isRoot) { if (isRoot) store.recents(6) else emptyList() }
+    val crumbs = remember(current, version) { store.crumbs(current) }
+    val selectedItems = folderItems.filter { it.file.absolutePath in selected }
+    val selectedDocs = selectedItems.filterIsInstance<StoreItem.Document>()
 
     BackHandler(enabled = selected.isNotEmpty() || searching || !isRoot) {
         when {
@@ -104,12 +285,33 @@ private fun BrowserScreen(activity: MainActivity) {
                             TextButton(onClick = { renaming = selectedItems.first() }) { Text("Redenumește") }
                         }
                         TextButton(onClick = { moving = selectedItems }) { Text("Mută") }
+                        if (selectedDocs.size >= 2 && selectedDocs.size == selectedItems.size) {
+                            TextButton(onClick = {
+                                activity.combineDocs(selectedDocs)
+                                selected = emptySet()
+                            }) { Text("Combină") }
+                        }
+                        if (selectedDocs.isNotEmpty()) {
+                            val allFavorite = selectedDocs.all { store.getMeta(it).favorite }
+                            TextButton(onClick = { activity.setFavoriteFor(selectedDocs, !allFavorite) }) {
+                                Text(if (allFavorite) "Nefavorit" else "Favorit")
+                            }
+                        }
+                        if (selectedDocs.size == 1 && selectedItems.size == 1) {
+                            TextButton(onClick = { tagging = selectedDocs.first() }) { Text("Etichete") }
+                        }
                         TextButton(onClick = { deleting = selectedItems }) { Text("Șterge") }
                     },
                 )
             } else {
                 TopAppBar(
-                    title = { Text(if (isRoot) "SSCANER" else current.name) },
+                    title = {
+                        Text(
+                            if (isRoot) "SSCANER" else current.name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     navigationIcon = {
                         if (!isRoot) {
                             TextButton(onClick = { activity.goUp() }) { Text("Înapoi") }
@@ -122,29 +324,52 @@ private fun BrowserScreen(activity: MainActivity) {
                         }) { Text(if (searching) "Închide" else "Caută") }
                         if (!searching) {
                             TextButton(onClick = { showNewFolder = true }) { Text("Folder nou") }
-                            TextButton(onClick = { menuOpen = true }) { Text("Mai mult") }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text("Exportă backup") },
-                                    onClick = {
-                                        menuOpen = false
-                                        activity.exportBackup()
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Reindexează textul (OCR)") },
-                                    onClick = {
-                                        menuOpen = false
-                                        activity.reindexAll()
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Restaurează backup") },
-                                    onClick = {
-                                        menuOpen = false
-                                        activity.pickBackup()
-                                    },
-                                )
+                            Box {
+                                TextButton(onClick = { menuOpen = true }) { Text("Mai mult") }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(if (activity.gridView) "Vizualizare: listă" else "Vizualizare: grilă") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.setGrid(!activity.gridView)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(if (sort == SortMode.DATE) "Sortare: după nume" else "Sortare: după dată") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.setSort(if (sort == SortMode.DATE) SortMode.NAME else SortMode.DATE)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Reindexează textul (OCR)") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.reindexAll()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Setări") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.showSettings = true
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Exportă backup") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.exportBackup()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Restaurează backup") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.pickBackup()
+                                        },
+                                    )
+                                }
                             }
                         }
                     },
@@ -163,23 +388,62 @@ private fun BrowserScreen(activity: MainActivity) {
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (!searching) {
+                BreadcrumbRow(crumbs = crumbs, onOpen = { activity.openFolder(it) })
+            }
+            if (activity.ocrRunning > 0) {
+                OcrStatus()
+            }
             if (searching) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
-                    label = { Text("Caută după nume sau text") },
+                    label = { Text("Caută după nume, text sau etichetă") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
                 )
             }
+            if (!searching && recents.isNotEmpty()) {
+                RecentsRow(recents = recents, onOpen = { activity.preview = it })
+            }
 
-            val list: List<StoreItem> = if (searching) results else items
+            val list: List<StoreItem> = if (searching) results else folderItems
             if (list.isEmpty()) {
-                EmptyState(searching = searching, hasQuery = query.isNotBlank())
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    EmptyState(searching = searching, hasQuery = query.isNotBlank())
+                }
+            } else if (activity.gridView && !searching) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    gridItems(list, key = { it.file.absolutePath }) { item ->
+                        val isSelected = item.file.absolutePath in selected
+                        ItemTile(
+                            activity = activity,
+                            item = item,
+                            selected = isSelected,
+                            onClick = {
+                                handleClick(activity, item, selected) { selected = it }
+                            },
+                            onLongClick = { selected = selected + item.file.absolutePath },
+                        )
+                    }
+                }
             } else {
                 LazyColumn(
+                    modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -187,27 +451,19 @@ private fun BrowserScreen(activity: MainActivity) {
                         val isSelected = item.file.absolutePath in selected
                         val subtitle = if (searching) {
                             store.rel(item.file).substringBeforeLast('/', "")
-                        } else null
+                        } else {
+                            null
+                        }
                         ItemCard(
                             activity = activity,
                             item = item,
                             subtitle = subtitle,
                             selected = isSelected,
                             onClick = {
-                                when {
-                                    selected.isNotEmpty() -> {
-                                        selected = if (isSelected) {
-                                            selected - item.file.absolutePath
-                                        } else {
-                                            selected + item.file.absolutePath
-                                        }
-                                    }
-                                    item is StoreItem.Folder -> activity.openFolder(item.file)
-                                    item is StoreItem.Document -> activity.preview = item
-                                }
+                                handleClick(activity, item, selected) { selected = it }
                             },
                             onLongClick = {
-                                selected = selected + item.file.absolutePath
+                                if (!searching) selected = selected + item.file.absolutePath
                             },
                         )
                     }
@@ -269,26 +525,106 @@ private fun BrowserScreen(activity: MainActivity) {
             },
         )
     }
+
+    tagging?.let { doc ->
+        TagsDialog(
+            initial = store.getMeta(doc).tags,
+            onDismiss = { tagging = null },
+            onSave = { tags ->
+                activity.setTags(doc, tags)
+                tagging = null
+                selected = emptySet()
+            },
+        )
+    }
+}
+
+/** Click: în modul selecție bifează elementul, altfel deschide folderul sau documentul. */
+private fun handleClick(
+    activity: MainActivity,
+    item: StoreItem,
+    selected: Set<String>,
+    updateSelection: (Set<String>) -> Unit,
+) {
+    val key = item.file.absolutePath
+    when {
+        selected.isNotEmpty() -> updateSelection(if (key in selected) selected - key else selected + key)
+        item is StoreItem.Folder -> activity.openFolder(item.file)
+        item is StoreItem.Document -> activity.preview = item
+    }
 }
 
 @Composable
-private fun EmptyState(searching: Boolean, hasQuery: Boolean) {
+private fun BreadcrumbRow(crumbs: List<Pair<String, File>>, onOpen: (File) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        crumbs.forEachIndexed { index, (label, file) ->
+            val last = index == crumbs.lastIndex
+            TextButton(onClick = { onOpen(file) }, enabled = !last) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (last) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (!last) {
+                Text("/", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun OcrStatus() {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
     ) {
-        when {
-            searching && hasQuery -> Text("Niciun rezultat", style = MaterialTheme.typography.titleMedium)
-            searching -> Text("Scrie ceva ca să cauți", style = MaterialTheme.typography.titleMedium)
-            else -> {
-                Text("Nimic încă aici", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Apasă Scanează ca să adaugi un document, sau creează un folder nou.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        Text(
+            "Recunosc textul…",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun RecentsRow(recents: List<StoreItem.Document>, onOpen: (StoreItem.Document) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(
+            "RECENTE",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(vertical = 8.dp),
+        ) {
+            items(recents, key = { it.file.absolutePath }) { doc ->
+                Column(
+                    modifier = Modifier
+                        .width(88.dp)
+                        .clickable { onOpen(doc) },
+                ) {
+                    DocThumb(file = doc.file, modifier = Modifier.width(88.dp).height(112.dp))
+                    Text(
+                        doc.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -304,7 +640,6 @@ private fun ItemCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val version = activity.version
     val cardColors = if (selected) {
         CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     } else {
@@ -317,30 +652,86 @@ private fun ItemCard(
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         colors = cardColors,
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            when (item) {
-                is StoreItem.Folder -> {
-                    Text("FOLDER", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(item.name, style = MaterialTheme.typography.titleMedium)
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ItemPreview(item = item, modifier = Modifier.size(width = 56.dp, height = 72.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    if (item is StoreItem.Folder) {
+                        Text(
+                            "FOLDER",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        item.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (item is StoreItem.Document) {
+                        DocInfo(activity = activity, doc = item)
+                    }
                     if (subtitle != null) {
-                        Text(subtitle, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
-                is StoreItem.Document -> {
-                    Text(item.name, style = MaterialTheme.typography.titleMedium)
-                    DocInfo(item, version)
-                    if (subtitle != null) {
-                        Text(subtitle, style = MaterialTheme.typography.bodySmall)
-                    }
-                    if (!selected) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            TextButton(onClick = { activity.startAddPages(item) }) { Text("Adaugă pagini") }
-                            TextButton(onClick = { activity.shareDoc(item) }) { Text("Partajează") }
-                        }
-                    }
+                if (item is StoreItem.Document && activity.store.getMeta(item).favorite) {
+                    Text("★", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            if (item is StoreItem.Document && !selected) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = { activity.startAddPages(item) }) { Text("Adaugă pagini") }
+                    TextButton(onClick = { activity.shareDoc(item) }) { Text("Partajează") }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ItemTile(
+    activity: MainActivity,
+    item: StoreItem,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val cardColors = if (selected) {
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    } else {
+        CardDefaults.cardColors()
+    }
+
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        colors = cardColors,
+    ) {
+        Column(modifier = Modifier.padding(8.dp)) {
+            ItemPreview(item = item, modifier = Modifier.fillMaxWidth().aspectRatio(0.72f))
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    item.name,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (item is StoreItem.Document && activity.store.getMeta(item).favorite) {
+                    Text("★", style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
@@ -348,7 +739,56 @@ private fun ItemCard(
 }
 
 @Composable
-private fun DocInfo(doc: StoreItem.Document, version: Int) {
+private fun ItemPreview(item: StoreItem, modifier: Modifier) {
+    when (item) {
+        is StoreItem.Folder -> FolderGlyph(modifier)
+        is StoreItem.Document -> DocThumb(file = item.file, modifier = modifier)
+    }
+}
+
+/** Un folder desenat simplu, cu o linie subțire, în stilul paginii tipărite. */
+@Composable
+private fun FolderGlyph(modifier: Modifier) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = modifier.drawBehind {
+            val stroke = 2.dp.toPx()
+            drawRect(
+                color = color,
+                topLeft = Offset(0f, size.height * 0.22f),
+                size = Size(size.width, size.height * 0.68f),
+                style = Stroke(stroke),
+            )
+            drawRect(
+                color = color,
+                topLeft = Offset(0f, size.height * 0.10f),
+                size = Size(size.width * 0.42f, size.height * 0.16f),
+                style = Stroke(stroke),
+            )
+        },
+    )
+}
+
+@Composable
+private fun DocThumb(file: File, modifier: Modifier) {
+    val bitmap by produceState<Bitmap?>(null, file.absolutePath, file.lastModified()) {
+        value = withContext(Dispatchers.IO) { ThumbCache.get(file) }
+    }
+    Box(modifier = modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        bitmap?.let { bmp ->
+            Image(
+                bitmap = bmp.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DocInfo(activity: MainActivity, doc: StoreItem.Document) {
+    val version = activity.version
     val pages by produceState<Int?>(null, doc.file.absolutePath, version) {
         value = withContext(Dispatchers.IO) {
             runCatching { PdfOps.pageCount(doc.file) }.getOrNull()
@@ -357,7 +797,37 @@ private fun DocInfo(doc: StoreItem.Document, version: Int) {
     val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale("ro"))
         .format(Date(doc.modifiedAt))
     val pageText = pages?.let { "$it pagini · " }.orEmpty()
-    Text("$pageText$date", style = MaterialTheme.typography.bodySmall)
+    Text(
+        "$pageText$date",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val tags = activity.store.getMeta(doc).tags
+    if (tags.isNotEmpty()) {
+        Text(
+            tags.joinToString("  ") { "#$it" },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun EmptyState(searching: Boolean, hasQuery: Boolean) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        when {
+            searching && hasQuery -> Text("Niciun rezultat", style = MaterialTheme.typography.titleMedium)
+            searching -> Text("Scrie ceva ca să cauți", style = MaterialTheme.typography.titleMedium)
+            else -> {
+                Text("Nimic încă aici", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Apasă Scanează ca să adaugi un document, sau creează un folder nou.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -411,6 +881,35 @@ private fun ConfirmDialog(
 }
 
 @Composable
+private fun TagsDialog(
+    initial: List<String>,
+    onDismiss: () -> Unit,
+    onSave: (List<String>) -> Unit,
+) {
+    var text by remember { mutableStateOf(initial.joinToString(", ")) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Etichete") },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                singleLine = true,
+                label = { Text("Separate prin virgulă") },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onSave(text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct())
+            }) { Text("Salvează") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Renunță") }
+        },
+    )
+}
+
+@Composable
 private fun MoveDialog(
     store: DocumentStore,
     moving: List<StoreItem>,
@@ -446,7 +945,7 @@ private fun MoveDialog(
 }
 
 // ---------------------------------------------------------------------------
-// Editorul de pagini: previzualizare, ordine, rotire, ștergere
+// Editorul de pagini: previzualizare, ordine, rotire, semnătură, filtre, etichete
 // ---------------------------------------------------------------------------
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -458,19 +957,67 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
             runCatching { PdfOps.pageCount(doc.file) }.getOrDefault(0)
         }
     }
+    val favorite = activity.store.getMeta(doc).favorite
+    val tags = activity.store.getMeta(doc).tags
+
+    var menuOpen by remember { mutableStateOf(false) }
+    var tagging by remember { mutableStateOf(false) }
+    var signingIndex by remember { mutableStateOf<Int?>(null) }
 
     BackHandler { activity.preview = null }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(doc.name) },
+                title = { Text(doc.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     TextButton(onClick = { activity.preview = null }) { Text("Înapoi") }
                 },
                 actions = {
-                    TextButton(onClick = { activity.exportWord(doc) }) { Text("Word") }
+                    TextButton(onClick = { activity.toggleFavorite(doc) }) {
+                        Text(if (favorite) "★" else "☆")
+                    }
                     TextButton(onClick = { activity.shareDoc(doc) }) { Text("Partajează") }
+                    Box {
+                        TextButton(onClick = { menuOpen = true }) { Text("Mai mult") }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Filtru: gri") },
+                                onClick = {
+                                    menuOpen = false
+                                    activity.applyFilter(doc, PdfFilter.GRAY)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Filtru: alb-negru") },
+                                onClick = {
+                                    menuOpen = false
+                                    activity.applyFilter(doc, PdfFilter.BLACK_WHITE)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Filtru: contrast") },
+                                onClick = {
+                                    menuOpen = false
+                                    activity.applyFilter(doc, PdfFilter.CONTRAST)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Etichete") },
+                                onClick = {
+                                    menuOpen = false
+                                    tagging = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Exportă Word") },
+                                onClick = {
+                                    menuOpen = false
+                                    activity.exportWord(doc)
+                                },
+                            )
+                        }
+                    }
                 },
             )
         },
@@ -482,15 +1029,57 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (tags.isNotEmpty()) {
+                item {
+                    Text(
+                        tags.joinToString("  ") { "#$it" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             items(count) { index ->
-                PageRow(activity, doc, index, count)
+                PageRow(
+                    activity = activity,
+                    doc = doc,
+                    index = index,
+                    count = count,
+                    onSign = { signingIndex = index },
+                )
             }
         }
+    }
+
+    if (tagging) {
+        TagsDialog(
+            initial = tags,
+            onDismiss = { tagging = false },
+            onSave = {
+                activity.setTags(doc, it)
+                tagging = false
+            },
+        )
+    }
+
+    signingIndex?.let { pageIndex ->
+        SignatureDialog(
+            onDismiss = { signingIndex = null },
+            onSave = { png ->
+                signingIndex = null
+                activity.runPageEdit(doc) { PdfOps.addSignature(doc.file, pageIndex, png) }
+            },
+        )
     }
 }
 
 @Composable
-private fun PageRow(activity: MainActivity, doc: StoreItem.Document, index: Int, count: Int) {
+private fun PageRow(
+    activity: MainActivity,
+    doc: StoreItem.Document,
+    index: Int,
+    count: Int,
+    onSign: () -> Unit,
+) {
     val version = activity.version
     val bitmap by produceState<Bitmap?>(null, doc.file.absolutePath, index, version) {
         value = withContext(Dispatchers.IO) {
@@ -503,6 +1092,7 @@ private fun PageRow(activity: MainActivity, doc: StoreItem.Document, index: Int,
             Text(
                 "Pagina ${index + 1} din $count",
                 style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             bitmap?.let { bmp ->
                 Image(
@@ -528,6 +1118,13 @@ private fun PageRow(activity: MainActivity, doc: StoreItem.Document, index: Int,
                 TextButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.rotatePage(doc.file, index) } },
                 ) { Text("Rotește") }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                TextButton(onClick = onSign) { Text("Semnează") }
+                TextButton(onClick = { activity.extractPage(doc, index) }) { Text("Extrage") }
                 TextButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.deletePage(doc.file, index) } },
                     enabled = count > 1,
@@ -535,4 +1132,92 @@ private fun PageRow(activity: MainActivity, doc: StoreItem.Document, index: Int,
             }
         }
     }
+}
+
+/** Desenezi o semnătură cu degetul. Se salvează ca PNG cu fundal transparent. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SignatureDialog(onDismiss: () -> Unit, onSave: (ByteArray) -> Unit) {
+    var strokes by remember { mutableStateOf(listOf<List<Offset>>()) }
+    var current by remember { mutableStateOf(listOf<Offset>()) }
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Semnătură") },
+        text = {
+            Column {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .onSizeChanged { boxSize = it }
+                        .pointerInput(Unit) {
+                            detectDragGestures(
+                                onDragStart = { offset -> current = listOf(offset) },
+                                onDrag = { change, _ ->
+                                    change.consume()
+                                    current = current + change.position
+                                },
+                                onDragEnd = {
+                                    strokes = strokes + listOf(current)
+                                    current = emptyList()
+                                },
+                                onDragCancel = { current = emptyList() },
+                            )
+                        },
+                ) {
+                    (strokes + listOf(current)).forEach { points ->
+                        if (points.size > 1) {
+                            val path = Path()
+                            path.moveTo(points[0].x, points[0].y)
+                            points.drop(1).forEach { path.lineTo(it.x, it.y) }
+                            drawPath(
+                                path = path,
+                                color = Color.Black,
+                                style = Stroke(width = 5f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                            )
+                        }
+                    }
+                }
+                TextButton(onClick = { strokes = emptyList(); current = emptyList() }) {
+                    Text("Șterge desenul")
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = strokes.isNotEmpty(),
+                onClick = { onSave(renderSignature(strokes, boxSize)) },
+            ) { Text("Pune pe pagină") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Renunță") }
+        },
+    )
+}
+
+/** Randează traseele într-un PNG cu fundal transparent, la rezoluție dublă. */
+private fun renderSignature(strokes: List<List<Offset>>, size: IntSize): ByteArray {
+    val scale = 2
+    val width = maxOf(size.width, 1) * scale
+    val height = maxOf(size.height, 1) * scale
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = AndroidCanvas(bitmap)
+    val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.BLACK
+        style = AndroidPaint.Style.STROKE
+        strokeWidth = 10f
+        strokeCap = AndroidPaint.Cap.ROUND
+        strokeJoin = AndroidPaint.Join.ROUND
+    }
+    strokes.forEach { points ->
+        if (points.size > 1) {
+            val path = AndroidPath()
+            path.moveTo(points[0].x * scale, points[0].y * scale)
+            points.drop(1).forEach { path.lineTo(it.x * scale, it.y * scale) }
+            canvas.drawPath(path, paint)
+        }
+    }
+    return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 }

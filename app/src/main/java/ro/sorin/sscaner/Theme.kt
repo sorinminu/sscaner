@@ -1,6 +1,5 @@
 package ro.sorin.sscaner
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -115,9 +114,9 @@ private val EpaperShapes = Shapes(
 )
 
 @Composable
-fun SscanerTheme(content: @Composable () -> Unit) {
+fun SscanerTheme(dark: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkScheme else LightScheme,
+        colorScheme = if (dark) DarkScheme else LightScheme,
         typography = EpaperTypography,
         shapes = EpaperShapes,
         content = content,

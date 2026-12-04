@@ -2,20 +2,24 @@ package ro.sorin.sscaner
 
 import android.app.Activity
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanner
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanner
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import kotlinx.coroutines.Dispatchers
@@ -23,10 +27,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+
+    companion object {
+        /** Acțiunea scurtăturii „Scanează” de pe ecranul principal. */
+        const val ACTION_SCAN = "ro.sorin.sscaner.ACTION_SCAN"
+    }
 
     lateinit var store: DocumentStore
         private set
+
+    private lateinit var prefs: SharedPreferences
 
     /** Folderul afișat acum. */
     var folder by mutableStateOf<File?>(null)
@@ -38,6 +49,27 @@ class MainActivity : ComponentActivity() {
     /** Se incrementează la fiecare schimbare, ca să reîmprospăteze UI-ul. */
     var version by mutableStateOf(0)
         private set
+
+    /** Câte documente sunt în curs de recunoaștere a textului. */
+    var ocrRunning by mutableStateOf(0)
+        private set
+
+    var sortMode by mutableStateOf(SortMode.DATE)
+        private set
+    var gridView by mutableStateOf(false)
+        private set
+    var autoRename by mutableStateOf(true)
+        private set
+    var themeMode by mutableStateOf("system")
+        private set
+    var lockEnabled by mutableStateOf(false)
+        private set
+    var unlocked by mutableStateOf(true)
+        private set
+    var showSettings by mutableStateOf(false)
+
+    // Când deschidem alte aplicații (scanner, partajare), nu blocăm la întoarcere.
+    private var skipLockOnce = false
 
     private val scanner: GmsDocumentScanner by lazy {
         val options = GmsDocumentScannerOptions.Builder()
@@ -71,7 +103,7 @@ class MainActivity : ComponentActivity() {
         }
         toast(if (doc != null) "Document salvat" else "Nu am putut salva documentul")
         refresh()
-        doc?.let { reindex(it) }
+        doc?.let { onScanned(it) }
     }
 
     private val backupPicker = registerForActivityResult(
@@ -90,13 +122,91 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PDFBoxResourceLoader.init(applicationContext)
+
+        prefs = getSharedPreferences("sscaner", MODE_PRIVATE)
+        sortMode = if (prefs.getString("sort", "date") == "name") SortMode.NAME else SortMode.DATE
+        gridView = prefs.getBoolean("grid", false)
+        autoRename = prefs.getBoolean("auto_rename", true)
+        themeMode = prefs.getString("theme", "system") ?: "system"
+        lockEnabled = prefs.getBoolean("lock", false)
+        unlocked = !lockEnabled
+
         store = DocumentStore(this)
         folder = store.root
-        setContent {
-            SscanerTheme {
-                AppRoot(activity = this)
-            }
+        setContent { AppRoot(activity = this) }
+
+        if (intent?.action == ACTION_SCAN && unlocked) startScan()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        skipLockOnce = false
+        if (lockEnabled && !unlocked) authenticate()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (lockEnabled && !skipLockOnce) unlocked = false
+    }
+
+    private fun externalLaunch(block: () -> Unit) {
+        skipLockOnce = true
+        block()
+    }
+
+    // --- Setări ---
+
+    fun setSort(mode: SortMode) {
+        sortMode = mode
+        prefs.edit().putString("sort", if (mode == SortMode.NAME) "name" else "date").apply()
+    }
+
+    fun setGrid(enabled: Boolean) {
+        gridView = enabled
+        prefs.edit().putBoolean("grid", enabled).apply()
+    }
+
+    fun setAutoRename(enabled: Boolean) {
+        autoRename = enabled
+        prefs.edit().putBoolean("auto_rename", enabled).apply()
+    }
+
+    fun setTheme(mode: String) {
+        themeMode = mode
+        prefs.edit().putString("theme", mode).apply()
+    }
+
+    fun setLock(enabled: Boolean) {
+        if (enabled && !canUseBiometric()) {
+            toast("Nu ai amprentă configurată pe telefon")
+            return
         }
+        lockEnabled = enabled
+        prefs.edit().putBoolean("lock", enabled).apply()
+        if (!enabled) unlocked = true
+    }
+
+    private fun canUseBiometric(): Boolean =
+        BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
+            BiometricManager.BIOMETRIC_SUCCESS
+
+    fun authenticate() {
+        val prompt = BiometricPrompt(
+            this,
+            ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    unlocked = true
+                }
+            }
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("SSCANER")
+            .setSubtitle("Confirmă că ești tu")
+            .setNegativeButtonText("Anulează")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            .build()
+        prompt.authenticate(info)
     }
 
     // --- Navigare ---
@@ -131,11 +241,55 @@ class MainActivity : ComponentActivity() {
     private fun launchScanner() {
         scanner.getStartScanIntent(this)
             .addOnSuccessListener { intentSender ->
-                scanLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+                externalLaunch {
+                    scanLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+                }
             }
             .addOnFailureListener { e ->
                 toast("Scanerul nu a pornit: ${e.message}")
             }
+    }
+
+    /** După scanare: recunoaște textul și, dacă numele e automat, îl înlocuiește cu unul din OCR. */
+    private fun onScanned(doc: StoreItem.Document) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val text = ocrDoc(doc)
+            if (autoRename && doc.name.startsWith("Scan_")) applyAutoName(doc, text)
+        }
+    }
+
+    private suspend fun ocrDoc(doc: StoreItem.Document): String {
+        withContext(Dispatchers.Main) { ocrRunning++ }
+        return try {
+            val text = runCatching { PdfOps.ocr(doc.file) }.getOrDefault("")
+            store.setOcrText(doc, text)
+            text
+        } finally {
+            withContext(Dispatchers.Main) {
+                ocrRunning--
+                refresh()
+            }
+        }
+    }
+
+    private fun applyAutoName(doc: StoreItem.Document, text: String) {
+        val suggested = DocumentNamer.suggest(text) ?: return
+        // Dacă numele există deja în folder, adaugă un număr la sfârșit
+        val renamed = (0..20).any { attempt ->
+            val candidate = if (attempt == 0) suggested else "$suggested ($attempt)"
+            store.rename(doc, candidate)
+        }
+        if (renamed) lifecycleScope.launch(Dispatchers.Main) { refresh() }
+    }
+
+    /** Reindexează textul tuturor documentelor, util pentru cele scanate înainte de OCR. */
+    fun reindexAll() {
+        toast("Reindexez documentele…")
+        lifecycleScope.launch(Dispatchers.IO) {
+            val docs = store.allDocuments()
+            docs.forEach { ocrDoc(it) }
+            withContext(Dispatchers.Main) { toast("Gata: ${docs.size} documente indexate") }
+        }
     }
 
     // --- Operații pe elemente ---
@@ -164,6 +318,32 @@ class MainActivity : ComponentActivity() {
         refresh()
     }
 
+    fun combineDocs(docs: List<StoreItem.Document>) {
+        if (docs.size < 2) return
+        lifecycleScope.launch(Dispatchers.IO) {
+            val out = store.combine(docs, folder ?: store.root)
+            withContext(Dispatchers.Main) {
+                toast(if (out != null) "Documente combinate" else "Nu am putut combina documentele")
+                refresh()
+            }
+        }
+    }
+
+    fun toggleFavorite(doc: StoreItem.Document) {
+        store.setFavorite(doc, !store.getMeta(doc).favorite)
+        refresh()
+    }
+
+    fun setFavoriteFor(docs: List<StoreItem.Document>, favorite: Boolean) {
+        docs.forEach { store.setFavorite(it, favorite) }
+        refresh()
+    }
+
+    fun setTags(doc: StoreItem.Document, tags: List<String>) {
+        store.setTags(doc, tags)
+        refresh()
+    }
+
     fun shareDoc(doc: StoreItem.Document) {
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", doc.file)
         val send = Intent(Intent.ACTION_SEND).apply {
@@ -171,7 +351,7 @@ class MainActivity : ComponentActivity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(send, "Trimite documentul"))
+        externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul")) }
     }
 
     // --- Editarea paginilor ---
@@ -184,45 +364,24 @@ class MainActivity : ComponentActivity() {
                 if (!ok) toast("Operația nu a reușit")
                 refresh()
             }
-            if (ok) reindexInternal(doc)
+            if (ok) ocrDoc(doc)
         }
     }
 
-    /** Reindexează textul tuturor documentelor, util pentru cele scanate înainte de OCR. */
-    fun reindexAll() {
-        toast("Reindexez documentele…")
+    fun applyFilter(doc: StoreItem.Document, filter: PdfFilter) {
+        toast("Aplic filtrul…")
+        runPageEdit(doc) { PdfOps.applyFilter(doc.file, filter) }
+    }
+
+    fun extractPage(doc: StoreItem.Document, index: Int) {
         lifecycleScope.launch(Dispatchers.IO) {
-            val docs = store.allDocuments()
-            docs.forEach { reindexInternal(it) }
+            val dst = store.uniqueDocFile(doc.file.parentFile!!, "${doc.name} (pag ${index + 1})")
+            val ok = PdfOps.extractPage(doc.file, index, dst)
             withContext(Dispatchers.Main) {
-                toast("Gata: ${docs.size} documente indexate")
+                toast(if (ok) "Pagina a fost extrasă" else "Nu am putut extrage pagina")
                 refresh()
             }
         }
-    }
-
-    /** După scanare: indexează textul și, dacă numele e automat, îl înlocuiește cu unul din OCR. */
-    private fun reindex(doc: StoreItem.Document) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val text = reindexInternal(doc)
-            if (doc.name.startsWith("Scan_")) autoRename(doc, text)
-        }
-    }
-
-    private fun reindexInternal(doc: StoreItem.Document): String {
-        val text = runCatching { PdfOps.ocr(doc.file) }.getOrDefault("")
-        store.setOcrText(doc, text)
-        return text
-    }
-
-    private suspend fun autoRename(doc: StoreItem.Document, text: String) {
-        val suggested = DocumentNamer.suggest(text) ?: return
-        // Dacă numele există deja în folder, adaugă un număr la sfârșit
-        val renamed = (0..20).any { attempt ->
-            val candidate = if (attempt == 0) suggested else "$suggested ($attempt)"
-            store.rename(doc, candidate)
-        }
-        if (renamed) withContext(Dispatchers.Main) { refresh() }
     }
 
     // --- Backup ---
@@ -242,10 +401,16 @@ class MainActivity : ComponentActivity() {
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                startActivity(Intent.createChooser(send, "Salvează backupul"))
+                externalLaunch { startActivity(Intent.createChooser(send, "Salvează backupul")) }
             }
         }
     }
+
+    fun pickBackup() {
+        externalLaunch { backupPicker.launch(arrayOf("application/zip", "application/octet-stream")) }
+    }
+
+    // --- Word ---
 
     fun exportWord(doc: StoreItem.Document) {
         toast("Creez documentul Word…")
@@ -263,13 +428,9 @@ class MainActivity : ComponentActivity() {
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                startActivity(Intent.createChooser(send, "Salvează ca Word"))
+                externalLaunch { startActivity(Intent.createChooser(send, "Salvează ca Word")) }
             }
         }
-    }
-
-    fun pickBackup() {
-        backupPicker.launch(arrayOf("application/zip", "application/octet-stream"))
     }
 
     private fun toast(text: String) {

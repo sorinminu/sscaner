@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_camera"
+        android:shortcutShortLabel="@string/shortcut_scan_short"
+        android:shortcutLongLabel="@string/shortcut_scan_long">
+        <intent
+            android:action="ro.sorin.sscaner.ACTION_SCAN"
+            android:targetPackage="ro.sorin.sscaner"
+            android:targetClass="ro.sorin.sscaner.MainActivity" />
+    </shortcut>
+</shortcuts>

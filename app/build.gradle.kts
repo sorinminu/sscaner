@@ -78,4 +78,7 @@ dependencies {
 
     // OCR pentru căutarea după conținutul documentelor
     implementation("com.google.mlkit:text-recognition:16.0.1")
+
+    // Blocarea aplicației cu amprenta
+    implementation("androidx.biometric:biometric:1.1.0")
 }
