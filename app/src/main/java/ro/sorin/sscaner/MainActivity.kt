@@ -58,7 +58,7 @@ class MainActivity : FragmentActivity() {
         private set
     var gridView by mutableStateOf(false)
         private set
-    var autoRename by mutableStateOf(true)
+    var autoRenameEnabled by mutableStateOf(true)
         private set
     var themeMode by mutableStateOf("system")
         private set
@@ -126,7 +126,7 @@ class MainActivity : FragmentActivity() {
         prefs = getSharedPreferences("sscaner", MODE_PRIVATE)
         sortMode = if (prefs.getString("sort", "date") == "name") SortMode.NAME else SortMode.DATE
         gridView = prefs.getBoolean("grid", false)
-        autoRename = prefs.getBoolean("auto_rename", true)
+        autoRenameEnabled = prefs.getBoolean("auto_rename", true)
         themeMode = prefs.getString("theme", "system") ?: "system"
         lockEnabled = prefs.getBoolean("lock", false)
         unlocked = !lockEnabled
@@ -167,7 +167,7 @@ class MainActivity : FragmentActivity() {
     }
 
     fun setAutoRename(enabled: Boolean) {
-        autoRename = enabled
+        autoRenameEnabled = enabled
         prefs.edit().putBoolean("auto_rename", enabled).apply()
     }
 
@@ -254,7 +254,7 @@ class MainActivity : FragmentActivity() {
     private fun onScanned(doc: StoreItem.Document) {
         lifecycleScope.launch(Dispatchers.IO) {
             val text = ocrDoc(doc)
-            if (autoRename && doc.name.startsWith("Scan_")) applyAutoName(doc, text)
+            if (autoRenameEnabled && doc.name.startsWith("Scan_")) applyAutoName(doc, text)
         }
     }
 

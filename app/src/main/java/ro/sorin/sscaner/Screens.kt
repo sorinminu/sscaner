@@ -164,7 +164,7 @@ private fun SettingsScreen(activity: MainActivity) {
             SettingSwitch(
                 title = "Redenumire automată după OCR",
                 subtitle = "Scanările noi primesc un nume din text",
-                checked = activity.autoRename,
+                checked = activity.autoRenameEnabled,
                 onChange = { activity.setAutoRename(it) },
             )
             SettingSwitch(
