@@ -171,6 +171,7 @@ private fun LockScreen(activity: MainActivity) {
 @Composable
 private fun SettingsScreen(activity: MainActivity) {
     var legal by remember { mutableStateOf<String?>(null) }
+    BackHandler(enabled = legal == null) { activity.showSettings = false }
     val context = LocalContext.current
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
