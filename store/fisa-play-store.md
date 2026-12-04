@@ -35,7 +35,7 @@ Confidențialitate: documentele rămân pe telefonul tău. Aplicația nu cere co
 - Capturi de ecran: minim 2, de pe telefon (făcute de tine: scanare, listă cu foldere, editor de pagini, setări)
 
 ## Politica de confidențialitate
-Ai nevoie de un link public către store/politica-confidentialitate.md (după ce completezi [NUME], [DATA], [EMAIL]). Repo-ul e privat, deci linkul nu poate fi din GitHub Pages fără plan plătit. Varianta gratuită: un gist public cu textul politicii.
+Ai nevoie de un link public către store/politica-confidentialitate.md (politica e completată cu nume, dată și email). Repo-ul e privat, deci linkul nu poate fi din GitHub Pages fără plan plătit. Varianta gratuită: un gist public cu textul politicii.
 
 ## Formularul „Siguranța datelor”
 - Aplicația colectează date? **Nu**

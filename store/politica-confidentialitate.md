@@ -1,8 +1,8 @@
 # Politica de confidențialitate — SSCANER
 
-Ultima actualizare: [DATA]
+Ultima actualizare: 4 decembrie 2026
 
-SSCANER („aplicația”) este dezvoltată de [NUME DEZVOLTATOR]. Această politică explică ce date sunt prelucrate când folosești aplicația.
+SSCANER („aplicația”) este dezvoltată de Minu Sorin. Această politică explică ce date sunt prelucrate când folosești aplicația.
 
 ## Pe scurt
 - Aplicația nu colectează, nu trimite și nu partajează date personale. Codul aplicației nu trimite date pe internet; permisiunea de rețea din manifest vine din bibliotecile folosite.
@@ -27,7 +27,7 @@ Aplicația nu este destinată copiilor sub 13 ani și nu colectează date de la 
 Documentele se șterg din aplicație sau din memoria telefonului. Dezinstalarea aplicației șterge toate datele ei.
 
 ## Contact
-Pentru întrebări: [EMAIL]
+Pentru întrebări: minusorin@gmail.com
 
 ## Modificări
 Dacă politica se schimbă, actualizăm data de mai sus și textul din aplicație.
