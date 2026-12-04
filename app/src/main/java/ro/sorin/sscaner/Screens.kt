@@ -1171,7 +1171,9 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                     }
                     TextButton(onClick = { activity.openDoc(doc) }) { Text("Deschide") }
                     Box {
-                        TextButton(onClick = { menuOpen = true }) { Text("Mai mult") }
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Mai mult")
+                        }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
                                 text = { Text("Partajează") },
