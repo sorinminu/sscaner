@@ -61,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -747,23 +748,45 @@ private fun ItemPreview(item: StoreItem, modifier: Modifier) {
     }
 }
 
-/** Un folder desenat simplu, cu o linie subțire, în stilul paginii tipărite. */
+/** Un folder cu tab, umplut subtil și cu contur fin, în stilul paginii tipărite. */
 @Composable
 private fun FolderGlyph(modifier: Modifier) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val line = MaterialTheme.colorScheme.onSurfaceVariant
+    val fill = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
     Box(
         modifier = modifier.drawBehind {
-            val stroke = 2.dp.toPx()
-            drawRect(
-                color = color,
-                topLeft = Offset(0f, size.height * 0.30f),
-                size = Size(size.width, size.height * 0.62f),
+            val stroke = 1.5.dp.toPx()
+            val radius = CornerRadius(8.dp.toPx())
+            val tabWidth = size.width * 0.36f
+            val tabTop = size.height * 0.14f
+            val bodyTop = size.height * 0.24f
+            val bodyHeight = size.height * 0.68f
+            // Tab-ul, care se unește cu corpul.
+            drawRoundRect(
+                color = fill,
+                topLeft = Offset(0f, tabTop),
+                size = Size(tabWidth, bodyTop - tabTop + radius.x),
+                cornerRadius = radius,
+            )
+            drawRoundRect(
+                color = line,
+                topLeft = Offset(0f, tabTop),
+                size = Size(tabWidth, bodyTop - tabTop + radius.x),
+                cornerRadius = radius,
                 style = Stroke(stroke),
             )
-            drawRect(
-                color = color,
-                topLeft = Offset(0f, size.height * 0.14f),
-                size = Size(size.width * 0.36f, size.height * 0.20f),
+            // Corpul folderului.
+            drawRoundRect(
+                color = fill,
+                topLeft = Offset(0f, bodyTop),
+                size = Size(size.width, bodyHeight),
+                cornerRadius = radius,
+            )
+            drawRoundRect(
+                color = line,
+                topLeft = Offset(0f, bodyTop),
+                size = Size(size.width, bodyHeight),
+                cornerRadius = radius,
                 style = Stroke(stroke),
             )
         },
