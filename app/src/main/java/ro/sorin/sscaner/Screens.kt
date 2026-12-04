@@ -42,13 +42,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -477,7 +475,7 @@ private fun BrowserScreen(activity: MainActivity) {
                 ExtendedFloatingActionButton(
                     onClick = { activity.startScan() },
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-                    icon = { Icon(Icons.Filled.CameraAlt, contentDescription = null) },
+                    icon = { Icon(CameraIcon, contentDescription = null) },
                     text = { Text("Scanează", style = MaterialTheme.typography.labelLarge) },
                 )
             }
@@ -888,10 +886,10 @@ private fun ItemCard(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     IconButton(onClick = { activity.startAddPages(item) }) {
-                        Icon(Icons.Filled.CameraAlt, contentDescription = "Adaugă pagini")
+                        Icon(CameraIcon, contentDescription = "Adaugă pagini")
                     }
                     IconButton(onClick = { activity.openDoc(item) }) {
-                        Icon(Icons.Filled.Visibility, contentDescription = "Deschide")
+                        Icon(EyeIcon, contentDescription = "Deschide")
                     }
                     IconButton(onClick = { activity.shareDoc(item) }) {
                         Icon(Icons.Filled.Share, contentDescription = "Partajează")
