@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,10 +42,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -401,20 +405,37 @@ private fun BrowserScreen(activity: MainActivity) {
                                     Icon(Icons.Filled.MoreVert, contentDescription = "Mai mult")
                                 }
                                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    val gridOn = activity.gridView
                                     DropdownMenuItem(
-                                        text = { Text(if (activity.gridView) "Vizualizare: listă" else "Vizualizare: grilă") },
+                                        text = { Text(if (gridOn) "✓  Grilă" else "Grilă") },
                                         onClick = {
                                             menuOpen = false
-                                            activity.setGrid(!activity.gridView)
+                                            activity.setGrid(true)
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(if (sort == SortMode.DATE) "Sortare: după nume" else "Sortare: după dată") },
+                                        text = { Text(if (!gridOn) "✓  Listă" else "Listă") },
                                         onClick = {
                                             menuOpen = false
-                                            activity.setSort(if (sort == SortMode.DATE) SortMode.NAME else SortMode.DATE)
+                                            activity.setGrid(false)
                                         },
                                     )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = { Text(if (sort == SortMode.NAME) "✓  După nume" else "După nume") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.setSort(SortMode.NAME)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(if (sort == SortMode.DATE) "✓  După dată" else "După dată") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.setSort(SortMode.DATE)
+                                        },
+                                    )
+                                    HorizontalDivider()
                                     DropdownMenuItem(
                                         text = { Text("Reindexează textul (OCR)") },
                                         onClick = {
@@ -422,6 +443,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                             activity.reindexAll()
                                         },
                                     )
+                                    HorizontalDivider()
                                     DropdownMenuItem(
                                         text = { Text("Setări") },
                                         onClick = {
@@ -455,9 +477,9 @@ private fun BrowserScreen(activity: MainActivity) {
                 ExtendedFloatingActionButton(
                     onClick = { activity.startScan() },
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-                ) {
-                    Text("Scanează", style = MaterialTheme.typography.labelLarge)
-                }
+                    icon = { Icon(Icons.Filled.CameraAlt, contentDescription = null) },
+                    text = { Text("Scanează", style = MaterialTheme.typography.labelLarge) },
+                )
             }
         },
     ) { padding ->
@@ -670,7 +692,7 @@ private fun BreadcrumbRow(crumbs: List<Pair<String, File>>, onOpen: (File) -> Un
             TextButton(onClick = { onOpen(file) }, enabled = !last) {
                 Text(
                     label,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium,
                     color = if (last) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -814,15 +836,22 @@ private fun ItemCard(
         CardDefaults.cardColors()
     }
 
+    val cardShape = RoundedCornerShape(12.dp)
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(2.dp, cardShape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        shape = cardShape,
         colors = cardColors,
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ItemPreview(item = item, modifier = Modifier.size(width = 56.dp, height = 72.dp))
+                if (item is StoreItem.Document) {
+                    StackedThumb(activity = activity, doc = item, modifier = Modifier.size(width = 56.dp, height = 72.dp))
+                } else {
+                    ItemPreview(item = item, modifier = Modifier.size(width = 56.dp, height = 72.dp))
+                }
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     if (item is StoreItem.Folder) {
@@ -858,9 +887,15 @@ private fun ItemCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = { activity.startAddPages(item) }) { Text("Adaugă pagini") }
-                    TextButton(onClick = { activity.openDoc(item) }) { Text("Deschide") }
-                    TextButton(onClick = { activity.shareDoc(item) }) { Text("Partajează") }
+                    IconButton(onClick = { activity.startAddPages(item) }) {
+                        Icon(Icons.Filled.CameraAlt, contentDescription = "Adaugă pagini")
+                    }
+                    IconButton(onClick = { activity.openDoc(item) }) {
+                        Icon(Icons.Filled.Visibility, contentDescription = "Deschide")
+                    }
+                    IconButton(onClick = { activity.shareDoc(item) }) {
+                        Icon(Icons.Filled.Share, contentDescription = "Partajează")
+                    }
                 }
             }
         }
@@ -959,6 +994,27 @@ private fun FolderGlyph(modifier: Modifier) {
             )
         },
     )
+}
+
+/** Miniatura documentului, cu o a doua foaie în spate dacă are mai multe pagini. */
+@Composable
+private fun StackedThumb(activity: MainActivity, doc: StoreItem.Document, modifier: Modifier) {
+    val pages by produceState<Int?>(null, doc.file.absolutePath, activity.version) {
+        value = withContext(Dispatchers.IO) { runCatching { PdfOps.pageCount(doc.file) }.getOrNull() }
+    }
+    val multi = (pages ?: 1) > 1
+    Box(modifier = modifier) {
+        if (multi) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .offset(x = (-4).dp, y = 4.dp)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            )
+        }
+        DocThumb(file = doc.file, modifier = Modifier.matchParentSize())
+    }
 }
 
 @Composable
