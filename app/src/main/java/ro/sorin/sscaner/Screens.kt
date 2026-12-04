@@ -265,6 +265,7 @@ private fun BrowserScreen(activity: MainActivity) {
     var searching by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(setOf<String>()) }
     var menuOpen by remember { mutableStateOf(false) }
+    var selMenuOpen by remember { mutableStateOf(false) }
     var showNewFolder by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<StoreItem?>(null) }
     var deleting by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
@@ -295,29 +296,70 @@ private fun BrowserScreen(activity: MainActivity) {
                 TopAppBar(
                     title = { Text("${selected.size} selectate") },
                     navigationIcon = {
-                        TextButton(onClick = { selected = emptySet() }) { Text("Anulează") }
+                        IconButton(onClick = { selected = emptySet() }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Anulează")
+                        }
                     },
                     actions = {
-                        if (selectedItems.size == 1) {
-                            TextButton(onClick = { renaming = selectedItems.first() }) { Text("Redenumește") }
-                        }
-                        TextButton(onClick = { moving = selectedItems }) { Text("Mută") }
-                        if (selectedDocs.size >= 2 && selectedDocs.size == selectedItems.size) {
-                            TextButton(onClick = {
-                                activity.combineDocs(selectedDocs)
-                                selected = emptySet()
-                            }) { Text("Combină") }
-                        }
-                        if (selectedDocs.isNotEmpty()) {
-                            val allFavorite = selectedDocs.all { store.getMeta(it).favorite }
-                            TextButton(onClick = { activity.setFavoriteFor(selectedDocs, !allFavorite) }) {
-                                Text(if (allFavorite) "Nefavorit" else "Favorit")
+                        Box {
+                            IconButton(onClick = { selMenuOpen = true }) {
+                                Icon(Icons.Filled.MoreVert, contentDescription = "Acțiuni")
+                            }
+                            DropdownMenu(expanded = selMenuOpen, onDismissRequest = { selMenuOpen = false }) {
+                                if (selectedItems.size == 1) {
+                                    DropdownMenuItem(
+                                        text = { Text("Redenumește") },
+                                        onClick = {
+                                            selMenuOpen = false
+                                            renaming = selectedItems.first()
+                                        },
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("Mută") },
+                                    onClick = {
+                                        selMenuOpen = false
+                                        moving = selectedItems
+                                    },
+                                )
+                                if (selectedDocs.isNotEmpty()) {
+                                    val allFavorite = selectedDocs.all { store.getMeta(it).favorite }
+                                    DropdownMenuItem(
+                                        text = { Text(if (allFavorite) "Nefavorit" else "Favorit") },
+                                        onClick = {
+                                            selMenuOpen = false
+                                            activity.setFavoriteFor(selectedDocs, !allFavorite)
+                                        },
+                                    )
+                                }
+                                if (selectedDocs.size >= 2 && selectedDocs.size == selectedItems.size) {
+                                    DropdownMenuItem(
+                                        text = { Text("Combină") },
+                                        onClick = {
+                                            selMenuOpen = false
+                                            activity.combineDocs(selectedDocs)
+                                            selected = emptySet()
+                                        },
+                                    )
+                                }
+                                if (selectedDocs.size == 1 && selectedItems.size == 1) {
+                                    DropdownMenuItem(
+                                        text = { Text("Etichete") },
+                                        onClick = {
+                                            selMenuOpen = false
+                                            tagging = selectedDocs.first()
+                                        },
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("Șterge") },
+                                    onClick = {
+                                        selMenuOpen = false
+                                        deleting = selectedItems
+                                    },
+                                )
                             }
                         }
-                        if (selectedDocs.size == 1 && selectedItems.size == 1) {
-                            TextButton(onClick = { tagging = selectedDocs.first() }) { Text("Etichete") }
-                        }
-                        TextButton(onClick = { deleting = selectedItems }) { Text("Șterge") }
                     },
                 )
             } else {
