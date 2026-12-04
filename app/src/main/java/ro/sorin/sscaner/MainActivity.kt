@@ -232,6 +232,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    fun exportWord(doc: StoreItem.Document) {
+        toast("Creez documentul Word…")
+        lifecycleScope.launch(Dispatchers.IO) {
+            val out = File(cacheDir, "${doc.name}.docx")
+            val ok = DocxExport.export(doc.file, out)
+            withContext(Dispatchers.Main) {
+                if (!ok) {
+                    toast("Exportul Word nu a reușit")
+                    return@withContext
+                }
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", out)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(send, "Salvează ca Word"))
+            }
+        }
+    }
+
     fun pickBackup() {
         backupPicker.launch(arrayOf("application/zip", "application/octet-stream"))
     }

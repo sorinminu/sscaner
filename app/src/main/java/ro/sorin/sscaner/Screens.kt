@@ -469,6 +469,7 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                     TextButton(onClick = { activity.preview = null }) { Text("Înapoi") }
                 },
                 actions = {
+                    TextButton(onClick = { activity.exportWord(doc) }) { Text("Word") }
                     TextButton(onClick = { activity.shareDoc(doc) }) { Text("Partajează") }
                 },
             )
