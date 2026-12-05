@@ -76,7 +76,7 @@ Pentru documente cu termen (un act de identitate, un abonament, o asigurare), se
 
 Din meniul **Mai mult** alege **Setări**:
 - **Redenumire automată după OCR:** schimbă numele fișierului după text.
-- **Blocare cu amprentă:** aplicația cere amprenta (sau codul telefonului) la deschidere. Datele biometrice rămân în sistemul Android.
+- **Blocare cu amprentă:** aplicația cere amprenta la deschidere. Datele biometrice rămân în sistemul Android.
 - **Temă:** sistem, luminos sau întunecat.
 - **Confidențialitate** și **Termeni și condiții**, direct în aplicație.
 
