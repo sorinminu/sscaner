@@ -156,4 +156,74 @@
     <string name="export_word">Exporter en Word</string>
     <string name="save_as_word">Enregistrer en Word</string>
     <string name="clear_drawing">Effacer le dessin</string>
+    <string name="selected_count">%1$d sélectionné(s)</string>
+    <string name="delete_items_confirm">Supprimer %1$d élément(s) ?</string>
+    <string name="page_n">Page %1$d</string>
+    <string name="apply_on_page">Appliquer à la page %1$d</string>
+    <string name="page_of">Page %1$d sur %2$d</string>
+    <string name="moved">Déplacé</string>
+    <string name="moved_partial">%1$d sur %2$d déplacé(s)</string>
+    <string name="deleted">Supprimé</string>
+    <string name="deleted_partial">%1$d sur %2$d supprimé(s)</string>
+    <string name="reindex_done">Terminé : %1$d documents indexés</string>
+    <string name="scanner_failed">Le scanner n\'a pas démarré : %1$s</string>
+    <string name="expiry_soon_count">%1$d document(s) bientôt expiré(s)</string>
+    <string name="expiry_channel">Dates d\'expiration</string>
+    <string name="expires_on">Expire le %1$s</string>
+    <string name="pages_count">%1$d pages · </string>
+    <string name="settings_footer">SSCANER %1$s · Développé par Minu Sorin</string>
+    <string name="lan_not_found">Introuvable.</string>
+    <string name="lan_no_docs">Aucun document.</string>
+    <string name="legal_privacy">SSCANER ne collecte, n\'envoie et ne partage aucune donnée personnelle. Il ne demande pas de compte et n\'affiche pas de publicités.
+
+Les documents, les miniatures, le texte reconnu (OCR) et les réglages restent sur votre téléphone. La reconnaissance du texte se fait sur l\'appareil.
+
+L\'export, le partage et la sauvegarde ne se font que lorsque vous appuyez sur le bouton, et c\'est vous qui envoyez le fichier depuis le menu Android.
+
+Le verrouillage par empreinte utilise le système Android. L\'application ne reçoit ni ne conserve de données biométriques.
+
+Suppression : vous supprimez les documents dans l\'application ou vous désinstallez l\'application, ce qui efface toutes ses données.
+
+Contact : minusorin@gmail.com</string>
+    <string name="legal_terms">En utilisant SSCANER, vous acceptez ces conditions.
+
+1. L\'application est fournie gratuitement, « telle quelle », sans aucune garantie.
+
+2. Vous êtes responsable de vos documents et de vos sauvegardes. Faites des sauvegardes régulières depuis le menu à trois points, « Exporter la sauvegarde ».
+
+3. Le développeur n\'est pas responsable de la perte de données, des documents incorrects ou des dommages résultant de l\'utilisation de l\'application.
+
+4. N\'utilisez pas l\'application pour des contenus illégaux ou pour porter atteinte aux droits d\'autrui.
+
+5. Les fonctions peuvent être modifiées ou mises à jour à tout moment.
+
+6. Pour toute question : minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>Premier scan</item>
+        <item>Dossiers</item>
+        <item>Documents</item>
+        <item>Éditeur de pages</item>
+        <item>Caviardage</item>
+        <item>Copie compressée</item>
+        <item>Recherche</item>
+        <item>Carte d\'identité</item>
+        <item>Partage sur le réseau</item>
+        <item>Expiration</item>
+        <item>Réglages et sauvegarde</item>
+        <item>Conseils</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Appuyez sur Scanner en bas à droite. Placez le document sur une surface plane, avec une bonne lumière, puis appuyez sur le déclencheur. Vous pouvez ajouter d\'autres pages. Depuis la galerie, vous pouvez importer des photos ou des PDF.</item>
+        <item>Appuyez sur + pour créer un dossier. Appuyez longuement sur un document ou un dossier pour le sélectionner, puis utilisez le menu à trois points pour renommer, déplacer, mettre en favori, fusionner, étiqueter, définir une date d\'expiration ou supprimer. Les favoris apparaissent en premier.</item>
+        <item>L\'œil ouvre le PDF dans une autre application, et Partager l\'envoie plus loin. L\'appareil photo ajoute de nouvelles pages, et le cadenas crée une copie protégée par mot de passe. L\'application ne conserve pas le mot de passe, notez-le donc en lieu sûr. Appuyez sur un document pour ouvrir l\'éditeur de pages.</item>
+        <item>Vous pouvez réordonner, faire pivoter, extraire ou supprimer des pages, et signer une page. Le menu à trois points contient les filtres (gris, noir et blanc, contraste), le tampon avec texte et la numérotation, le caviardage, la copie compressée et l\'export Word.</item>
+        <item>Dessinez des rectangles sur les zones à masquer. Le caviardage est définitif, vérifiez donc la page avant de confirmer.</item>
+        <item>Un nouveau document est créé à côté de l\'original, qui reste inchangé. Le texte devient une image et ne peut plus être sélectionné dans la copie.</item>
+        <item>La recherche porte sur les noms, le texte reconnu (OCR) et les étiquettes. Appuyez sur l\'étoile pour enregistrer une recherche comme dossier intelligent. Le dossier apparaît sur l\'écran principal, et un appui long le supprime.</item>
+        <item>Depuis Plus, choisissez Carte d\'identité (recto et verso). Scannez le recto, puis le verso, et le résultat est un seul PDF sur une page A4.</item>
+        <item>Depuis Plus, choisissez Partager sur le réseau et ouvrez l\'adresse affichée sur un autre appareil connecté au même Wi‑Fi. Le serveur s\'arrête quand vous fermez la fenêtre, et l\'accès se limite au réseau local.</item>
+        <item>Définissez une date d\'expiration pour les documents importants. Vous recevez une notification sept jours avant.</item>
+        <item>Dans les Réglages, vous pouvez activer le renommage automatique, le verrouillage par empreinte et le thème. Depuis Plus, Exporter la sauvegarde enregistre vos documents dans un fichier, et Restaurer la sauvegarde les récupère.</item>
+        <item>Scannez en lumière diffuse, sans reflets. Faites régulièrement une sauvegarde, car désinstaller l\'application supprime les documents.</item>
+    </string-array>
 </resources>

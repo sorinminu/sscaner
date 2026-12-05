@@ -156,4 +156,74 @@
     <string name="export_word">Esporta in Word</string>
     <string name="save_as_word">Salva come Word</string>
     <string name="clear_drawing">Cancella il disegno</string>
+    <string name="selected_count">%1$d selezionati</string>
+    <string name="delete_items_confirm">Eliminare %1$d elementi?</string>
+    <string name="page_n">Pagina %1$d</string>
+    <string name="apply_on_page">Applica alla pagina %1$d</string>
+    <string name="page_of">Pagina %1$d di %2$d</string>
+    <string name="moved">Spostato</string>
+    <string name="moved_partial">Spostati %1$d di %2$d</string>
+    <string name="deleted">Eliminato</string>
+    <string name="deleted_partial">Eliminati %1$d di %2$d</string>
+    <string name="reindex_done">Fatto: %1$d documenti indicizzati</string>
+    <string name="scanner_failed">Lo scanner non si è avviato: %1$s</string>
+    <string name="expiry_soon_count">%1$d documento/i in scadenza</string>
+    <string name="expiry_channel">Date di scadenza</string>
+    <string name="expires_on">Scade il %1$s</string>
+    <string name="pages_count">%1$d pagine · </string>
+    <string name="settings_footer">SSCANER %1$s · Sviluppato da Minu Sorin</string>
+    <string name="lan_not_found">Non trovato.</string>
+    <string name="lan_no_docs">Nessun documento.</string>
+    <string name="legal_privacy">SSCANER non raccoglie, non invia e non condivide dati personali. Non richiede un account e non mostra pubblicità.
+
+Documenti, miniature, testo riconosciuto (OCR) e impostazioni restano sul tuo telefono. Il riconoscimento del testo avviene sul dispositivo.
+
+Esportazione, condivisione e backup avvengono solo quando premi il pulsante, e il file lo invii tu dal menu Android.
+
+Il blocco con impronta usa il sistema Android. L\'app non riceve e non conserva dati biometrici.
+
+Eliminazione: elimini i documenti nell\'app oppure disinstalli l\'app, che cancella tutti i suoi dati.
+
+Contatto: minusorin@gmail.com</string>
+    <string name="legal_terms">Utilizzando SSCANER accetti questi termini.
+
+1. L\'app è offerta gratuitamente, \"così com\'è\", senza alcuna garanzia.
+
+2. Sei responsabile dei tuoi documenti e dei tuoi backup. Fai backup regolarmente dal menu a tre punti, \"Esporta backup\".
+
+3. Lo sviluppatore non risponde di perdite di dati, documenti errati o danni derivanti dall\'uso dell\'app.
+
+4. Non usare l\'app per contenuti illegali o per violare i diritti altrui.
+
+5. Le funzioni possono essere modificate o aggiornate in qualsiasi momento.
+
+6. Per domande: minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>Prima scansione</item>
+        <item>Cartelle</item>
+        <item>Documenti</item>
+        <item>Editor di pagine</item>
+        <item>Oscuramento</item>
+        <item>Copia compressa</item>
+        <item>Ricerca</item>
+        <item>Carta d\'identità</item>
+        <item>Condivisione in rete</item>
+        <item>Scadenza</item>
+        <item>Impostazioni e backup</item>
+        <item>Suggerimenti</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Tocca Scansiona in basso a destra. Metti il documento su una superficie piana, con buona luce, e premi il pulsante. Puoi aggiungere altre pagine. Dalla galleria puoi importare foto o PDF.</item>
+        <item>Tocca + per creare una cartella. Tieni premuto un documento o una cartella per selezionarlo, poi usa il menu a tre punti per rinominare, spostare, aggiungere ai preferiti, unire, etichettare, impostare una data di scadenza o eliminare. I preferiti appaiono per primi.</item>
+        <item>L\'occhio apre il PDF in un\'altra app, e Condividi lo invia oltre. La fotocamera aggiunge nuove pagine, e il lucchetto crea una copia protetta da password. L\'app non conserva la password, quindi annotala in un posto sicuro. Tocca un documento per aprire l\'editor di pagine.</item>
+        <item>Puoi riordinare, ruotare, estrarre o eliminare pagine e firmare una pagina. Il menu a tre punti contiene i filtri (grigio, bianco e nero, contrasto), il timbro con testo e la numerazione, l\'oscuramento, la copia compressa e l\'esportazione in Word.</item>
+        <item>Disegna rettangoli sulle aree da nascondere. L\'oscuramento è permanente, quindi controlla la pagina prima di confermare.</item>
+        <item>Accanto all\'originale viene creato un nuovo documento, che resta invariato. Il testo diventa un\'immagine e nella copia non è più selezionabile.</item>
+        <item>La ricerca cerca tra nomi, testo riconosciuto (OCR) ed etichette. Tocca la stella per salvare una ricerca come cartella intelligente. La cartella compare nella schermata principale, e la pressione prolungata la rimuove.</item>
+        <item>Da Altro scegli Carta d\'identità (fronte e retro). Scansiona il fronte, poi il retro, e il risultato è un unico PDF su una pagina A4.</item>
+        <item>Da Altro scegli Condividi in rete e apri l\'indirizzo mostrato su un altro dispositivo della stessa rete Wi‑Fi. Il server si ferma quando chiudi la finestra, e l\'accesso è solo nella rete locale.</item>
+        <item>Imposta una data di scadenza per i documenti importanti. Riceverai una notifica sette giorni prima.</item>
+        <item>Nelle Impostazioni puoi attivare la rinomina automatica, il blocco con impronta e il tema. Da Altro, Esporta backup salva i documenti in un file, e Ripristina backup li riporta.</item>
+        <item>Scansiona con luce diffusa, senza riflessi. Fai regolarmente un backup, perché disinstallare l\'app elimina i documenti.</item>
+    </string-array>
 </resources>

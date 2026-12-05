@@ -20,7 +20,7 @@ class ExpiryWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Termene de expirare", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL_ID, applicationContext.getString(R.string.expiry_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val fmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
         val lines = due.joinToString("\n") { (doc, date) -> "${doc.name} · ${date.format(fmt)}" }
@@ -32,8 +32,8 @@ class ExpiryWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         )
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Documente cu termen apropiat")
-            .setContentText("${due.size} document(e) expiră în curând")
+            .setContentTitle(applicationContext.getString(R.string.expiring_title))
+            .setContentText(applicationContext.getString(R.string.expiry_soon_count, due.size))
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines))
             .setContentIntent(open)
             .setAutoCancel(true)

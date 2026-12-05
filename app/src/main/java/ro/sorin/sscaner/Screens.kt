@@ -1,5 +1,6 @@
 package ro.sorin.sscaner
 
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Surface
@@ -287,7 +288,7 @@ private fun SettingsScreen(activity: MainActivity) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    "SSCANER $version · Dezvoltat de Minu Sorin",
+                    stringResource(R.string.settings_footer, version),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -313,7 +314,7 @@ private fun SettingsScreen(activity: MainActivity) {
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        if (kind == "privacy") PRIVACY_TEXT else TERMS_TEXT,
+                        stringResource(if (kind == "privacy") R.string.legal_privacy else R.string.legal_terms),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -325,26 +326,12 @@ private fun SettingsScreen(activity: MainActivity) {
     }
 }
 
-/** Ghidul din aplicație: scurt, pe secțiuni. Versiunea completă este în store/manual-utilizare.md. */
-private val GUIDE_SECTIONS = listOf(
-    "Prima scanare" to "Apasă Scanează din dreapta jos. Așază documentul pe o suprafață plană, cu lumină bună, și apasă declanșatorul. Poți adăuga mai multe pagini. Din galerie poți importa poze sau PDF-uri.",
-    "Foldere" to "Apasă + ca să creezi un folder. Ține apăsat pe un document sau folder ca să-l selectezi, apoi folosește meniul cu trei puncte pentru redenumire, mutare, favorit, combinare, etichete, expirare sau ștergere. Favoritele apar primele.",
-    "Documente" to "Ochiul deschide PDF-ul în altă aplicație, iar Partajează îl trimite mai departe. Camera adaugă pagini noi, iar lacătul creează o copie criptată cu parolă. Aplicația nu păstrează parola, deci noteaz-o undeva sigur. Atinge documentul ca să deschizi editorul de pagini.",
-    "Editorul de pagini" to "Poți reordona, roti, extrage sau șterge pagini și poți semna o pagină. Din meniul cu trei puncte găsești filtrele (gri, alb-negru, contrast), ștampila cu text și numerotarea, redactarea, copia comprimată și exportul Word.",
-    "Redactare" to "Desenezi dreptunghiuri peste zonele pe care vrei să le ascunzi. Redactarea este permanentă, așa că verifică pagina înainte să confirmi.",
-    "Copie comprimată" to "Creează un document nou lângă original, iar originalul rămâne neschimbat. Textul devine imagine, deci nu mai poate fi selectat din copie.",
-    "Căutare" to "Lupa caută după nume, text recunoscut (OCR) și etichete. Apasă steaua ca să salvezi căutarea ca folder inteligent. Folderul apare pe ecranul principal, iar apăsarea lungă îl șterge.",
-    "Carte de identitate" to "Din Mai mult alege Carte de identitate (ambele fețe). Scanezi fața, apoi spatele, iar rezultatul este un singur PDF pe o pagină A4.",
-    "Partajare în rețea" to "Din Mai mult alege Partajează în rețea și deschide adresa afișată pe alt dispozitiv din același Wi‑Fi. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.",
-    "Expirare" to "Setează un termen pentru documentele importante. Cu 7 zile înainte primești o notificare.",
-    "Setări și backup" to "Din Setări poți activa redenumirea automată, blocarea cu amprentă și tema. Din Mai mult, Exportă backup salvează documentele într-un fișier, iar Restaurează backup le readuce.",
-    "Sfaturi" to "Scanează cu lumină difuză, fără reflexii. Fă backup periodic, pentru că dezinstalarea aplicației șterge documentele.",
-)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GuideScreen(activity: MainActivity) {
     BackHandler { activity.showGuide = false }
+    val titles = stringArrayResource(R.array.guide_titles)
+    val bodies = stringArrayResource(R.array.guide_bodies)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -360,7 +347,9 @@ private fun GuideScreen(activity: MainActivity) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            items(GUIDE_SECTIONS) { (title, body) ->
+            items(titles.size) { index ->
+                val title = titles[index]
+                val body = bodies[index]
                 Column {
                     Text(title, style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(4.dp))
@@ -370,32 +359,6 @@ private fun GuideScreen(activity: MainActivity) {
         }
     }
 }
-
-private const val PRIVACY_TEXT = """SSCANER nu colectează, nu trimite și nu partajează date personale. Nu cere cont și nu afișează reclame.
-
-Documentele, miniaturile, textul recunoscut (OCR) și setările rămân pe telefonul tău. Recunoașterea textului se face pe dispozitiv.
-
-Exportul, partajarea și backup-ul se fac doar când apeși tu butonul, iar fișierul îl trimiți tu prin meniul Android.
-
-Blocarea cu amprentă folosește sistemul Android. Aplicația nu primește și nu păstrează datele biometrice.
-
-Ștergerea: ștergi documentele din aplicație sau dezinstalezi aplicația, ceea ce șterge toate datele ei.
-
-Contact: minusorin@gmail.com"""
-
-private const val TERMS_TEXT = """Prin folosirea SSCANER accepți aceste condiții.
-
-1. Aplicația este oferită gratuit, „așa cum este”, fără garanții de niciun fel.
-
-2. Ești responsabil pentru documentele tale și pentru copiile de siguranță. Fă backup periodic din meniul cu trei puncte, „Exportă backup”.
-
-3. Dezvoltatorul nu răspunde pentru pierderi de date, documente incorecte sau daune rezultate din folosirea aplicației.
-
-4. Nu folosi aplicația pentru conținut ilegal sau pentru a încălca drepturile altora.
-
-5. Funcțiile pot fi modificate sau actualizate în orice moment.
-
-6. Pentru întrebări: minusorin@gmail.com."""
 
 @Composable
 private fun SettingSwitch(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
@@ -481,7 +444,7 @@ private fun BrowserScreen(activity: MainActivity) {
         topBar = {
             if (selected.isNotEmpty()) {
                 TopAppBar(
-                    title = { Text("${selected.size} selectate") },
+                    title = { Text(stringResource(R.string.selected_count, selected.size)) },
                     navigationIcon = {
                         IconButton(onClick = { selected = emptySet() }) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cancel))
@@ -853,7 +816,7 @@ private fun BrowserScreen(activity: MainActivity) {
 
     if (deleting.isNotEmpty()) {
         ConfirmDialog(
-            title = "Ștergi ${deleting.size} element(e)?",
+            title = stringResource(R.string.delete_items_confirm, deleting.size),
             text = "Documentele și folderele selectate vor fi șterse definitiv.",
             confirmLabel = "Șterge",
             onDismiss = { deleting = emptyList() },
@@ -992,7 +955,9 @@ private fun SmartFolderRow(names: List<String>, onOpen: (String) -> Unit, onRemo
 @Composable
 private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val share = remember { LanShare(root).also { it.start() } }
+    val notFound = stringResource(R.string.lan_not_found)
+    val noDocs = stringResource(R.string.lan_no_docs)
+    val share = remember { LanShare(root, notFound, noDocs).also { it.start() } }
     DisposableEffect(share) {
         onDispose { share.stop() }
     }
@@ -1364,7 +1329,7 @@ private fun DocInfo(activity: MainActivity, doc: StoreItem.Document) {
     }
     val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale("ro"))
         .format(Date(doc.modifiedAt))
-    val pageText = pages?.let { "$it pagini · " }.orEmpty()
+    val pageText = pages?.let { stringResource(R.string.pages_count, it) }.orEmpty()
     Text(
         "$pageText$date",
         style = MaterialTheme.typography.bodySmall,
@@ -1374,7 +1339,7 @@ private fun DocInfo(activity: MainActivity, doc: StoreItem.Document) {
         runCatching { LocalDate.parse(raw) }.getOrNull()?.let { date ->
             val soon = !date.isAfter(LocalDate.now().plusDays(7))
             Text(
-                "Expiră ${date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))}",
+                stringResource(R.string.expires_on, date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (soon) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1538,7 +1503,7 @@ private fun RedactDialog(
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     for (i in 0 until count) {
                         TextButton(onClick = { page = i }, enabled = i != page) {
-                            Text("Pagina ${i + 1}", style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.page_n, i + 1), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -1584,7 +1549,7 @@ private fun RedactDialog(
                     bitmap?.let { bmp ->
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "Pagina ${page + 1}",
+                            contentDescription = stringResource(R.string.page_n, page + 1),
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -1616,7 +1581,7 @@ private fun RedactDialog(
             TextButton(
                 enabled = rects.isNotEmpty(),
                 onClick = { onApply(page, rects) },
-            ) { Text("Aplică pe pagina ${page + 1}") }
+            ) { Text(stringResource(R.string.apply_on_page, page + 1)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
@@ -1699,7 +1664,7 @@ private fun PlacementDialog(
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                         for (i in 0 until count) {
                             TextButton(onClick = { page = i }, enabled = i != page) {
-                                Text("Pagina ${i + 1}", style = MaterialTheme.typography.labelSmall)
+                                Text(stringResource(R.string.page_n, i + 1), style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -1715,7 +1680,7 @@ private fun PlacementDialog(
                     bitmap?.let { bmp ->
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "Pagina ${page + 1}",
+                            contentDescription = stringResource(R.string.page_n, page + 1),
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -2176,14 +2141,14 @@ private fun PageRow(
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                "Pagina ${index + 1} din $count",
+                stringResource(R.string.page_of, index + 1, count),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             bitmap?.let { bmp ->
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "Pagina ${index + 1}",
+                    contentDescription = stringResource(R.string.page_n, index + 1),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),

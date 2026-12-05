@@ -156,4 +156,74 @@
     <string name="export_word">Eksportuj do Worda</string>
     <string name="save_as_word">Zapisz jako Word</string>
     <string name="clear_drawing">Wyczyść rysunek</string>
+    <string name="selected_count">%1$d wybrano</string>
+    <string name="delete_items_confirm">Usunąć %1$d elementów?</string>
+    <string name="page_n">Strona %1$d</string>
+    <string name="apply_on_page">Zastosuj do strony %1$d</string>
+    <string name="page_of">Strona %1$d z %2$d</string>
+    <string name="moved">Przeniesiono</string>
+    <string name="moved_partial">Przeniesiono %1$d z %2$d</string>
+    <string name="deleted">Usunięto</string>
+    <string name="deleted_partial">Usunięto %1$d z %2$d</string>
+    <string name="reindex_done">Gotowe: zindeksowano %1$d dokumentów</string>
+    <string name="scanner_failed">Skaner nie uruchomił się: %1$s</string>
+    <string name="expiry_soon_count">%1$d dokument(y) wkrótce traci ważność</string>
+    <string name="expiry_channel">Daty wygaśnięcia</string>
+    <string name="expires_on">Wygasa %1$s</string>
+    <string name="pages_count">%1$d stron · </string>
+    <string name="settings_footer">SSCANER %1$s · Stworzone przez Minu Sorin</string>
+    <string name="lan_not_found">Nie znaleziono.</string>
+    <string name="lan_no_docs">Brak dokumentów.</string>
+    <string name="legal_privacy">SSCANER nie zbiera, nie wysyła i nie udostępnia danych osobowych. Nie wymaga konta i nie wyświetla reklam.
+
+Dokumenty, miniatury, rozpoznany tekst (OCR) i ustawienia pozostają na Twoim telefonie. Rozpoznawanie tekstu odbywa się na urządzeniu.
+
+Eksport, udostępnianie i kopia zapasowa odbywają się tylko wtedy, gdy naciśniesz przycisk, a plik wysyłasz sam przez menu Androida.
+
+Blokada odciskiem palca korzysta z systemu Android. Aplikacja nie otrzymuje i nie przechowuje danych biometrycznych.
+
+Usuwanie: usuwasz dokumenty w aplikacji lub odinstalowujesz aplikację, co kasuje wszystkie jej dane.
+
+Kontakt: minusorin@gmail.com</string>
+    <string name="legal_terms">Korzystając z SSCANER, akceptujesz te warunki.
+
+1. Aplikacja jest udostępniana bezpłatnie, „tak jak jest”, bez żadnych gwarancji.
+
+2. Odpowiadasz za swoje dokumenty i kopie zapasowe. Twórz kopie regularnie z menu z trzema kropkami, „Eksportuj kopię zapasową”.
+
+3. Twórca nie odpowiada za utratę danych, nieprawidłowe dokumenty ani szkody wynikające z korzystania z aplikacji.
+
+4. Nie używaj aplikacji do treści nielegalnych ani do naruszania praw innych osób.
+
+5. Funkcje mogą być zmieniane lub aktualizowane w dowolnym momencie.
+
+6. W razie pytań: minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>Pierwsze skanowanie</item>
+        <item>Foldery</item>
+        <item>Dokumenty</item>
+        <item>Edytor stron</item>
+        <item>Zanonimizowanie</item>
+        <item>Skompresowana kopia</item>
+        <item>Wyszukiwanie</item>
+        <item>Dowód osobisty</item>
+        <item>Udostępnianie w sieci</item>
+        <item>Wygaśnięcie</item>
+        <item>Ustawienia i kopia zapasowa</item>
+        <item>Wskazówki</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Dotknij Skanuj w prawym dolnym rogu. Połóż dokument na płaskiej powierzchni, przy dobrym świetle, i naciśnij migawkę. Możesz dodać kolejne strony. Z galerii możesz zaimportować zdjęcia lub PDF-y.</item>
+        <item>Dotknij +, aby utworzyć folder. Przytrzymaj dokument lub folder, aby go zaznaczyć, a potem użyj menu z trzema kropkami, by zmienić nazwę, przenieść, dodać do ulubionych, połączyć, oznaczyć etykietą, ustawić datę wygaśnięcia lub usunąć. Ulubione pojawiają się na początku.</item>
+        <item>Oko otwiera PDF w innej aplikacji, a Udostępnij wysyła go dalej. Aparat dodaje nowe strony, a kłódka tworzy kopię chronioną hasłem. Aplikacja nie zapisuje hasła, więc zapisz je w bezpiecznym miejscu. Dotknij dokumentu, aby otworzyć edytor stron.</item>
+        <item>Możesz zmieniać kolejność, obracać, wyodrębniać lub usuwać strony oraz podpisać stronę. Menu z trzema kropkami zawiera filtry (szary, czarno-biały, kontrast), pieczątkę z tekstem i numerowaniem, zanonimizowanie, skompresowaną kopię i eksport do Worda.</item>
+        <item>Narysuj prostokąty nad obszarami, które chcesz ukryć. Anonimizacja jest trwała, więc sprawdź stronę przed potwierdzeniem.</item>
+        <item>Obok oryginału powstaje nowy dokument, a oryginał pozostaje bez zmian. Tekst staje się obrazem i w kopii nie da się go już zaznaczyć.</item>
+        <item>Wyszukiwanie przeszukuje nazwy, rozpoznany tekst (OCR) i etykiety. Dotknij gwiazdki, aby zapisać wyszukiwanie jako inteligentny folder. Folder pojawia się na ekranie głównym, a długie naciśnięcie go usuwa.</item>
+        <item>W menu Więcej wybierz Dowód osobisty (obie strony). Zeskanuj przód, a potem tył. Wynikiem jest jeden PDF na stronie A4.</item>
+        <item>W menu Więcej wybierz Udostępnianie w sieci i otwórz wyświetlony adres na innym urządzeniu w tej samej sieci Wi‑Fi. Serwer zatrzymuje się po zamknięciu okna, a dostęp jest tylko w sieci lokalnej.</item>
+        <item>Ustaw datę wygaśnięcia dla ważnych dokumentów. Powiadomienie dostaniesz siedem dni wcześniej.</item>
+        <item>W Ustawieniach możesz włączyć automatyczną zmianę nazwy, blokadę odciskiem palca i motyw. W menu Więcej Eksportuj kopię zapasową zapisuje dokumenty do pliku, a Przywróć kopię zapasową je odtwarza.</item>
+        <item>Skanuj przy rozproszonym świetle, bez odblasków. Regularnie twórz kopie zapasowe, bo odinstalowanie aplikacji usuwa dokumenty.</item>
+    </string-array>
 </resources>

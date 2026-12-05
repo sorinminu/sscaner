@@ -156,4 +156,74 @@
     <string name="export_word">In Word exportieren</string>
     <string name="save_as_word">Als Word speichern</string>
     <string name="clear_drawing">Zeichnung löschen</string>
+    <string name="selected_count">%1$d ausgewählt</string>
+    <string name="delete_items_confirm">%1$d Elemente löschen?</string>
+    <string name="page_n">Seite %1$d</string>
+    <string name="apply_on_page">Auf Seite %1$d anwenden</string>
+    <string name="page_of">Seite %1$d von %2$d</string>
+    <string name="moved">Verschoben</string>
+    <string name="moved_partial">%1$d von %2$d verschoben</string>
+    <string name="deleted">Gelöscht</string>
+    <string name="deleted_partial">%1$d von %2$d gelöscht</string>
+    <string name="reindex_done">Fertig: %1$d Dokumente indexiert</string>
+    <string name="scanner_failed">Der Scanner konnte nicht gestartet werden: %1$s</string>
+    <string name="expiry_soon_count">%1$d Dokument(e) laufen bald ab</string>
+    <string name="expiry_channel">Ablauftermine</string>
+    <string name="expires_on">Läuft ab am %1$s</string>
+    <string name="pages_count">%1$d Seiten · </string>
+    <string name="settings_footer">SSCANER %1$s · Entwickelt von Minu Sorin</string>
+    <string name="lan_not_found">Nicht gefunden.</string>
+    <string name="lan_no_docs">Keine Dokumente.</string>
+    <string name="legal_privacy">SSCANER sammelt, sendet und teilt keine personenbezogenen Daten. Es ist kein Konto nötig und es werden keine Werbeanzeigen angezeigt.
+
+Dokumente, Vorschaubilder, erkannter Text (OCR) und Einstellungen bleiben auf deinem Telefon. Die Texterkennung läuft auf dem Gerät.
+
+Export, Teilen und Backup erfolgen nur, wenn du die Taste drückst, und die Datei sendest du selbst über das Android-Menü.
+
+Die Fingerabdrucksperre nutzt das Android-System. Die App empfängt und speichert keine biometrischen Daten.
+
+Löschung: Du löschst Dokumente in der App oder deinstallierst die App, wodurch alle ihre Daten gelöscht werden.
+
+Kontakt: minusorin@gmail.com</string>
+    <string name="legal_terms">Mit der Nutzung von SSCANER akzeptierst du diese Bedingungen.
+
+1. Die App wird kostenlos und \"wie besehen\" ohne jede Gewährleistung bereitgestellt.
+
+2. Du bist für deine Dokumente und deine Backups verantwortlich. Erstelle regelmäßig ein Backup über das Drei-Punkte-Menü, \"Backup exportieren\".
+
+3. Der Entwickler haftet nicht für Datenverlust, fehlerhafte Dokumente oder Schäden, die aus der Nutzung der App entstehen.
+
+4. Verwende die App nicht für illegale Inhalte oder um die Rechte anderer zu verletzen.
+
+5. Funktionen können jederzeit geändert oder aktualisiert werden.
+
+6. Für Fragen: minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>Erster Scan</item>
+        <item>Ordner</item>
+        <item>Dokumente</item>
+        <item>Seiteneditor</item>
+        <item>Schwärzen</item>
+        <item>Komprimierte Kopie</item>
+        <item>Suche</item>
+        <item>Ausweis</item>
+        <item>Teilen im Netzwerk</item>
+        <item>Ablauf</item>
+        <item>Einstellungen und Backup</item>
+        <item>Tipps</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Tippe unten rechts auf Scannen. Lege das Dokument auf eine ebene Fläche bei gutem Licht und drücke den Auslöser. Du kannst weitere Seiten hinzufügen. Aus der Galerie kannst du Fotos oder PDFs importieren.</item>
+        <item>Tippe auf +, um einen Ordner zu erstellen. Halte ein Dokument oder einen Ordner gedrückt, um es auszuwählen, und nutze dann das Drei-Punkte-Menü zum Umbenennen, Verschieben, Favorisieren, Zusammenführen, Taggen, Festlegen eines Ablaufdatums oder Löschen. Favoriten erscheinen zuerst.</item>
+        <item>Das Auge öffnet das PDF in einer anderen App, und Teilen schickt es weiter. Die Kamera fügt neue Seiten hinzu, und das Schloss erstellt eine passwortgeschützte Kopie. Die App speichert das Passwort nicht, schreibe es dir also sicher auf. Tippe auf ein Dokument, um den Seiteneditor zu öffnen.</item>
+        <item>Du kannst Seiten neu anordnen, drehen, extrahieren oder löschen und eine Seite unterschreiben. Im Drei-Punkte-Menü findest du die Filter (Grau, Schwarz-Weiß, Kontrast), den Stempel mit Text und die Nummerierung, das Schwärzen, die komprimierte Kopie und den Word-Export.</item>
+        <item>Ziehe Rechtecke über die Bereiche, die du verbergen willst. Das Schwärzen ist dauerhaft, prüfe die Seite also, bevor du bestätigst.</item>
+        <item>Neben dem Original wird ein neues Dokument erstellt, das unverändert bleibt. Der Text wird zu einem Bild und lässt sich in der Kopie nicht mehr markieren.</item>
+        <item>Die Suche durchsucht Namen, erkannten Text (OCR) und Tags. Tippe auf den Stern, um eine Suche als intelligenten Ordner zu speichern. Der Ordner erscheint auf dem Startbildschirm, ein langer Druck entfernt ihn.</item>
+        <item>Wähle unter Mehr die Option Ausweis (beide Seiten). Scanne die Vorderseite und dann die Rückseite. Das Ergebnis ist ein einziges PDF auf einer A4-Seite.</item>
+        <item>Wähle unter Mehr die Option Im Netzwerk teilen und öffne die angezeigte Adresse auf einem anderen Gerät im selben WLAN. Der Server stoppt, wenn du das Fenster schließt, und der Zugriff ist nur im lokalen Netzwerk möglich.</item>
+        <item>Lege für wichtige Dokumente ein Ablaufdatum fest. Sieben Tage vorher erhältst du eine Benachrichtigung.</item>
+        <item>In den Einstellungen kannst du die automatische Umbenennung, die Fingerabdrucksperre und das Design aktivieren. Unter Mehr speichert Backup exportieren deine Dokumente in einer Datei, und Backup wiederherstellen bringt sie zurück.</item>
+        <item>Scanne bei diffusem Licht ohne Reflexe. Erstelle regelmäßig ein Backup, denn beim Deinstallieren der App werden die Dokumente gelöscht.</item>
+    </string-array>
 </resources>

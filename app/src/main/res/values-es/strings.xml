@@ -156,4 +156,74 @@
     <string name="export_word">Exportar a Word</string>
     <string name="save_as_word">Guardar como Word</string>
     <string name="clear_drawing">Borrar dibujo</string>
+    <string name="selected_count">%1$d seleccionados</string>
+    <string name="delete_items_confirm">¿Eliminar %1$d elementos?</string>
+    <string name="page_n">Página %1$d</string>
+    <string name="apply_on_page">Aplicar a la página %1$d</string>
+    <string name="page_of">Página %1$d de %2$d</string>
+    <string name="moved">Movido</string>
+    <string name="moved_partial">Movidos %1$d de %2$d</string>
+    <string name="deleted">Eliminado</string>
+    <string name="deleted_partial">Eliminados %1$d de %2$d</string>
+    <string name="reindex_done">Listo: %1$d documentos indexados</string>
+    <string name="scanner_failed">El escáner no se inició: %1$s</string>
+    <string name="expiry_soon_count">%1$d documento(s) caduca(n) pronto</string>
+    <string name="expiry_channel">Fechas de caducidad</string>
+    <string name="expires_on">Caduca el %1$s</string>
+    <string name="pages_count">%1$d páginas · </string>
+    <string name="settings_footer">SSCANER %1$s · Desarrollado por Minu Sorin</string>
+    <string name="lan_not_found">No encontrado.</string>
+    <string name="lan_no_docs">No hay documentos.</string>
+    <string name="legal_privacy">SSCANER no recopila, no envía y no comparte datos personales. No pide cuenta y no muestra anuncios.
+
+Los documentos, las miniaturas, el texto reconocido (OCR) y los ajustes se quedan en tu teléfono. El reconocimiento de texto se hace en el dispositivo.
+
+La exportación, la compartición y la copia de seguridad solo se hacen cuando pulsas el botón, y el archivo lo envías tú desde el menú de Android.
+
+El bloqueo con huella usa el sistema Android. La aplicación no recibe ni guarda datos biométricos.
+
+Eliminación: borras los documentos desde la aplicación o desinstalas la aplicación, lo que borra todos sus datos.
+
+Contacto: minusorin@gmail.com</string>
+    <string name="legal_terms">Al usar SSCANER aceptas estas condiciones.
+
+1. La aplicación se ofrece gratis, \"tal cual\", sin ninguna garantía.
+
+2. Eres responsable de tus documentos y de tus copias de seguridad. Haz copias periódicamente desde el menú de tres puntos, \"Exportar copia de seguridad\".
+
+3. El desarrollador no responde por pérdidas de datos, documentos incorrectos ni daños derivados del uso de la aplicación.
+
+4. No uses la aplicación para contenido ilegal ni para vulnerar los derechos de otros.
+
+5. Las funciones pueden cambiarse o actualizarse en cualquier momento.
+
+6. Para preguntas: minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>Primer escaneo</item>
+        <item>Carpetas</item>
+        <item>Documentos</item>
+        <item>Editor de páginas</item>
+        <item>Ocultar</item>
+        <item>Copia comprimida</item>
+        <item>Búsqueda</item>
+        <item>Documento de identidad</item>
+        <item>Compartir en la red</item>
+        <item>Caducidad</item>
+        <item>Ajustes y copia de seguridad</item>
+        <item>Consejos</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Toca Escanear abajo a la derecha. Coloca el documento sobre una superficie plana, con buena luz, y pulsa el disparador. Puedes añadir más páginas. Desde la galería puedes importar fotos o PDF.</item>
+        <item>Toca + para crear una carpeta. Mantén pulsado un documento o carpeta para seleccionarlo, y luego usa el menú de tres puntos para renombrar, mover, marcar como favorito, combinar, etiquetar, fijar una fecha de caducidad o eliminar. Los favoritos aparecen primero.</item>
+        <item>El ojo abre el PDF en otra aplicación, y Compartir lo envía. La cámara añade páginas nuevas, y el candado crea una copia protegida con contraseña. La aplicación no guarda la contraseña, así que anótala en un lugar seguro. Toca un documento para abrir el editor de páginas.</item>
+        <item>Puedes reordenar, girar, extraer o eliminar páginas, y firmar una página. El menú de tres puntos tiene los filtros (gris, blanco y negro, contraste), el sello con texto y la numeración, el ocultamiento, la copia comprimida y la exportación a Word.</item>
+        <item>Dibuja rectángulos sobre las zonas que quieras ocultar. El ocultamiento es permanente, así que revisa la página antes de confirmar.</item>
+        <item>Junto al original se crea un documento nuevo, que queda sin cambios. El texto se convierte en imagen y ya no se puede seleccionar en la copia.</item>
+        <item>La búsqueda mira en los nombres, el texto reconocido (OCR) y las etiquetas. Toca la estrella para guardar una búsqueda como carpeta inteligente. La carpeta aparece en la pantalla principal, y una pulsación larga la quita.</item>
+        <item>En Más, elige Documento de identidad (ambas caras). Escanea el anverso y luego el reverso, y el resultado es un único PDF en una página A4.</item>
+        <item>En Más, elige Compartir en la red y abre la dirección que aparece en otro dispositivo de la misma red Wi‑Fi. El servidor se detiene al cerrar la ventana, y el acceso es solo en la red local.</item>
+        <item>Fija una fecha de caducidad para los documentos importantes. Recibirás una notificación siete días antes.</item>
+        <item>En Ajustes puedes activar el cambio de nombre automático, el bloqueo con huella y el tema. En Más, Exportar copia de seguridad guarda tus documentos en un archivo, y Restaurar copia de seguridad los devuelve.</item>
+        <item>Escanea con luz difusa, sin reflejos. Haz copias de seguridad con regularidad, porque al desinstalar la aplicación se borran los documentos.</item>
+    </string-array>
 </resources>

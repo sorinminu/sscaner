@@ -16,7 +16,7 @@ import java.util.Collections
  * Server HTTP minim, doar pentru rețeaua locală: servește PDF-urile din depozit.
  * Toate rutele sunt sub un token aleatoriu, iar serverul pornește doar cât e deschisă fereastra de partajare.
  */
-class LanShare(private val root: File) {
+class LanShare(private val root: File, private val notFound: String, private val noDocs: String) {
     val token: String = randomToken()
     var port: Int = 0
         private set
@@ -61,14 +61,14 @@ class LanShare(private val root: File) {
         val prefix = "/$token"
 
         if (parts[0] != "GET" || !path.startsWith(prefix)) {
-            respondText(out, "404 Not Found", "Nu există.")
+            respondText(out, "404 Not Found", notFound)
             return
         }
         val rest = path.removePrefix(prefix)
         when {
             rest.isEmpty() || rest == "/" -> respondText(out, "200 OK", listPage(), "text/html; charset=utf-8")
             rest.startsWith("/file/") -> sendFile(out, URLDecoder.decode(rest.removePrefix("/file/"), "UTF-8"))
-            else -> respondText(out, "404 Not Found", "Nu există.")
+            else -> respondText(out, "404 Not Found", notFound)
         }
     }
 
@@ -79,7 +79,7 @@ class LanShare(private val root: File) {
                 file.canonicalPath.startsWith(root.canonicalPath + File.separator)
         }.getOrDefault(false)
         if (!allowed) {
-            respondText(out, "404 Not Found", "Nu există.")
+            respondText(out, "404 Not Found", notFound)
             return
         }
         val name = URLEncoder.encode(file.name, "UTF-8").replace("+", "%20")
@@ -117,7 +117,7 @@ class LanShare(private val root: File) {
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
             "<title>SSCANER</title></head>" +
             "<body style=\"font-family:sans-serif;padding:16px\"><h2>SSCANER</h2>" +
-            (if (items.isEmpty()) "<p>Nu există documente.</p>" else "<ul>$items</ul>") +
+            (if (items.isEmpty()) "<p>$noDocs</p>" else "<ul>$items</ul>") +
             "</body></html>"
     }
 

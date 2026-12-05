@@ -156,4 +156,74 @@
     <string name="export_word">Exportă Word</string>
     <string name="save_as_word">Salvează ca Word</string>
     <string name="clear_drawing">Șterge desenul</string>
+    <string name="selected_count">%1$d selectate</string>
+    <string name="delete_items_confirm">Ștergi %1$d element(e)?</string>
+    <string name="page_n">Pagina %1$d</string>
+    <string name="apply_on_page">Aplică pe pagina %1$d</string>
+    <string name="page_of">Pagina %1$d din %2$d</string>
+    <string name="moved">Mutat</string>
+    <string name="moved_partial">Mutat %1$d din %2$d</string>
+    <string name="deleted">Șters</string>
+    <string name="deleted_partial">Șters %1$d din %2$d</string>
+    <string name="reindex_done">Gata: %1$d documente indexate</string>
+    <string name="scanner_failed">Scanerul nu a pornit: %1$s</string>
+    <string name="expiry_soon_count">%1$d document(e) expiră în curând</string>
+    <string name="expiry_channel">Termene de expirare</string>
+    <string name="expires_on">Expiră %1$s</string>
+    <string name="pages_count">%1$d pagini · </string>
+    <string name="settings_footer">SSCANER %1$s · Dezvoltat de Minu Sorin</string>
+    <string name="lan_not_found">Nu există.</string>
+    <string name="lan_no_docs">Nu există documente.</string>
+    <string name="legal_privacy">SSCANER nu colectează, nu trimite și nu partajează date personale. Nu cere cont și nu afișează reclame.
+
+Documentele, miniaturile, textul recunoscut (OCR) și setările rămân pe telefonul tău. Recunoașterea textului se face pe dispozitiv.
+
+Exportul, partajarea și backup-ul se fac doar când apeși tu butonul, iar fișierul îl trimiți tu prin meniul Android.
+
+Blocarea cu amprentă folosește sistemul Android. Aplicația nu primește și nu păstrează datele biometrice.
+
+Ștergerea: ștergi documentele din aplicație sau dezinstalezi aplicația, ceea ce șterge toate datele ei.
+
+Contact: minusorin@gmail.com</string>
+    <string name="legal_terms">Prin folosirea SSCANER accepți aceste condiții.
+
+1. Aplicația este oferită gratuit, „așa cum este”, fără garanții de niciun fel.
+
+2. Ești responsabil pentru documentele tale și pentru copiile de siguranță. Fă backup periodic din meniul cu trei puncte, „Exportă backup”.
+
+3. Dezvoltatorul nu răspunde pentru pierderi de date, documente incorecte sau daune rezultate din folosirea aplicației.
+
+4. Nu folosi aplicația pentru conținut ilegal sau pentru a încălca drepturile altora.
+
+5. Funcțiile pot fi modificate sau actualizate în orice moment.
+
+6. Pentru întrebări: minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>Prima scanare</item>
+        <item>Foldere</item>
+        <item>Documente</item>
+        <item>Editorul de pagini</item>
+        <item>Redactare</item>
+        <item>Copie comprimată</item>
+        <item>Căutare</item>
+        <item>Carte de identitate</item>
+        <item>Partajare în rețea</item>
+        <item>Expirare</item>
+        <item>Setări și backup</item>
+        <item>Sfaturi</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Apasă Scanează din dreapta jos. Așază documentul pe o suprafață plană, cu lumină bună, și apasă declanșatorul. Poți adăuga mai multe pagini. Din galerie poți importa poze sau PDF-uri.</item>
+        <item>Apasă + ca să creezi un folder. Ține apăsat pe un document sau folder ca să-l selectezi, apoi folosește meniul cu trei puncte pentru redenumire, mutare, favorit, combinare, etichete, expirare sau ștergere. Favoritele apar primele.</item>
+        <item>Ochiul deschide PDF-ul în altă aplicație, iar Partajează îl trimite mai departe. Camera adaugă pagini noi, iar lacătul creează o copie criptată cu parolă. Aplicația nu păstrează parola, deci noteaz-o undeva sigur. Atinge documentul ca să deschizi editorul de pagini.</item>
+        <item>Poți reordona, roti, extrage sau șterge pagini și poți semna o pagină. Din meniul cu trei puncte găsești filtrele (gri, alb-negru, contrast), ștampila cu text și numerotarea, redactarea, copia comprimată și exportul Word.</item>
+        <item>Desenezi dreptunghiuri peste zonele pe care vrei să le ascunzi. Redactarea este permanentă, așa că verifică pagina înainte să confirmi.</item>
+        <item>Creează un document nou lângă original, iar originalul rămâne neschimbat. Textul devine imagine, deci nu mai poate fi selectat din copie.</item>
+        <item>Lupa caută după nume, text recunoscut (OCR) și etichete. Apasă steaua ca să salvezi căutarea ca folder inteligent. Folderul apare pe ecranul principal, iar apăsarea lungă îl șterge.</item>
+        <item>Din Mai mult alege Carte de identitate (ambele fețe). Scanezi fața, apoi spatele, iar rezultatul este un singur PDF pe o pagină A4.</item>
+        <item>Din Mai mult alege Partajează în rețea și deschide adresa afișată pe alt dispozitiv din același Wi‑Fi. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.</item>
+        <item>Setează un termen pentru documentele importante. Cu 7 zile înainte primești o notificare.</item>
+        <item>Din Setări poți activa redenumirea automată, blocarea cu amprentă și tema. Din Mai mult, Exportă backup salvează documentele într-un fișier, iar Restaurează backup le readuce.</item>
+        <item>Scanează cu lumină difuză, fără reflexii. Fă backup periodic, pentru că dezinstalarea aplicației șterge documentele.</item>
+    </string-array>
 </resources>

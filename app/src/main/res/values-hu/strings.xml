@@ -156,4 +156,74 @@
     <string name="export_word">Exportálás Wordbe</string>
     <string name="save_as_word">Mentés Wordként</string>
     <string name="clear_drawing">Rajz törlése</string>
+    <string name="selected_count">%1$d kijelölve</string>
+    <string name="delete_items_confirm">Törli a(z) %1$d elemet?</string>
+    <string name="page_n">%1$d. oldal</string>
+    <string name="apply_on_page">Alkalmazás a(z) %1$d. oldalra</string>
+    <string name="page_of">%1$d. oldal, összesen: %2$d</string>
+    <string name="moved">Áthelyezve</string>
+    <string name="moved_partial">%1$d/%2$d áthelyezve</string>
+    <string name="deleted">Törölve</string>
+    <string name="deleted_partial">%1$d/%2$d törölve</string>
+    <string name="reindex_done">Kész: %1$d dokumentum indexelve</string>
+    <string name="scanner_failed">A szkenner nem indult el: %1$s</string>
+    <string name="expiry_soon_count">%1$d dokumentum hamarosan lejár</string>
+    <string name="expiry_channel">Lejárati dátumok</string>
+    <string name="expires_on">Lejár: %1$s</string>
+    <string name="pages_count">%1$d oldal · </string>
+    <string name="settings_footer">SSCANER %1$s · Fejlesztette: Minu Sorin</string>
+    <string name="lan_not_found">Nem található.</string>
+    <string name="lan_no_docs">Nincsenek dokumentumok.</string>
+    <string name="legal_privacy">Az SSCANER nem gyűjt, nem küld és nem oszt meg személyes adatokat. Nem kér fiókot, és nem jelenít meg hirdetéseket.
+
+A dokumentumok, a bélyegképek, a felismert szöveg (OCR) és a beállítások a telefonodon maradnak. A szövegfelismerés az eszközön történik.
+
+Az exportálás, a megosztás és a biztonsági mentés csak akkor történik, ha megnyomod a gombot, és a fájlt az Android menüből te küldöd el.
+
+Az ujjlenyomatos zárolás az Android rendszert használja. Az alkalmazás nem kap és nem tárol biometrikus adatokat.
+
+Törlés: a dokumentumokat az alkalmazásban törölheted, vagy eltávolíthatod az alkalmazást, ami törli minden adatát.
+
+Kapcsolat: minusorin@gmail.com</string>
+    <string name="legal_terms">Az SSCANER használatával elfogadod ezeket a feltételeket.
+
+1. Az alkalmazás ingyenesen, „ahogy van” áll rendelkezésre, minden garancia nélkül.
+
+2. A dokumentumaidért és a biztonsági mentéseidért te vagy felelős. Rendszeresen készíts mentést a három pontos menü „Biztonsági mentés exportálása” pontjával.
+
+3. A fejlesztő nem felel az adatvesztésért, a hibás dokumentumokért vagy az alkalmazás használatából eredő károkért.
+
+4. Ne használd az alkalmazást illegális tartalomhoz, és ne sértsd meg mások jogait.
+
+5. A funkciók bármikor módosulhatnak vagy frissülhetnek.
+
+6. Kérdés esetén: minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>Első beolvasás</item>
+        <item>Mappák</item>
+        <item>Dokumentumok</item>
+        <item>Oldalszerkesztő</item>
+        <item>Kitakarás</item>
+        <item>Tömörített másolat</item>
+        <item>Keresés</item>
+        <item>Személyi igazolvány</item>
+        <item>Megosztás hálózaton</item>
+        <item>Lejárat</item>
+        <item>Beállítások és biztonsági mentés</item>
+        <item>Tippek</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Koppints a jobb alsó sarokban lévő Beolvasás gombra. Helyezd a dokumentumot sík felületre, jó fényben, és nyomd meg a gombot. További oldalakat is hozzáadhatsz. A galériából fényképeket vagy PDF-eket importálhatsz.</item>
+        <item>A + gombbal mappát hozhatsz létre. Tartsd lenyomva a dokumentumot vagy a mappát a kijelöléshez, majd a három pontos menüvel átnevezheted, áthelyezheted, kedvencnek jelölheted, egyesítheted, címkézheted, lejárati dátumot állíthatsz be vagy törölhetsz. A kedvencek elöl jelennek meg.</item>
+        <item>A szem ikon egy másik alkalmazásban nyitja meg a PDF-et, a Megosztás pedig tovább küldi. A kamera új oldalakat ad hozzá, a lakat pedig jelszóval védett másolatot készít. Az alkalmazás nem tárolja a jelszót, ezért írd fel biztonságos helyre. Koppints a dokumentumra az oldalszerkesztő megnyitásához.</item>
+        <item>Oldalakat rendezhetsz át, forgathatsz, kivonhatsz vagy törölhetsz, és aláírhatsz egy oldalt. A három pontos menüben találod a szűrőket (szürke, fekete-fehér, kontraszt), a szöveges bélyegzőt és a számozást, a kitakarást, a tömörített másolatot és a Word-exportot.</item>
+        <item>Húzz téglalapokat az elrejteni kívánt területek fölé. A kitakarás végleges, ezért megerősítés előtt ellenőrizd az oldalt.</item>
+        <item>Az eredeti mellett új dokumentum készül, az eredeti változatlan marad. A szöveg képpé alakul, ezért a másolatban már nem jelölhető ki.</item>
+        <item>A keresés a neveket, a felismert szöveget (OCR) és a címkéket vizsgálja. Koppints a csillagra, hogy a keresést intelligens mappaként mentsd. A mappa megjelenik a főképernyőn, hosszú nyomva tartással pedig törölhető.</item>
+        <item>A Továbbiak menüben válaszd a Személyi igazolvány (mindkét oldal) lehetőséget. Olvasd be az elülső, majd a hátoldalt, és az eredmény egyetlen PDF lesz, egy A4-es oldalon.</item>
+        <item>A Továbbiak menüben válaszd a Megosztás hálózaton lehetőséget, és nyisd meg a megjelenő címet egy másik eszközön, ugyanarra a Wi‑Fi hálózatra csatlakozva. A szerver az ablak bezárásakor leáll, a hozzáférés csak a helyi hálózaton lehetséges.</item>
+        <item>Fontos dokumentumokhoz állíts be lejárati dátumot. Hét nappal előtte értesítést kapsz.</item>
+        <item>A Beállításokban bekapcsolhatod az automatikus átnevezést, az ujjlenyomatos zárolást és a témát. A Továbbiak menüből a Biztonsági mentés exportálása a dokumentumokat fájlba menti, a Biztonsági mentés visszaállítása pedig visszaállítja őket.</item>
+        <item>Szórt fényben, tükröződés nélkül szkennelj. Rendszeresen készíts biztonsági mentést, mert az alkalmazás eltávolításakor a dokumentumok is törlődnek.</item>
+    </string-array>
 </resources>

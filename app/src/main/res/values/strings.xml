@@ -156,4 +156,74 @@
     <string name="export_word">Export to Word</string>
     <string name="save_as_word">Save as Word</string>
     <string name="clear_drawing">Clear drawing</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="delete_items_confirm">Delete %1$d items?</string>
+    <string name="page_n">Page %1$d</string>
+    <string name="apply_on_page">Apply to page %1$d</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="moved">Moved</string>
+    <string name="moved_partial">Moved %1$d of %2$d</string>
+    <string name="deleted">Deleted</string>
+    <string name="deleted_partial">Deleted %1$d of %2$d</string>
+    <string name="reindex_done">Done: %1$d documents indexed</string>
+    <string name="scanner_failed">The scanner did not start: %1$s</string>
+    <string name="expiry_soon_count">%1$d document(s) expiring soon</string>
+    <string name="expiry_channel">Expiry dates</string>
+    <string name="expires_on">Expires %1$s</string>
+    <string name="pages_count">%1$d pages · </string>
+    <string name="settings_footer">SSCANER %1$s · Developed by Minu Sorin</string>
+    <string name="lan_not_found">Not found.</string>
+    <string name="lan_no_docs">No documents.</string>
+    <string name="legal_privacy">SSCANER does not collect, send or share personal data. It does not require an account and does not show ads.
+
+Documents, thumbnails, recognised text (OCR) and settings stay on your phone. Text recognition is done on the device.
+
+Export, sharing and backup happen only when you press the button, and you send the file yourself through the Android menu.
+
+Fingerprint lock uses the Android system. The app does not receive or keep biometric data.
+
+Deletion: you delete documents in the app or uninstall the app, which deletes all its data.
+
+Contact: minusorin@gmail.com</string>
+    <string name="legal_terms">By using SSCANER you accept these terms.
+
+1. The app is provided free of charge, \"as is\", without any warranty.
+
+2. You are responsible for your documents and your backups. Back up regularly from the three-dot menu, \"Export backup\".
+
+3. The developer is not liable for data loss, incorrect documents or damage resulting from use of the app.
+
+4. Do not use the app for illegal content or to infringe the rights of others.
+
+5. Features may be changed or updated at any time.
+
+6. For questions: minusorin@gmail.com.</string>
+    <string-array name="guide_titles">
+        <item>First scan</item>
+        <item>Folders</item>
+        <item>Documents</item>
+        <item>Page editor</item>
+        <item>Redaction</item>
+        <item>Compressed copy</item>
+        <item>Search</item>
+        <item>ID card</item>
+        <item>Sharing on the network</item>
+        <item>Expiry</item>
+        <item>Settings and backup</item>
+        <item>Tips</item>
+    </string-array>
+    <string-array name="guide_bodies">
+        <item>Tap Scan at the bottom right. Place the document on a flat surface with good light and press the shutter. You can add more pages. From the gallery you can import photos or PDFs.</item>
+        <item>Tap + to create a folder. Long-press a document or folder to select it, then use the three-dot menu to rename, move, favourite, merge, tag, set an expiry date or delete. Favourites appear first.</item>
+        <item>The eye opens the PDF in another app, and Share sends it on. The camera adds new pages, and the padlock creates a password-protected copy. The app does not keep the password, so write it down somewhere safe. Tap a document to open the page editor.</item>
+        <item>You can reorder, rotate, extract or delete pages, and sign a page. The three-dot menu has the filters (grey, black and white, contrast), the stamp with text and numbering, redaction, the compressed copy and Word export.</item>
+        <item>Draw rectangles over the areas you want to hide. Redaction is permanent, so check the page before you confirm.</item>
+        <item>A new document is created next to the original, which stays unchanged. The text becomes an image, so it can no longer be selected in the copy.</item>
+        <item>Search looks through names, recognised text (OCR) and tags. Tap the star to save a search as a smart folder. The folder appears on the main screen, and a long press removes it.</item>
+        <item>From More, choose ID card (both sides). Scan the front, then the back, and the result is a single PDF on one A4 page.</item>
+        <item>From More, choose Share on network and open the address shown on another device on the same Wi‑Fi. The server stops when you close the window, and access is only on the local network.</item>
+        <item>Set an expiry date for important documents. You get a notification seven days before.</item>
+        <item>In Settings you can turn on automatic renaming, fingerprint lock and the theme. From More, Export backup saves your documents to a file, and Restore backup brings them back.</item>
+        <item>Scan in diffuse light, without glare. Back up regularly, because uninstalling the app deletes the documents.</item>
+    </string-array>
 </resources>

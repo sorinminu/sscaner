@@ -328,7 +328,7 @@ class MainActivity : FragmentActivity() {
                 }
             }
             .addOnFailureListener { e ->
-                toast("Scanerul nu a pornit: ${e.message}")
+                toast(getString(R.string.scanner_failed, e.message ?: ""))
             }
     }
 
@@ -370,7 +370,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val docs = store.allDocuments()
             docs.forEach { ocrDoc(it) }
-            withContext(Dispatchers.Main) { toast("Gata: ${docs.size} documente indexate") }
+            withContext(Dispatchers.Main) { toast(getString(R.string.reindex_done, docs.size)) }
         }
     }
 
@@ -390,13 +390,13 @@ class MainActivity : FragmentActivity() {
 
     fun moveItems(items: List<StoreItem>, target: File) {
         val moved = items.count { store.move(it, target) }
-        toast(if (moved == items.size) "Mutat" else "Mutat $moved din ${items.size}")
+        toast(if (moved == items.size) getString(R.string.moved) else getString(R.string.moved_partial, moved, items.size))
         refresh()
     }
 
     fun deleteItems(items: List<StoreItem>) {
         val deleted = items.count { store.delete(it) }
-        toast(if (deleted == items.size) "Șters" else "Șters $deleted din ${items.size}")
+        toast(if (deleted == items.size) getString(R.string.deleted) else getString(R.string.deleted_partial, deleted, items.size))
         refresh()
     }
 
