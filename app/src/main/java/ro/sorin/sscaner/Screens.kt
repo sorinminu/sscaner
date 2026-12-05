@@ -142,6 +142,7 @@ fun AppRoot(activity: MainActivity) {
         when {
             !activity.unlocked -> LockScreen(activity)
             activity.showSettings -> SettingsScreen(activity)
+            activity.showGuide -> GuideScreen(activity)
             doc != null -> PageEditorScreen(activity, doc)
             else -> BrowserScreen(activity)
         }
@@ -267,6 +268,11 @@ private fun SettingsScreen(activity: MainActivity) {
                 ChoiceButton("Întunecată", activity.themeMode == "dark") { activity.setTheme("dark") }
             }
 
+            Spacer(Modifier.height(16.dp))
+            TextButton(onClick = { activity.showGuide = true }) {
+                Text("Ghid de utilizare")
+            }
+
             Spacer(Modifier.weight(1f))
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -308,6 +314,52 @@ private fun SettingsScreen(activity: MainActivity) {
                 TextButton(onClick = { legal = null }) { Text("Închide") }
             },
         )
+    }
+}
+
+/** Ghidul din aplicație: scurt, pe secțiuni. Versiunea completă este în store/manual-utilizare.md. */
+private val GUIDE_SECTIONS = listOf(
+    "Prima scanare" to "Apasă Scanează din dreapta jos. Așază documentul pe o suprafață plană, cu lumină bună, și apasă declanșatorul. Poți adăuga mai multe pagini. Din galerie poți importa poze sau PDF-uri.",
+    "Foldere" to "Apasă + ca să creezi un folder. Ține apăsat pe un document sau folder ca să-l selectezi, apoi folosește meniul cu trei puncte pentru redenumire, mutare, favorit, combinare, etichete, expirare sau ștergere. Favoritele apar primele.",
+    "Documente" to "Ochiul deschide PDF-ul în altă aplicație, iar Partajează îl trimite mai departe. Camera adaugă pagini noi, iar lacătul creează o copie criptată cu parolă. Aplicația nu păstrează parola, deci noteaz-o undeva sigur. Atinge documentul ca să deschizi editorul de pagini.",
+    "Editorul de pagini" to "Poți reordona, roti, extrage sau șterge pagini și poți semna o pagină. Din meniul cu trei puncte găsești filtrele (gri, alb-negru, contrast), ștampila cu text și numerotarea, redactarea, copia comprimată și exportul Word.",
+    "Redactare" to "Desenezi dreptunghiuri peste zonele pe care vrei să le ascunzi. Redactarea este permanentă, așa că verifică pagina înainte să confirmi.",
+    "Copie comprimată" to "Creează un document nou lângă original, iar originalul rămâne neschimbat. Textul devine imagine, deci nu mai poate fi selectat din copie.",
+    "Căutare" to "Lupa caută după nume, text recunoscut (OCR) și etichete. Apasă steaua ca să salvezi căutarea ca folder inteligent. Folderul apare pe ecranul principal, iar apăsarea lungă îl șterge.",
+    "Carte de identitate" to "Din Mai mult alege Carte de identitate (ambele fețe). Scanezi fața, apoi spatele, iar rezultatul este un singur PDF pe o pagină A4.",
+    "Partajare în rețea" to "Din Mai mult alege Partajează în rețea și deschide adresa afișată pe alt dispozitiv din același Wi‑Fi. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.",
+    "Expirare" to "Setează un termen pentru documentele importante. Cu 7 zile înainte primești o notificare.",
+    "Setări și backup" to "Din Setări poți activa redenumirea automată, blocarea cu amprentă și tema. Din Mai mult, Exportă backup salvează documentele într-un fișier, iar Restaurează backup le readuce.",
+    "Sfaturi" to "Scanează cu lumină difuză, fără reflexii. Fă backup periodic, pentru că dezinstalarea aplicației șterge documentele.",
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GuideScreen(activity: MainActivity) {
+    BackHandler { activity.showGuide = false }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Ghid de utilizare") },
+                navigationIcon = {
+                    TextButton(onClick = { activity.showGuide = false }) { Text("Înapoi") }
+                },
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            items(GUIDE_SECTIONS) { (title, body) ->
+                Column {
+                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.height(4.dp))
+                    Text(body, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
     }
 }
 

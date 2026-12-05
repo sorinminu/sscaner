@@ -87,6 +87,7 @@ class MainActivity : FragmentActivity() {
     var unlocked by mutableStateOf(true)
         private set
     var showSettings by mutableStateOf(false)
+    var showGuide by mutableStateOf(false)
 
     // Când deschidem alte aplicații (scanner, partajare), nu blocăm la întoarcere.
     private var skipLockOnce = false
