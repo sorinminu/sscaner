@@ -117,6 +117,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.runtime.DisposableEffect
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.DateFormat
@@ -1616,6 +1623,158 @@ private fun RedactDialog(
     )
 }
 
+private class PlacementRequest(
+    val stampText: String?,
+    val numbers: Boolean,
+    val signature: ByteArray?,
+    val signaturePage: Int,
+)
+
+private enum class PlaceKind { STAMP, NUMBER, SIGNATURE }
+
+/** Previzualizare pe pagina reală: ștampila, numărul și semnătura se trag și se măresc cu degetele. */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun PlacementDialog(
+    doc: StoreItem.Document,
+    count: Int,
+    request: PlacementRequest,
+    onDismiss: () -> Unit,
+    onApply: (Map<PlaceKind, PlaceRect>, Int) -> Unit,
+) {
+    var page by remember { mutableStateOf(request.signaturePage.coerceIn(0, (count - 1).coerceAtLeast(0))) }
+    var overrides by remember { mutableStateOf(mapOf<PlaceKind, PlaceRect>()) }
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+    val bitmap by produceState<Bitmap?>(null, doc.file.absolutePath, page) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { PdfOps.renderPage(doc.file, page, 900) }.getOrNull()
+        }
+    }
+    val pageAspect = bitmap?.let { it.width.toFloat() / it.height } ?: 0.707f
+
+    // Aceleași imagini ca în PDF, deci ce vezi aici este ce se scrie.
+    val images = remember(request, count) {
+        buildMap<PlaceKind, ImageBitmap> {
+            request.stampText?.let { text ->
+                val b = PdfOps.stampPng(text)
+                put(PlaceKind.STAMP, BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
+            }
+            if (request.numbers) {
+                val b = PdfOps.numberPng("1 / $count")
+                put(PlaceKind.NUMBER, BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
+            }
+            request.signature?.let { b ->
+                put(PlaceKind.SIGNATURE, BitmapFactory.decodeByteArray(b, 0, b.size).asImageBitmap())
+            }
+        }
+    }
+
+    fun heightOf(w: Float, kind: PlaceKind): Float {
+        val img = images[kind] ?: return 0f
+        return w * (img.height.toFloat() / img.width) * pageAspect
+    }
+    val defaults = buildMap<PlaceKind, PlaceRect> {
+        if (images.containsKey(PlaceKind.STAMP)) put(PlaceKind.STAMP, PlaceRect(0.72f, 0.06f, 0.24f))
+        if (images.containsKey(PlaceKind.NUMBER)) {
+            put(PlaceKind.NUMBER, PlaceRect(0.4625f, 0.97f - heightOf(0.075f, PlaceKind.NUMBER), 0.075f))
+        }
+        if (images.containsKey(PlaceKind.SIGNATURE)) {
+            put(PlaceKind.SIGNATURE, PlaceRect(0.66f, 0.92f - heightOf(0.20f, PlaceKind.SIGNATURE), 0.20f))
+        }
+    }
+    val places = defaults + overrides
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Așază elementele") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    "Trage cu degetul ca să muți. Cu două degete mărești sau micșorezi. Ștampila și numerotarea apar pe toate paginile, semnătura doar pe pagina aleasă.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (count > 1) {
+                    Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                        for (i in 0 until count) {
+                            TextButton(onClick = { page = i }, enabled = i != page) {
+                                Text("Pagina ${i + 1}", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(pageAspect)
+                        .background(Color.White)
+                        .onSizeChanged { boxSize = it },
+                ) {
+                    bitmap?.let { bmp ->
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = "Pagina ${page + 1}",
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    if (boxSize.width > 0) {
+                        places.forEach { (kind, rect) ->
+                            val img = images[kind] ?: return@forEach
+                            PlacedElement(
+                                image = img,
+                                rect = rect,
+                                box = boxSize,
+                                onChange = { overrides = overrides + (kind to it) },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onApply(places, page) }) { Text("Aplică") }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { overrides = emptyMap() }) { Text("Resetează") }
+                TextButton(onClick = onDismiss) { Text("Renunță") }
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PlacedElement(
+    image: ImageBitmap,
+    rect: PlaceRect,
+    box: IntSize,
+    onChange: (PlaceRect) -> Unit,
+) {
+    val density = LocalDensity.current
+    val ratio = image.height.toFloat() / image.width
+    val widthPx = rect.w * box.width
+    val heightPx = widthPx * ratio
+    Image(
+        bitmap = image,
+        contentDescription = null,
+        modifier = Modifier
+            .offset { IntOffset((rect.x * box.width).roundToInt(), (rect.y * box.height).roundToInt()) }
+            .size(with(density) { DpSize(widthPx.toDp(), heightPx.toDp()) })
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+            .pointerInput(rect, box) {
+                detectTransformGestures { _, pan, zoom, _ ->
+                    val w = (rect.w * zoom).coerceIn(0.04f, 0.9f)
+                    val h = w * ratio * box.width / box.height
+                    val x = (rect.x + pan.x / box.width).coerceIn(0f, (1f - w).coerceAtLeast(0f))
+                    val y = (rect.y + pan.y / box.height).coerceIn(0f, (1f - h).coerceAtLeast(0f))
+                    onChange(PlaceRect(x, y, w))
+                }
+            },
+    )
+}
+
 @Composable
 private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var password by remember { mutableStateOf("") }
@@ -1788,6 +1947,7 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
     var stampOpen by remember { mutableStateOf(false) }
     var compressOpen by remember { mutableStateOf(false) }
     var redactOpen by remember { mutableStateOf(false) }
+    var placeRequest by remember { mutableStateOf<PlacementRequest?>(null) }
 
     BackHandler { activity.preview = null }
 
@@ -1939,7 +2099,7 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
             onDismiss = { stampOpen = false },
             onApply = { text, numbers ->
                 stampOpen = false
-                activity.runPageEdit(doc) { PdfOps.stampPages(doc.file, text, numbers) }
+                placeRequest = PlacementRequest(stampText = text, numbers = numbers, signature = null, signaturePage = 0)
             },
         )
     }
@@ -1964,12 +2124,28 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
         )
     }
 
+    placeRequest?.let { request ->
+        PlacementDialog(
+            doc = doc,
+            count = count,
+            request = request,
+            onDismiss = { placeRequest = null },
+            onApply = { places, page ->
+                placeRequest = null
+                val stamp = request.stampText?.let { text -> places[PlaceKind.STAMP]?.let { text to it } }
+                val numbers = places[PlaceKind.NUMBER]
+                val signature = request.signature?.let { png -> places[PlaceKind.SIGNATURE]?.let { Triple(page, png, it) } }
+                activity.runPageEdit(doc) { PdfOps.placeElements(doc.file, stamp, numbers, signature) }
+            },
+        )
+    }
+
     signingIndex?.let { pageIndex ->
         SignatureDialog(
             onDismiss = { signingIndex = null },
             onSave = { png ->
                 signingIndex = null
-                activity.runPageEdit(doc) { PdfOps.addSignature(doc.file, pageIndex, png) }
+                placeRequest = PlacementRequest(stampText = null, numbers = false, signature = png, signaturePage = pageIndex)
             },
         )
     }

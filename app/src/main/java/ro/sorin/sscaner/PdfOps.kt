@@ -16,6 +16,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
 import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
@@ -67,43 +68,54 @@ object PdfOps {
         }
 
     /** Ștampilă cu text (sus-dreapta) și/sau numărul paginii (jos), pe toate paginile. */
-    fun stampPages(file: File, text: String?, numbers: Boolean): Boolean = editPdf(file) { doc ->
-        val stampText = text?.trim()?.takeIf { it.isNotEmpty() }
-        if (stampText == null && !numbers) return@editPdf false
-        val stampPng = stampText?.let { textPng(it, 34f) }
+    /** Imaginea ștampilei cu text, așa cum apare și în previzualizare. */
+    fun stampPng(text: String): ByteArray = textPng(text, 34f)
+
+    /** Imaginea numărului de pagină, așa cum apare și în previzualizare. */
+    fun numberPng(text: String): ByteArray = textPng(text, 26f)
+
+    /**
+     * Scrie ștampila, numerotarea și semnătura la pozițiile alese (fracții din pagină, origine sus-stânga).
+     * Ștampila și numerotarea apar pe toate paginile, semnătura doar pe pagina ei.
+     */
+    fun placeElements(
+        file: File,
+        stamp: Pair<String, PlaceRect>?,
+        numbers: PlaceRect?,
+        signature: Triple<Int, ByteArray, PlaceRect>?,
+    ): Boolean = editPdf(file) { doc ->
+        if (stamp == null && numbers == null && signature == null) return@editPdf false
         val total = doc.numberOfPages
+        if (signature != null && signature.first !in 0 until total) return@editPdf false
+        val stampBytes = stamp?.let { stampPng(it.first) }
         for (i in 0 until total) {
             val page = doc.getPage(i)
             val box = page.mediaBox
             PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { stream ->
-                if (stampPng != null) {
-                    val image = PDImageXObject.createFromByteArray(doc, stampPng, "stamp")
-                    val width = box.width * 0.24f
-                    val height = width * image.height / image.width
-                    stream.drawImage(
-                        image,
-                        box.lowerLeftX + box.width * 0.96f - width,
-                        box.lowerLeftY + box.height * 0.94f - height,
-                        width,
-                        height,
-                    )
-                }
-                if (numbers) {
-                    val png = textPng("${i + 1} / $total", 26f)
-                    val image = PDImageXObject.createFromByteArray(doc, png, "pageno")
-                    val width = box.width * 0.075f
-                    val height = width * image.height / image.width
-                    stream.drawImage(
-                        image,
-                        box.lowerLeftX + (box.width - width) / 2,
-                        box.lowerLeftY + box.height * 0.03f,
-                        width,
-                        height,
-                    )
+                if (stampBytes != null && stamp != null) drawPlaced(doc, stream, box, stampBytes, "stamp", stamp.second)
+                if (numbers != null) drawPlaced(doc, stream, box, numberPng("${i + 1} / $total"), "pageno", numbers)
+                if (signature != null && signature.first == i) {
+                    drawPlaced(doc, stream, box, signature.second, "signature", signature.third)
                 }
             }
         }
         true
+    }
+
+    private fun drawPlaced(
+        doc: PDDocument,
+        stream: PDPageContentStream,
+        box: PDRectangle,
+        png: ByteArray,
+        name: String,
+        rect: PlaceRect,
+    ) {
+        val image = PDImageXObject.createFromByteArray(doc, png, name)
+        val w = box.width * rect.w
+        val h = w * image.height / image.width
+        val x = box.lowerLeftX + box.width * rect.x
+        val y = box.lowerLeftY + box.height * (1f - rect.y) - h
+        stream.drawImage(image, x, y, w, h)
     }
 
     /** Text desenat ca PNG cu transparență și ramă subțire, pentru ștampile. */
@@ -237,21 +249,6 @@ object PdfOps {
     }
 
     /** Pune o semnătură PNG în colțul din dreapta-jos al paginii. */
-    fun addSignature(file: File, index: Int, png: ByteArray): Boolean = editPdf(file) { doc ->
-        if (index !in 0 until doc.numberOfPages) return@editPdf false
-        val page = doc.getPage(index)
-        val box = page.mediaBox
-        val image = PDImageXObject.createFromByteArray(doc, png, "signature")
-        val width = box.width * 0.20f
-        val height = width * image.height / image.width
-        val x = box.lowerLeftX + box.width * 0.66f
-        val y = box.lowerLeftY + box.height * 0.08f
-        PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { stream ->
-            stream.drawImage(image, x, y, width, height)
-        }
-        true
-    }
-
     /** Creează un document nou cu o singură pagină din sursă. */
     fun extractPage(src: File, index: Int, dst: File): Boolean = try {
         PDDocument.load(src).use { doc ->
@@ -377,3 +374,6 @@ object PdfOps {
         canvas.drawBitmap(bitmap, null, RectF(x, y, x + w, y + h), paint)
     }
 }
+
+/** Dreptunghi al unui element, în fracții din pagină. (x, y) este colțul de sus-stânga, w este lățimea din pagină. */
+data class PlaceRect(val x: Float, val y: Float, val w: Float)
