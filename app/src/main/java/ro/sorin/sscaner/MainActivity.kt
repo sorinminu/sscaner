@@ -103,15 +103,56 @@ class MainActivity : FragmentActivity() {
 
     private var scanFolder: File? = null
     private var scanTarget: StoreItem.Document? = null
+    /** 0 = scanare obișnuită, 1 = așteptăm fața cardului, 2 = așteptăm spatele. */
+    private var idPhase = 0
+    private var idFront: File? = null
 
     private val scanLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
+        if (result.resultCode != Activity.RESULT_OK) {
+            idPhase = 0
+            return@registerForActivityResult
+        }
 
         val uri = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pdf?.uri
         if (uri == null) {
+            idPhase = 0
             toast("Scanerul nu a returnat niciun document")
+            return@registerForActivityResult
+        }
+
+        if (idPhase == 1) {
+            val front = File(cacheDir, "id_front.pdf")
+            if (!copyUri(uri, front)) {
+                idPhase = 0
+                toast("Nu am putut citi fața cardului")
+                return@registerForActivityResult
+            }
+            idFront = front
+            idPhase = 2
+            toast("Acum scanează spatele cardului")
+            launchScanner()
+            return@registerForActivityResult
+        }
+        if (idPhase == 2) {
+            idPhase = 0
+            val front = idFront
+            val back = File(cacheDir, "id_back.pdf")
+            if (front == null || !copyUri(uri, back)) {
+                toast("Nu am putut citi spatele cardului")
+                return@registerForActivityResult
+            }
+            val folderForCard = scanFolder ?: store.root
+            lifecycleScope.launch(Dispatchers.IO) {
+                val dst = store.uniqueDocFile(folderForCard, "Carte identitate")
+                val ok = PdfOps.idCardSheet(front, back, dst)
+                withContext(Dispatchers.Main) {
+                    refresh()
+                    toast(if (ok) "Cartea de identitate a fost salvată" else "Nu am putut salva cartea")
+                }
+                if (ok) ocrDoc(StoreItem.Document(dst))
+            }
             return@registerForActivityResult
         }
 
@@ -257,6 +298,20 @@ class MainActivity : FragmentActivity() {
         scanTarget = null
         launchScanner()
     }
+
+    /** Cartea de identitate: două scanări, fața și spatele, lipite pe aceeași pagină. */
+    fun startIdScan() {
+        scanFolder = folder ?: store.root
+        scanTarget = null
+        idPhase = 1
+        toast("Scanează fața cardului")
+        launchScanner()
+    }
+
+    private fun copyUri(uri: android.net.Uri, dst: File): Boolean = runCatching {
+        contentResolver.openInputStream(uri)?.use { input -> dst.outputStream().use { input.copyTo(it) } }
+        dst.isFile && dst.length() > 0
+    }.getOrDefault(false)
 
     fun startAddPages(doc: StoreItem.Document) {
         scanFolder = folder ?: store.root

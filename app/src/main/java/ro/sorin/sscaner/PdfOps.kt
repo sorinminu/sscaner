@@ -7,6 +7,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -346,5 +347,33 @@ object PdfOps {
         } finally {
             tmp.delete()
         }
+    }
+
+    /** Fața și spatele cardului, unul sub altul, pe o singură pagină A4. */
+    fun idCardSheet(front: File, back: File, dst: File): Boolean = runCatching {
+        val top = renderPage(front, 0, 1240) ?: return@runCatching false
+        val bottom = renderPage(back, 0, 1240) ?: return@runCatching false
+        val pdf = PdfDocument()
+        val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
+        page.canvas.drawColor(Color.WHITE)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        val slotW = 480f
+        val slotH = 300f
+        val left = (595 - slotW) / 2
+        drawFit(page.canvas, top, RectF(left, 90f, left + slotW, 90f + slotH), paint)
+        drawFit(page.canvas, bottom, RectF(left, 90f + slotH + 60f, left + slotW, 90f + 2 * slotH + 60f), paint)
+        pdf.finishPage(page)
+        FileOutputStream(dst).use { pdf.writeTo(it) }
+        pdf.close()
+        true
+    }.getOrDefault(false)
+
+    private fun drawFit(canvas: Canvas, bitmap: Bitmap, slot: RectF, paint: Paint) {
+        val scale = minOf(slot.width() / bitmap.width, slot.height() / bitmap.height)
+        val w = bitmap.width * scale
+        val h = bitmap.height * scale
+        val x = slot.left + (slot.width() - w) / 2
+        val y = slot.top + (slot.height() - h) / 2
+        canvas.drawBitmap(bitmap, null, RectF(x, y, x + w, y + h), paint)
     }
 }

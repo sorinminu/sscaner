@@ -113,6 +113,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.runtime.DisposableEffect
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.DateFormat
@@ -389,6 +393,11 @@ private fun BrowserScreen(activity: MainActivity) {
     var deleting by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
     var moving by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
     var tagging by remember { mutableStateOf<StoreItem.Document?>(null) }
+    var lanOpen by remember { mutableStateOf(false) }
+
+    if (lanOpen) {
+        LanShareDialog(root = store.root, onDismiss = { lanOpen = false })
+    }
 
     val folderItems = remember(current, version, sort) { store.list(current, sort) }
     val results = remember(query, version) { store.search(query) }
@@ -567,6 +576,21 @@ private fun BrowserScreen(activity: MainActivity) {
                                         onClick = {
                                             menuOpen = false
                                             activity.setSort(SortMode.DATE)
+                                        },
+                                    )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = { Text("Carte de identitate (ambele fețe)") },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.startIdScan()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Partajează în rețea") },
+                                        onClick = {
+                                            menuOpen = false
+                                            lanOpen = true
                                         },
                                     )
                                     HorizontalDivider()
@@ -902,6 +926,54 @@ private fun SmartFolderRow(names: List<String>, onOpen: (String) -> Unit, onRemo
             }
         }
     }
+}
+
+/** Pornește serverul doar cât e deschisă fereastra; la închidere se oprește. */
+@Composable
+private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val share = remember { LanShare(root).also { it.start() } }
+    DisposableEffect(share) {
+        onDispose { share.stop() }
+    }
+    val ip = remember { LanShare.localAddress() }
+    val url = ip?.let { "http://$it:${share.port}/${share.token}/" }
+    var copied by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Partajare în rețea") },
+        text = {
+            Column {
+                if (url == null) {
+                    Text("Nu ești conectat la o rețea Wi‑Fi. Conectează telefonul și încearcă din nou.")
+                } else {
+                    Text(
+                        "Deschide această adresă pe un dispozitiv din aceeași rețea Wi‑Fi:",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(url, style = MaterialTheme.typography.labelLarge)
+                    TextButton(onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("SSCANER", url))
+                        copied = true
+                    }) {
+                        Text(if (copied) "Adresa a fost copiată" else "Copiază adresa")
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Accesul este doar în rețeaua locală și e protejat de codul din adresă. Serverul se oprește când închizi fereastra.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Oprește și închide") }
+        },
+    )
 }
 
 @Composable
