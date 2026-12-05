@@ -1,5 +1,6 @@
 package ro.sorin.sscaner
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Surface
 import android.graphics.Bitmap
@@ -210,7 +211,7 @@ private fun LockScreen(activity: MainActivity) {
         )
         Spacer(Modifier.height(24.dp))
         Button(onClick = { activity.authenticate() }) {
-            Text("Deblochează")
+            Text(stringResource(R.string.unlock))
         }
     }
 }
@@ -227,9 +228,9 @@ private fun SettingsScreen(activity: MainActivity) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Setări") },
+                title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = {
-                    TextButton(onClick = { activity.showSettings = false }) { Text("Înapoi") }
+                    TextButton(onClick = { activity.showSettings = false }) { Text(stringResource(R.string.back)) }
                 },
             )
         },
@@ -242,42 +243,42 @@ private fun SettingsScreen(activity: MainActivity) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             SettingSwitch(
-                title = "Redenumire automată după OCR",
-                subtitle = "Scanările noi primesc un nume din text",
+                title = stringResource(R.string.auto_rename),
+                subtitle = stringResource(R.string.auto_rename_sub),
                 checked = activity.autoRenameEnabled,
                 onChange = { activity.setAutoRename(it) },
             )
             SettingSwitch(
-                title = "Vizualizare în grilă",
+                title = stringResource(R.string.grid_view),
                 subtitle = null,
                 checked = activity.gridView,
                 onChange = { activity.setGrid(it) },
             )
             SettingSwitch(
-                title = "Blocare cu amprentă",
-                subtitle = "Cere amprenta la deschidere și după ce ieși din aplicație",
+                title = stringResource(R.string.lock),
+                subtitle = stringResource(R.string.lock_sub),
                 checked = activity.lockEnabled,
                 onChange = { activity.setLock(it) },
             )
 
             Spacer(Modifier.height(16.dp))
-            Text("Sortare", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.sorting), style = MaterialTheme.typography.labelLarge)
             Row {
-                ChoiceButton("După dată", activity.sortMode == SortMode.DATE) { activity.setSort(SortMode.DATE) }
-                ChoiceButton("După nume", activity.sortMode == SortMode.NAME) { activity.setSort(SortMode.NAME) }
+                ChoiceButton(stringResource(R.string.sort_date), activity.sortMode == SortMode.DATE) { activity.setSort(SortMode.DATE) }
+                ChoiceButton(stringResource(R.string.sort_name), activity.sortMode == SortMode.NAME) { activity.setSort(SortMode.NAME) }
             }
 
             Spacer(Modifier.height(16.dp))
-            Text("Temă", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.theme), style = MaterialTheme.typography.labelLarge)
             Row {
-                ChoiceButton("Sistem", activity.themeMode == "system") { activity.setTheme("system") }
-                ChoiceButton("Luminoasă", activity.themeMode == "light") { activity.setTheme("light") }
-                ChoiceButton("Întunecată", activity.themeMode == "dark") { activity.setTheme("dark") }
+                ChoiceButton(stringResource(R.string.theme_system), activity.themeMode == "system") { activity.setTheme("system") }
+                ChoiceButton(stringResource(R.string.theme_light), activity.themeMode == "light") { activity.setTheme("light") }
+                ChoiceButton(stringResource(R.string.theme_dark), activity.themeMode == "dark") { activity.setTheme("dark") }
             }
 
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = { activity.showGuide = true }) {
-                Text("Ghid de utilizare")
+                Text(stringResource(R.string.guide))
             }
 
             Spacer(Modifier.weight(1f))
@@ -292,10 +293,10 @@ private fun SettingsScreen(activity: MainActivity) {
                 )
                 Row(horizontalArrangement = Arrangement.Center) {
                     TextButton(onClick = { legal = "privacy" }) {
-                        Text("Confidențialitate", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.privacy), style = MaterialTheme.typography.labelSmall)
                     }
                     TextButton(onClick = { legal = "terms" }) {
-                        Text("Termeni și condiții", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.terms), style = MaterialTheme.typography.labelSmall)
                     }
                     TextButton(onClick = { activity.openUrl("https://github.com/sorinminu") }) {
                         Text("GitHub", style = MaterialTheme.typography.labelSmall)
@@ -308,7 +309,7 @@ private fun SettingsScreen(activity: MainActivity) {
     legal?.let { kind ->
         AlertDialog(
             onDismissRequest = { legal = null },
-            title = { Text(if (kind == "privacy") "Confidențialitate" else "Termeni și condiții") },
+            title = { Text(if (kind == "privacy") stringResource(R.string.privacy) else "Termeni și condiții") },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
@@ -318,7 +319,7 @@ private fun SettingsScreen(activity: MainActivity) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { legal = null }) { Text("Închide") }
+                TextButton(onClick = { legal = null }) { Text(stringResource(R.string.close)) }
             },
         )
     }
@@ -347,9 +348,9 @@ private fun GuideScreen(activity: MainActivity) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Ghid de utilizare") },
+                title = { Text(stringResource(R.string.guide)) },
                 navigationIcon = {
-                    TextButton(onClick = { activity.showGuide = false }) { Text("Înapoi") }
+                    TextButton(onClick = { activity.showGuide = false }) { Text(stringResource(R.string.back)) }
                 },
             )
         },
@@ -483,18 +484,18 @@ private fun BrowserScreen(activity: MainActivity) {
                     title = { Text("${selected.size} selectate") },
                     navigationIcon = {
                         IconButton(onClick = { selected = emptySet() }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Anulează")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cancel))
                         }
                     },
                     actions = {
                         Box {
                             IconButton(onClick = { selMenuOpen = true }) {
-                                Icon(Icons.Filled.MoreVert, contentDescription = "Acțiuni")
+                                Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.actions))
                             }
                             DropdownMenu(expanded = selMenuOpen, onDismissRequest = { selMenuOpen = false }) {
                                 if (selectedItems.size == 1) {
                                     DropdownMenuItem(
-                                        text = { Text("Redenumește") },
+                                        text = { Text(stringResource(R.string.rename)) },
                                         onClick = {
                                             selMenuOpen = false
                                             renaming = selectedItems.first()
@@ -502,7 +503,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("Mută") },
+                                    text = { Text(stringResource(R.string.move)) },
                                     onClick = {
                                         selMenuOpen = false
                                         moving = selectedItems
@@ -511,7 +512,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 if (selectedDocs.isNotEmpty()) {
                                     val allFavorite = selectedDocs.all { store.getMeta(it).favorite }
                                     DropdownMenuItem(
-                                        text = { Text(if (allFavorite) "Nefavorit" else "Favorit") },
+                                        text = { Text(if (allFavorite) stringResource(R.string.unfavorite) else "Favorit") },
                                         onClick = {
                                             selMenuOpen = false
                                             activity.setFavoriteFor(selectedDocs, !allFavorite)
@@ -520,7 +521,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 }
                                 if (selectedDocs.size >= 2 && selectedDocs.size == selectedItems.size) {
                                     DropdownMenuItem(
-                                        text = { Text("Combină") },
+                                        text = { Text(stringResource(R.string.merge)) },
                                         onClick = {
                                             selMenuOpen = false
                                             activity.combineDocs(selectedDocs)
@@ -530,7 +531,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 }
                                 if (selectedDocs.size == 1 && selectedItems.size == 1) {
                                     DropdownMenuItem(
-                                        text = { Text("Etichete") },
+                                        text = { Text(stringResource(R.string.tags)) },
                                         onClick = {
                                             selMenuOpen = false
                                             tagging = selectedDocs.first()
@@ -539,7 +540,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 }
                                 if (selectedDocs.size == 1 && selectedItems.size == 1) {
                                     DropdownMenuItem(
-                                        text = { Text("Termen de expirare") },
+                                        text = { Text(stringResource(R.string.expiry_date)) },
                                         onClick = {
                                             selMenuOpen = false
                                             activity.askExpiry(selectedDocs.first())
@@ -547,7 +548,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("Șterge") },
+                                    text = { Text(stringResource(R.string.delete)) },
                                     onClick = {
                                         selMenuOpen = false
                                         deleting = selectedItems
@@ -573,7 +574,7 @@ private fun BrowserScreen(activity: MainActivity) {
                     navigationIcon = {
                         if (!isRoot) {
                             IconButton(onClick = { activity.goUp() }) {
-                                Icon(Icons.Filled.ArrowBack, contentDescription = "Înapoi")
+                                Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                             }
                         }
                     },
@@ -584,7 +585,7 @@ private fun BrowserScreen(activity: MainActivity) {
                         }) {
                             Icon(
                                 if (searching) Icons.Filled.Close else Icons.Filled.Search,
-                                contentDescription = if (searching) "Închide" else "Caută",
+                                contentDescription = if (searching) stringResource(R.string.close) else "Caută",
                             )
                         }
                         if (searching && query.isNotBlank()) {
@@ -594,17 +595,17 @@ private fun BrowserScreen(activity: MainActivity) {
                             }) {
                                 Icon(
                                     if (saved) Icons.Filled.Star else StarOutlineIcon,
-                                    contentDescription = if (saved) "Șterge folderul inteligent" else "Salvează ca folder inteligent",
+                                    contentDescription = if (saved) stringResource(R.string.smart_remove) else "Salvează ca folder inteligent",
                                 )
                             }
                         }
                         if (!searching) {
                             IconButton(onClick = { showNewFolder = true }) {
-                                Icon(Icons.Filled.Add, contentDescription = "Folder nou")
+                                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.new_folder))
                             }
                             Box {
                                 IconButton(onClick = { menuOpen = true }) {
-                                    Icon(Icons.Filled.MoreVert, contentDescription = "Mai mult")
+                                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more))
                                 }
                                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                     val gridOn = activity.gridView
@@ -639,14 +640,14 @@ private fun BrowserScreen(activity: MainActivity) {
                                     )
                                     HorizontalDivider()
                                     DropdownMenuItem(
-                                        text = { Text("Carte de identitate (ambele fețe)") },
+                                        text = { Text(stringResource(R.string.id_card_both)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.startIdScan()
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Partajează în rețea") },
+                                        text = { Text(stringResource(R.string.lan_menu)) },
                                         onClick = {
                                             menuOpen = false
                                             lanOpen = true
@@ -654,7 +655,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                     )
                                     HorizontalDivider()
                                     DropdownMenuItem(
-                                        text = { Text("Reindexează textul (OCR)") },
+                                        text = { Text(stringResource(R.string.reindex)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.reindexAll()
@@ -662,21 +663,21 @@ private fun BrowserScreen(activity: MainActivity) {
                                     )
                                     HorizontalDivider()
                                     DropdownMenuItem(
-                                        text = { Text("Setări") },
+                                        text = { Text(stringResource(R.string.settings)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.showSettings = true
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Exportă backup") },
+                                        text = { Text(stringResource(R.string.export_backup)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.exportBackup()
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Restaurează backup") },
+                                        text = { Text(stringResource(R.string.restore_backup)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.pickBackup()
@@ -695,7 +696,7 @@ private fun BrowserScreen(activity: MainActivity) {
                     onClick = { activity.startScan() },
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
                     icon = { Icon(CameraIcon, contentDescription = null) },
-                    text = { Text("Scanează", style = MaterialTheme.typography.labelLarge) },
+                    text = { Text(stringResource(R.string.scan), style = MaterialTheme.typography.labelLarge) },
                 )
             }
         },
@@ -712,7 +713,7 @@ private fun BrowserScreen(activity: MainActivity) {
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
-                    label = { Text("Caută după nume, text sau etichetă") },
+                    label = { Text(stringResource(R.string.search_hint)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
@@ -754,7 +755,7 @@ private fun BrowserScreen(activity: MainActivity) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (folderRows.isNotEmpty()) {
-                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("FOLDERE") }
+                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.folders_title)) }
                         gridItems(folderRows, key = { it.file.absolutePath }, span = { GridItemSpan(maxLineSpan) }) { folder ->
                             FolderRow(
                                 activity = activity,
@@ -764,7 +765,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 onLongClick = { selected = selected + folder.file.absolutePath },
                             )
                         }
-                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("DOCUMENTE") }
+                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.documents_title)) }
                     }
                     gridItems(docRows, key = { it.file.absolutePath }) { doc ->
                         val isSelected = doc.file.absolutePath in selected
@@ -786,7 +787,7 @@ private fun BrowserScreen(activity: MainActivity) {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (folderRows.isNotEmpty()) {
-                        item { SectionTitle("FOLDERE") }
+                        item { SectionTitle(stringResource(R.string.folders_title)) }
                         items(folderRows, key = { it.file.absolutePath }) { folder ->
                             FolderRow(
                                 activity = activity,
@@ -796,7 +797,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 onLongClick = { selected = selected + folder.file.absolutePath },
                             )
                         }
-                        item { SectionTitle("DOCUMENTE") }
+                        item { SectionTitle(stringResource(R.string.documents_title)) }
                     }
                     items(docRows, key = { it.file.absolutePath }) { doc ->
                         val isSelected = doc.file.absolutePath in selected
@@ -825,7 +826,7 @@ private fun BrowserScreen(activity: MainActivity) {
 
     if (showNewFolder) {
         NameDialog(
-            title = "Folder nou",
+            title = stringResource(R.string.new_folder),
             initial = "",
             confirmLabel = "Creează",
             onDismiss = { showNewFolder = false },
@@ -837,7 +838,7 @@ private fun BrowserScreen(activity: MainActivity) {
 
     renaming?.let { item ->
         NameDialog(
-            title = "Redenumește",
+            title = stringResource(R.string.rename),
             initial = item.name,
             confirmLabel = "Salvează",
             onDismiss = { renaming = null },
@@ -1001,11 +1002,11 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Partajare în rețea") },
+        title = { Text(stringResource(R.string.lan_title)) },
         text = {
             Column {
                 if (url == null) {
-                    Text("Nu ești conectat la o rețea Wi‑Fi. Conectează telefonul și încearcă din nou.")
+                    Text(stringResource(R.string.lan_no_wifi))
                 } else {
                     Text(
                         "Deschide această adresă pe un dispozitiv din aceeași rețea Wi‑Fi:",
@@ -1018,7 +1019,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                         cm.setPrimaryClip(ClipData.newPlainText("SSCANER", url))
                         copied = true
                     }) {
-                        Text(if (copied) "Adresa a fost copiată" else "Copiază adresa")
+                        Text(if (copied) stringResource(R.string.address_copied) else "Copiază adresa")
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -1030,7 +1031,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Oprește și închide") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.stop_close)) }
         },
     )
 }
@@ -1204,16 +1205,16 @@ private fun ItemCard(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     IconButton(onClick = { activity.startAddPages(item) }) {
-                        Icon(CameraIcon, contentDescription = "Adaugă pagini")
+                        Icon(CameraIcon, contentDescription = stringResource(R.string.add_pages))
                     }
                     IconButton(onClick = { activity.openDoc(item) }) {
-                        Icon(EyeIcon, contentDescription = "Deschide")
+                        Icon(EyeIcon, contentDescription = stringResource(R.string.open))
                     }
                     IconButton(onClick = { activity.shareDoc(item) }) {
-                        Icon(Icons.Filled.Share, contentDescription = "Partajează")
+                        Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share))
                     }
                     IconButton(onClick = { activity.askSecureShare(item) }) {
-                        Icon(Icons.Filled.Lock, contentDescription = "Partajează cu parolă")
+                        Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.share_password))
                     }
                 }
             }
@@ -1393,10 +1394,10 @@ private fun DocInfo(activity: MainActivity, doc: StoreItem.Document) {
 private fun EmptyState(searching: Boolean, hasQuery: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         when {
-            searching && hasQuery -> Text("Niciun rezultat", style = MaterialTheme.typography.titleMedium)
-            searching -> Text("Scrie ceva ca să cauți", style = MaterialTheme.typography.titleMedium)
+            searching && hasQuery -> Text(stringResource(R.string.no_results), style = MaterialTheme.typography.titleMedium)
+            searching -> Text(stringResource(R.string.search_empty), style = MaterialTheme.typography.titleMedium)
             else -> {
-                Text("Nimic încă aici", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.empty_folder), style = MaterialTheme.typography.titleMedium)
                 Text(
                     "Apasă Scanează ca să adaugi un document, sau creează un folder nou.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -1423,10 +1424,10 @@ private fun ExpiryDialog(current: String?, onDismiss: () -> Unit, onPick: (Strin
                     Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().toString()
                 }
                 onPick(picked)
-            }) { Text("Salvează") }
+            }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = { onPick(null) }) { Text("Șterge termenul") }
+            TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.expiry_remove)) }
         },
     ) {
         DatePicker(state = state)
@@ -1439,7 +1440,7 @@ private fun StampDialog(onDismiss: () -> Unit, onApply: (String?, Boolean) -> Un
     var numbers by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ștampilă") },
+        title = { Text(stringResource(R.string.stamp)) },
         text = {
             Column {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -1453,11 +1454,11 @@ private fun StampDialog(onDismiss: () -> Unit, onApply: (String?, Boolean) -> Un
                     value = text,
                     onValueChange = { text = it },
                     singleLine = true,
-                    label = { Text("Text (opțional)") },
+                    label = { Text(stringResource(R.string.text_optional)) },
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Numerotează paginile", modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.number_pages), modifier = Modifier.weight(1f))
                     Switch(checked = numbers, onCheckedChange = { numbers = it })
                 }
             }
@@ -1466,10 +1467,10 @@ private fun StampDialog(onDismiss: () -> Unit, onApply: (String?, Boolean) -> Un
             TextButton(
                 enabled = text.isNotBlank() || numbers,
                 onClick = { onApply(text.takeIf { it.isNotBlank() }, numbers) },
-            ) { Text("Aplică") }
+            ) { Text(stringResource(R.string.apply)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1478,7 +1479,7 @@ private fun StampDialog(onDismiss: () -> Unit, onApply: (String?, Boolean) -> Un
 private fun CompressDialog(onDismiss: () -> Unit, onPick: (CompressLevel) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Comprimă o copie") },
+        title = { Text(stringResource(R.string.compress_title)) },
         text = {
             Column {
                 Text(
@@ -1499,7 +1500,7 @@ private fun CompressDialog(onDismiss: () -> Unit, onPick: (CompressLevel) -> Uni
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1526,7 +1527,7 @@ private fun RedactDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Redactare") },
+        title = { Text(stringResource(R.string.redact)) },
         text = {
             Column {
                 Text(
@@ -1607,7 +1608,7 @@ private fun RedactDialog(
                     }
                 }
                 TextButton(onClick = { rects = emptyList() }, enabled = rects.isNotEmpty()) {
-                    Text("Șterge zonele")
+                    Text(stringResource(R.string.redact_clear))
                 }
             }
         },
@@ -1618,7 +1619,7 @@ private fun RedactDialog(
             ) { Text("Aplică pe pagina ${page + 1}") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1686,7 +1687,7 @@ private fun PlacementDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Așază elementele") },
+        title = { Text(stringResource(R.string.place_title)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
@@ -1733,12 +1734,12 @@ private fun PlacementDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onApply(places, page) }) { Text("Aplică") }
+            TextButton(onClick = { onApply(places, page) }) { Text(stringResource(R.string.apply)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { overrides = emptyMap() }) { Text("Resetează") }
-                TextButton(onClick = onDismiss) { Text("Renunță") }
+                TextButton(onClick = { overrides = emptyMap() }) { Text(stringResource(R.string.reset)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
             }
         },
     )
@@ -1781,7 +1782,7 @@ private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit
     var visible by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Partajare cu parolă") },
+        title = { Text(stringResource(R.string.share_password_title)) },
         text = {
             Column {
                 Text(
@@ -1793,7 +1794,7 @@ private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit
                     value = password,
                     onValueChange = { password = it },
                     singleLine = true,
-                    label = { Text("Parolă (minim 4 caractere)") },
+                    label = { Text(stringResource(R.string.password_min)) },
                     visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
@@ -1803,10 +1804,10 @@ private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(password) }, enabled = password.length >= 4) { Text("Partajează") }
+            TextButton(onClick = { onConfirm(password) }, enabled = password.length >= 4) { Text(stringResource(R.string.share)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1828,14 +1829,14 @@ private fun NameDialog(
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                label = { Text("Nume") },
+                label = { Text(stringResource(R.string.name_label)) },
             )
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(name) }) { Text(confirmLabel) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1856,7 +1857,7 @@ private fun ConfirmDialog(
             TextButton(onClick = onConfirm) { Text(confirmLabel) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1870,22 +1871,22 @@ private fun TagsDialog(
     var text by remember { mutableStateOf(initial.joinToString(", ")) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Etichete") },
+        title = { Text(stringResource(R.string.tags)) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
-                label = { Text("Separate prin virgulă") },
+                label = { Text(stringResource(R.string.tags_hint)) },
             )
         },
         confirmButton = {
             TextButton(onClick = {
                 onSave(text.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct())
-            }) { Text("Salvează") }
+            }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1909,18 +1910,18 @@ private fun MoveDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Mută în") },
+        title = { Text(stringResource(R.string.move_to)) },
         text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(valid, key = { it.absolutePath }) { target ->
-                    val label = if (target == store.root) "Rădăcină" else store.rel(target)
+                    val label = if (target == store.root) stringResource(R.string.root_crumb) else store.rel(target)
                     TextButton(onClick = { onPick(target) }) { Text(label) }
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }
@@ -1957,7 +1958,7 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                 title = { Text(doc.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = { activity.preview = null }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Înapoi")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -1965,85 +1966,85 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                         Text(if (favorite) "★" else "☆")
                     }
                     IconButton(onClick = { activity.openDoc(doc) }) {
-                        Icon(EyeIcon, contentDescription = "Deschide")
+                        Icon(EyeIcon, contentDescription = stringResource(R.string.open))
                     }
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "Mai mult")
+                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("Partajează") },
+                                text = { Text(stringResource(R.string.share)) },
                                 onClick = {
                                     menuOpen = false
                                     activity.shareDoc(doc)
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Partajează cu parolă") },
+                                text = { Text(stringResource(R.string.share_password)) },
                                 onClick = {
                                     menuOpen = false
                                     activity.askSecureShare(doc)
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Termen de expirare") },
+                                text = { Text(stringResource(R.string.expiry_date)) },
                                 onClick = {
                                     menuOpen = false
                                     activity.askExpiry(doc)
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Ștampilă și numerotare") },
+                                text = { Text(stringResource(R.string.stamp_numbering)) },
                                 onClick = {
                                     menuOpen = false
                                     stampOpen = true
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Redactează pagină") },
+                                text = { Text(stringResource(R.string.redact_page)) },
                                 onClick = {
                                     menuOpen = false
                                     redactOpen = true
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Comprimă (copie)") },
+                                text = { Text(stringResource(R.string.compress_copy)) },
                                 onClick = {
                                     menuOpen = false
                                     compressOpen = true
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Filtru: gri") },
+                                text = { Text(stringResource(R.string.filter_gray)) },
                                 onClick = {
                                     menuOpen = false
                                     activity.applyFilter(doc, PdfFilter.GRAY)
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Filtru: alb-negru") },
+                                text = { Text(stringResource(R.string.filter_bw)) },
                                 onClick = {
                                     menuOpen = false
                                     activity.applyFilter(doc, PdfFilter.BLACK_WHITE)
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Filtru: contrast") },
+                                text = { Text(stringResource(R.string.filter_contrast)) },
                                 onClick = {
                                     menuOpen = false
                                     activity.applyFilter(doc, PdfFilter.CONTRAST)
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Etichete") },
+                                text = { Text(stringResource(R.string.tags)) },
                                 onClick = {
                                     menuOpen = false
                                     tagging = true
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Exportă Word") },
+                                text = { Text(stringResource(R.string.export_word)) },
                                 onClick = {
                                     menuOpen = false
                                     activity.exportWord(doc)
@@ -2195,22 +2196,22 @@ private fun PageRow(
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.movePage(doc.file, index, index - 1) } },
                     enabled = index > 0,
-                ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Sus") }
+                ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.up)) }
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.movePage(doc.file, index, index + 1) } },
                     enabled = index < count - 1,
-                ) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Jos") }
+                ) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.down)) }
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.rotatePage(doc.file, index) } },
-                ) { Icon(Icons.Filled.Refresh, contentDescription = "Rotește") }
-                IconButton(onClick = onSign) { Icon(Icons.Filled.Edit, contentDescription = "Semnează") }
+                ) { Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.rotate)) }
+                IconButton(onClick = onSign) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.sign)) }
                 IconButton(onClick = { activity.extractPage(doc, index) }) {
-                    Icon(ExtractIcon, contentDescription = "Extrage")
+                    Icon(ExtractIcon, contentDescription = stringResource(R.string.extract))
                 }
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.deletePage(doc.file, index) } },
                     enabled = count > 1,
-                ) { Icon(Icons.Filled.Delete, contentDescription = "Șterge") }
+                ) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete)) }
             }
         }
     }
@@ -2226,7 +2227,7 @@ private fun SignatureDialog(onDismiss: () -> Unit, onSave: (ByteArray) -> Unit) 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Semnătură") },
+        title = { Text(stringResource(R.string.signature)) },
         text = {
             Column {
                 Canvas(
@@ -2263,7 +2264,7 @@ private fun SignatureDialog(onDismiss: () -> Unit, onSave: (ByteArray) -> Unit) 
                     }
                 }
                 TextButton(onClick = { strokes = emptyList(); current = emptyList() }) {
-                    Text("Șterge desenul")
+                    Text(stringResource(R.string.clear_drawing))
                 }
             }
         },
@@ -2271,10 +2272,10 @@ private fun SignatureDialog(onDismiss: () -> Unit, onSave: (ByteArray) -> Unit) 
             TextButton(
                 enabled = strokes.isNotEmpty(),
                 onClick = { onSave(renderSignature(strokes, boxSize)) },
-            ) { Text("Pune pe pagină") }
+            ) { Text(stringResource(R.string.place_on_page)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Renunță") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
         },
     )
 }

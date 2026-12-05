@@ -119,7 +119,7 @@ class MainActivity : FragmentActivity() {
         val uri = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pdf?.uri
         if (uri == null) {
             idPhase = 0
-            toast("Scanerul nu a returnat niciun document")
+            toast(getString(R.string.scanner_no_doc))
             return@registerForActivityResult
         }
 
@@ -127,12 +127,12 @@ class MainActivity : FragmentActivity() {
             val front = File(cacheDir, "id_front.pdf")
             if (!copyUri(uri, front)) {
                 idPhase = 0
-                toast("Nu am putut citi fața cardului")
+                toast(getString(R.string.err_read_front))
                 return@registerForActivityResult
             }
             idFront = front
             idPhase = 2
-            toast("Acum scanează spatele cardului")
+            toast(getString(R.string.scan_back_prompt))
             launchScanner()
             return@registerForActivityResult
         }
@@ -141,7 +141,7 @@ class MainActivity : FragmentActivity() {
             val front = idFront
             val back = File(cacheDir, "id_back.pdf")
             if (front == null || !copyUri(uri, back)) {
-                toast("Nu am putut citi spatele cardului")
+                toast(getString(R.string.err_read_back))
                 return@registerForActivityResult
             }
             val folderForCard = scanFolder ?: store.root
@@ -150,7 +150,7 @@ class MainActivity : FragmentActivity() {
                 val ok = PdfOps.idCardSheet(front, back, dst)
                 withContext(Dispatchers.Main) {
                     refresh()
-                    toast(if (ok) "Cartea de identitate a fost salvată" else "Nu am putut salva cartea")
+                    toast(if (ok) getString(R.string.id_saved) else getString(R.string.err_save_id))
                 }
                 if (ok) ocrDoc(StoreItem.Document(dst))
             }
@@ -163,7 +163,7 @@ class MainActivity : FragmentActivity() {
         } else {
             store.importFromUri(uri, scanFolder ?: store.root)
         }
-        toast(if (doc != null) "Document salvat" else "Nu am putut salva documentul")
+        toast(if (doc != null) getString(R.string.doc_saved) else getString(R.string.err_save_doc))
         refresh()
         doc?.let { onScanned(it) }
     }
@@ -175,7 +175,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val ok = store.importBackup(uri)
             withContext(Dispatchers.Main) {
-                toast(if (ok) "Backup restaurat" else "Backupul nu a putut fi restaurat")
+                toast(if (ok) getString(R.string.backup_restored) else getString(R.string.backup_fail_restore))
                 refresh()
             }
         }
@@ -246,7 +246,7 @@ class MainActivity : FragmentActivity() {
 
     fun setLock(enabled: Boolean) {
         if (enabled && !canUseBiometric()) {
-            toast("Nu ai amprentă configurată pe telefon")
+            toast(getString(R.string.no_fingerprint))
             return
         }
         lockEnabled = enabled
@@ -305,7 +305,7 @@ class MainActivity : FragmentActivity() {
         scanFolder = folder ?: store.root
         scanTarget = null
         idPhase = 1
-        toast("Scanează fața cardului")
+        toast(getString(R.string.scan_front))
         launchScanner()
     }
 
@@ -366,7 +366,7 @@ class MainActivity : FragmentActivity() {
 
     /** Reindexează textul tuturor documentelor, util pentru cele scanate înainte de OCR. */
     fun reindexAll() {
-        toast("Reindexez documentele…")
+        toast(getString(R.string.reindexing))
         lifecycleScope.launch(Dispatchers.IO) {
             val docs = store.allDocuments()
             docs.forEach { ocrDoc(it) }
@@ -378,13 +378,13 @@ class MainActivity : FragmentActivity() {
 
     fun createFolder(name: String): Boolean {
         val created = store.createFolder(folder ?: store.root, name) != null
-        if (created) refresh() else toast("Nu am putut crea folderul (nume gol sau deja existent)")
+        if (created) refresh() else toast(getString(R.string.err_folder))
         return created
     }
 
     fun renameItem(item: StoreItem, name: String): Boolean {
         val ok = store.rename(item, name)
-        if (ok) refresh() else toast("Nu am putut redenumi (nume gol sau deja existent)")
+        if (ok) refresh() else toast(getString(R.string.err_rename))
         return ok
     }
 
@@ -405,7 +405,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val out = store.combine(docs, folder ?: store.root)
             withContext(Dispatchers.Main) {
-                toast(if (out != null) "Documente combinate" else "Nu am putut combina documentele")
+                toast(if (out != null) getString(R.string.merged_docs) else getString(R.string.err_merge))
                 refresh()
             }
         }
@@ -466,7 +466,7 @@ class MainActivity : FragmentActivity() {
             if (ok) ocrDoc(StoreItem.Document(target))
             withContext(Dispatchers.Main) {
                 refresh()
-                toast(if (ok) "Copia comprimată a fost creată" else "Nu am putut comprima documentul")
+                toast(if (ok) getString(R.string.compressed_created) else getString(R.string.err_compress))
             }
         }
     }
@@ -482,7 +482,7 @@ class MainActivity : FragmentActivity() {
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         refresh()
-        toast(if (date == null) "Termenul a fost șters" else "Memento setat cu o săptămână înainte")
+        toast(if (date == null) getString(R.string.expiry_removed) else getString(R.string.reminder_set))
     }
 
     fun askSecureShare(doc: StoreItem.Document) {
@@ -505,7 +505,7 @@ class MainActivity : FragmentActivity() {
                     }
                     externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul protejat")) }
                 } else {
-                    toast("Nu am putut proteja documentul")
+                    toast(getString(R.string.err_protect))
                 }
             }
         }
@@ -527,7 +527,7 @@ class MainActivity : FragmentActivity() {
             try {
                 startActivity(Intent.createChooser(view, "Deschide cu"))
             } catch (e: android.content.ActivityNotFoundException) {
-                toast("Nu există o aplicație pentru PDF pe telefon")
+                toast(getString(R.string.no_pdf_app))
             }
         }
     }
@@ -539,7 +539,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val ok = block()
             withContext(Dispatchers.Main) {
-                if (!ok) toast("Operația nu a reușit")
+                if (!ok) toast(getString(R.string.op_failed))
                 refresh()
             }
             if (ok) ocrDoc(doc)
@@ -547,7 +547,7 @@ class MainActivity : FragmentActivity() {
     }
 
     fun applyFilter(doc: StoreItem.Document, filter: PdfFilter) {
-        toast("Aplic filtrul…")
+        toast(getString(R.string.applying_filter))
         runPageEdit(doc) { PdfOps.applyFilter(doc.file, filter) }
     }
 
@@ -556,7 +556,7 @@ class MainActivity : FragmentActivity() {
             val dst = store.uniqueDocFile(doc.file.parentFile!!, "${doc.name} (pag ${index + 1})")
             val ok = PdfOps.extractPage(doc.file, index, dst)
             withContext(Dispatchers.Main) {
-                toast(if (ok) "Pagina a fost extrasă" else "Nu am putut extrage pagina")
+                toast(if (ok) getString(R.string.page_extracted) else getString(R.string.err_extract))
                 refresh()
             }
         }
@@ -570,7 +570,7 @@ class MainActivity : FragmentActivity() {
             val ok = store.exportBackup(out)
             withContext(Dispatchers.Main) {
                 if (!ok) {
-                    toast("Backupul nu a putut fi creat")
+                    toast(getString(R.string.backup_fail_create))
                     return@withContext
                 }
                 val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", out)
@@ -591,13 +591,13 @@ class MainActivity : FragmentActivity() {
     // --- Word ---
 
     fun exportWord(doc: StoreItem.Document) {
-        toast("Creez documentul Word…")
+        toast(getString(R.string.creating_word))
         lifecycleScope.launch(Dispatchers.IO) {
             val out = File(cacheDir, "${doc.name}.docx")
             val ok = DocxExport.export(doc.file, out)
             withContext(Dispatchers.Main) {
                 if (!ok) {
-                    toast("Exportul Word nu a reușit")
+                    toast(getString(R.string.word_fail))
                     return@withContext
                 }
                 val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", out)
