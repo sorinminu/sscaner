@@ -1,5 +1,8 @@
 package ro.sorin.sscaner
 
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Surface
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint as AndroidPaint
@@ -517,6 +520,17 @@ private fun BrowserScreen(activity: MainActivity) {
                                 contentDescription = if (searching) "Închide" else "Caută",
                             )
                         }
+                        if (searching && query.isNotBlank()) {
+                            val saved = query.trim() in activity.smartFolders
+                            IconButton(onClick = {
+                                if (saved) activity.removeSmartFolder(query.trim()) else activity.saveSmartFolder(query)
+                            }) {
+                                Icon(
+                                    if (saved) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                    contentDescription = if (saved) "Șterge folderul inteligent" else "Salvează ca folder inteligent",
+                                )
+                            }
+                        }
                         if (!searching) {
                             IconButton(onClick = { showNewFolder = true }) {
                                 Icon(Icons.Filled.Add, contentDescription = "Folder nou")
@@ -620,6 +634,16 @@ private fun BrowserScreen(activity: MainActivity) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
+                )
+            }
+            if (!searching && activity.smartFolders.isNotEmpty()) {
+                SmartFolderRow(
+                    names = activity.smartFolders.toList(),
+                    onOpen = {
+                        query = it
+                        searching = true
+                    },
+                    onRemove = { activity.removeSmartFolder(it) },
                 )
             }
             if (!searching && recents.isNotEmpty()) {
@@ -837,6 +861,46 @@ private fun OcrStatus() {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Căutările salvate: atingi ca să deschizi, apăsare lungă ca să le ștergi. */
+@Composable
+private fun SmartFolderRow(names: List<String>, onOpen: (String) -> Unit, onRemove: (String) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(
+            "FOLDERE INTELIGENTE",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 8.dp),
+        ) {
+            items(names, key = { it }) { name ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.combinedClickable(
+                        onClick = { onOpen(name) },
+                        onLongClick = { onRemove(name) },
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
     }
 }
 

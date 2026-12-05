@@ -11,8 +11,10 @@ import androidx.activity.compose.setContent
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import org.json.JSONArray
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.FragmentActivity
@@ -78,6 +80,8 @@ class MainActivity : FragmentActivity() {
         private set
     var themeMode by mutableStateOf("system")
         private set
+    /** Căutările salvate ca foldere inteligente, păstrate în preferințe. */
+    val smartFolders = mutableStateListOf<String>()
     var lockEnabled by mutableStateOf(false)
         private set
     var unlocked by mutableStateOf(true)
@@ -150,6 +154,7 @@ class MainActivity : FragmentActivity() {
         autoRenameEnabled = prefs.getBoolean("auto_rename", true)
         themeMode = prefs.getString("theme", "system") ?: "system"
         lockEnabled = prefs.getBoolean("lock", false)
+        smartFolders.addAll(loadSmartFolders())
         unlocked = !lockEnabled
 
         store = DocumentStore(this)
@@ -358,6 +363,27 @@ class MainActivity : FragmentActivity() {
     fun setFavoriteFor(docs: List<StoreItem.Document>, favorite: Boolean) {
         docs.forEach { store.setFavorite(it, favorite) }
         refresh()
+    }
+
+    private fun loadSmartFolders(): List<String> = runCatching {
+        val arr = JSONArray(prefs.getString("smart_folders", "[]"))
+        (0 until arr.length()).map { arr.getString(it) }
+    }.getOrDefault(emptyList())
+
+    private fun persistSmartFolders() {
+        prefs.edit().putString("smart_folders", JSONArray(smartFolders.toList()).toString()).apply()
+    }
+
+    fun saveSmartFolder(query: String) {
+        val q = query.trim()
+        if (q.isEmpty() || q in smartFolders) return
+        smartFolders.add(q)
+        persistSmartFolders()
+    }
+
+    fun removeSmartFolder(query: String) {
+        smartFolders.remove(query)
+        persistSmartFolders()
     }
 
     fun setTags(doc: StoreItem.Document, tags: List<String>) {
