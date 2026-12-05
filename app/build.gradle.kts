@@ -82,4 +82,7 @@ dependencies {
 
     // Blocarea aplicației cu amprenta
     implementation("androidx.biometric:biometric:1.1.0")
+
+    // Memento zilnic pentru documentele cu termen de expirare
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 }

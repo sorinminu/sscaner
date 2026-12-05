@@ -22,6 +22,12 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import android.Manifest
+import android.os.Build
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -48,6 +54,13 @@ class MainActivity : FragmentActivity() {
 
     /** Documentul pentru care se cere parola la partajare; dialogul e afișat din AppRoot. */
     var securePending by mutableStateOf<StoreItem.Document?>(null)
+
+    /** Documentul al cărui termen de expirare se editează; dialogul e afișat din AppRoot. */
+    var expiryPending by mutableStateOf<StoreItem.Document?>(null)
+
+    private val notifPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
 
     /** Se incrementează la fiecare schimbare, ca să reîmprospăteze UI-ul. */
     var version by mutableStateOf(0)
@@ -125,6 +138,11 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PDFBoxResourceLoader.init(applicationContext)
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "expiry",
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<ExpiryWorker>(1, TimeUnit.DAYS).build(),
+        )
 
         prefs = getSharedPreferences("sscaner", MODE_PRIVATE)
         sortMode = if (prefs.getString("sort", "date") == "name") SortMode.NAME else SortMode.DATE
@@ -355,6 +373,20 @@ class MainActivity : FragmentActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul")) }
+    }
+
+    fun askExpiry(doc: StoreItem.Document) {
+        expiryPending = doc
+    }
+
+    /** Salvează termenul (yyyy-MM-dd) sau îl șterge dacă e null. Cere permisiunea de notificări la prima setare. */
+    fun setExpiry(doc: StoreItem.Document, date: String?) {
+        store.setExpiry(doc, date)
+        if (date != null && Build.VERSION.SDK_INT >= 33) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        refresh()
+        toast(if (date == null) "Termenul a fost șters" else "Memento setat cu o săptămână înainte")
     }
 
     fun askSecureShare(doc: StoreItem.Document) {

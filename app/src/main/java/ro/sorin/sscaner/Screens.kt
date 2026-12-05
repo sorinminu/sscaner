@@ -58,6 +58,8 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +73,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -112,6 +115,10 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
@@ -128,6 +135,16 @@ fun AppRoot(activity: MainActivity) {
             activity.showSettings -> SettingsScreen(activity)
             doc != null -> PageEditorScreen(activity, doc)
             else -> BrowserScreen(activity)
+        }
+        activity.expiryPending?.let { doc ->
+            ExpiryDialog(
+                current = activity.store.getMeta(doc).expires,
+                onDismiss = { activity.expiryPending = null },
+                onPick = { date ->
+                    activity.expiryPending = null
+                    activity.setExpiry(doc, date)
+                },
+            )
         }
         activity.securePending?.let { pending ->
             SecureShareDialog(
@@ -444,6 +461,15 @@ private fun BrowserScreen(activity: MainActivity) {
                                         onClick = {
                                             selMenuOpen = false
                                             tagging = selectedDocs.first()
+                                        },
+                                    )
+                                }
+                                if (selectedDocs.size == 1 && selectedItems.size == 1) {
+                                    DropdownMenuItem(
+                                        text = { Text("Termen de expirare") },
+                                        onClick = {
+                                            selMenuOpen = false
+                                            activity.askExpiry(selectedDocs.first())
                                         },
                                     )
                                 }
@@ -1145,6 +1171,16 @@ private fun DocInfo(activity: MainActivity, doc: StoreItem.Document) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    activity.store.getMeta(doc).expires?.let { raw ->
+        runCatching { LocalDate.parse(raw) }.getOrNull()?.let { date ->
+            val soon = !date.isAfter(LocalDate.now().plusDays(7))
+            Text(
+                "Expiră ${date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))}",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (soon) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
     val tags = activity.store.getMeta(doc).tags
     if (tags.isNotEmpty()) {
         Text(
@@ -1170,6 +1206,32 @@ private fun EmptyState(searching: Boolean, hasQuery: Boolean) {
                 )
             }
         }
+    }
+}
+
+/** Alegi data de expirare. Termenul e păstrat în UTC ca să nu se mute cu un zi din cauza fusului orar. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExpiryDialog(current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+    val initial = current?.let { raw ->
+        runCatching { LocalDate.parse(raw).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull()
+    }
+    val state = rememberDatePickerState(initialSelectedDateMillis = initial)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                val picked = state.selectedDateMillis?.let { ms ->
+                    Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                }
+                onPick(picked)
+            }) { Text("Salvează") }
+        },
+        dismissButton = {
+            TextButton(onClick = { onPick(null) }) { Text("Șterge termenul") }
+        },
+    ) {
+        DatePicker(state = state)
     }
 }
 
@@ -1378,6 +1440,13 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                                 onClick = {
                                     menuOpen = false
                                     activity.askSecureShare(doc)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Termen de expirare") },
+                                onClick = {
+                                    menuOpen = false
+                                    activity.askExpiry(doc)
                                 },
                             )
                             DropdownMenuItem(

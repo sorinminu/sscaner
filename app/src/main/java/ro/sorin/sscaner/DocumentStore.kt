@@ -10,6 +10,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipEntry
@@ -19,10 +20,15 @@ import java.util.zip.ZipOutputStream
 enum class SortMode { NAME, DATE }
 
 /** Starea unui document în afara PDF-ului: favorit și etichete. */
-data class DocMeta(val favorite: Boolean = false, val tags: List<String> = emptyList()) {
+data class DocMeta(
+    val favorite: Boolean = false,
+    val tags: List<String> = emptyList(),
+    val expires: String? = null,
+) {
     fun toJson(): String = JSONObject()
         .put("fav", favorite)
         .put("tags", JSONArray(tags))
+        .apply { expires?.let { put("exp", it) } }
         .toString()
 
     companion object {
@@ -32,7 +38,11 @@ data class DocMeta(val favorite: Boolean = false, val tags: List<String> = empty
                 val json = JSONObject(raw)
                 val arr = json.optJSONArray("tags")
                 val tags = (0 until (arr?.length() ?: 0)).map { arr!!.getString(it) }
-                DocMeta(json.optBoolean("fav", false), tags)
+                DocMeta(
+                    json.optBoolean("fav", false),
+                    tags,
+                    json.optString("exp", "").ifBlank { null },
+                )
             }.getOrDefault(DocMeta())
         }
     }
@@ -120,6 +130,21 @@ class DocumentStore(context: Context) {
 
     fun setFavorite(doc: StoreItem.Document, favorite: Boolean) {
         meta.put(rel(doc.file), getMeta(doc).copy(favorite = favorite).toJson())
+    }
+
+    /** Termenul de expirare în format yyyy-MM-dd, sau null ca să-l ștergi. */
+    fun setExpiry(doc: StoreItem.Document, date: String?) {
+        meta.put(rel(doc.file), getMeta(doc).copy(expires = date).toJson())
+    }
+
+    /** Documentele al căror termen e în cel mult [days] zile, inclusiv cele deja depășite. */
+    fun expiringWithin(days: Long): List<Pair<StoreItem.Document, LocalDate>> {
+        val limit = LocalDate.now().plusDays(days)
+        return allDocuments().mapNotNull { doc ->
+            val date = getMeta(doc).expires?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                ?: return@mapNotNull null
+            if (date <= limit) doc to date else null
+        }.sortedBy { it.second }
     }
 
     fun setTags(doc: StoreItem.Document, tags: List<String>) {
