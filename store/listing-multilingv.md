@@ -67,7 +67,7 @@ Hauptfunktionen:
 Die Dokumente bleiben auf deinem Telefon. Die App braucht kein Konto und zeigt keine Werbung.
 
 ## Français (fr)
-**Court :** Numérisez vos documents en PDF avec recadrage automatique et correction de perspective.
+**Court :** Numérisez vos documents en PDF, avec recadrage automatique.
 
 **Complet :**
 SSCANER transforme votre téléphone en scanner de documents simple et rapide. Il recadre automatiquement les pages, corrige la perspective et enregistre le tout en PDF.
