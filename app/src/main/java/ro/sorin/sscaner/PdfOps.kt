@@ -78,7 +78,7 @@ object PdfOps {
             PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { stream ->
                 if (stampPng != null) {
                     val image = PDImageXObject.createFromByteArray(doc, stampPng, "stamp")
-                    val width = box.width * 0.36f
+                    val width = box.width * 0.24f
                     val height = width * image.height / image.width
                     stream.drawImage(
                         image,
@@ -91,7 +91,7 @@ object PdfOps {
                 if (numbers) {
                     val png = textPng("${i + 1} / $total", 26f)
                     val image = PDImageXObject.createFromByteArray(doc, png, "pageno")
-                    val width = box.width * 0.16f
+                    val width = box.width * 0.075f
                     val height = width * image.height / image.width
                     stream.drawImage(
                         image,
@@ -242,9 +242,9 @@ object PdfOps {
         val page = doc.getPage(index)
         val box = page.mediaBox
         val image = PDImageXObject.createFromByteArray(doc, png, "signature")
-        val width = box.width * 0.30f
+        val width = box.width * 0.20f
         val height = width * image.height / image.width
-        val x = box.lowerLeftX + box.width * 0.62f
+        val x = box.lowerLeftX + box.width * 0.66f
         val y = box.lowerLeftY + box.height * 0.08f
         PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { stream ->
             stream.drawImage(image, x, y, width, height)
