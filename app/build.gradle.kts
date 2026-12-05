@@ -10,12 +10,12 @@ val releaseKeystorePath: String? = System.getenv("SSCANER_KEYSTORE_PATH")
 
 android {
     namespace = "ro.sorin.sscaner"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ro.sorin.sscaner"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // Trebuie să crească la fiecare build distribuit, altfel Android nu acceptă update-ul.
         versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = "1.0.0"
