@@ -115,6 +115,9 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -1236,6 +1239,196 @@ private fun ExpiryDialog(current: String?, onDismiss: () -> Unit, onPick: (Strin
 }
 
 @Composable
+private fun StampDialog(onDismiss: () -> Unit, onApply: (String?, Boolean) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    var numbers by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Ștampilă") },
+        text = {
+            Column {
+                Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    listOf("COPIE CONFORMĂ CU ORIGINALUL", "ORIGINAL", "PRIMIT", "APROBAT").forEach { preset ->
+                        TextButton(onClick = { text = preset }) {
+                            Text(preset, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    label = { Text("Text (opțional)") },
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Numerotează paginile", modifier = Modifier.weight(1f))
+                    Switch(checked = numbers, onCheckedChange = { numbers = it })
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = text.isNotBlank() || numbers,
+                onClick = { onApply(text.takeIf { it.isNotBlank() }, numbers) },
+            ) { Text("Aplică") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Renunță") }
+        },
+    )
+}
+
+@Composable
+private fun CompressDialog(onDismiss: () -> Unit, onPick: (CompressLevel) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Comprimă o copie") },
+        text = {
+            Column {
+                Text(
+                    "Se creează un document nou, lângă cel original, care rămâne neschimbat. Textul devine imagine, deci nu mai poate fi selectat.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                CompressLevel.entries.forEach { level ->
+                    TextButton(onClick = { onPick(level) }) {
+                        Text(
+                            when (level) {
+                                CompressLevel.HIGH -> "Calitate mare"
+                                CompressLevel.MEDIUM -> "Mediu"
+                                CompressLevel.LOW -> "Cel mai mic fișier"
+                            },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Renunță") }
+        },
+    )
+}
+
+/** Desenezi dreptunghiuri peste zonele de ascuns, pe pagina aleasă. */
+@Composable
+private fun RedactDialog(
+    doc: StoreItem.Document,
+    count: Int,
+    onDismiss: () -> Unit,
+    onApply: (Int, List<FloatArray>) -> Unit,
+) {
+    var page by remember { mutableStateOf(0) }
+    var rects by remember(page) { mutableStateOf(listOf<FloatArray>()) }
+    var dragStart by remember(page) { mutableStateOf<Offset?>(null) }
+    var dragNow by remember(page) { mutableStateOf<Offset?>(null) }
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+    val bitmap by produceState<Bitmap?>(null, doc.file.absolutePath, page) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { PdfOps.renderPage(doc.file, page, 700) }.getOrNull()
+        }
+    }
+    val ratio = bitmap?.let { it.width.toFloat() / it.height } ?: 0.72f
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Redactare") },
+        text = {
+            Column {
+                Text(
+                    "Trage cu degetul peste zonele de ascuns.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    for (i in 0 until count) {
+                        TextButton(onClick = { page = i }, enabled = i != page) {
+                            Text("Pagina ${i + 1}", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(ratio)
+                        .onSizeChanged { boxSize = it }
+                        .pointerInput(page) {
+                            detectDragGestures(
+                                onDragStart = { offset ->
+                                    dragStart = offset
+                                    dragNow = offset
+                                },
+                                onDrag = { change, _ ->
+                                    change.consume()
+                                    dragNow = change.position
+                                },
+                                onDragEnd = {
+                                    val s = dragStart
+                                    val e = dragNow
+                                    if (s != null && e != null && boxSize.width > 0) {
+                                        val w = boxSize.width.toFloat()
+                                        val h = boxSize.height.toFloat()
+                                        val l = (min(s.x, e.x) / w).coerceIn(0f, 1f)
+                                        val t = (min(s.y, e.y) / h).coerceIn(0f, 1f)
+                                        val r = (max(s.x, e.x) / w).coerceIn(0f, 1f)
+                                        val b = (max(s.y, e.y) / h).coerceIn(0f, 1f)
+                                        if (r - l > 0.01f && b - t > 0.01f) {
+                                            rects = rects + floatArrayOf(l, t, r, b)
+                                        }
+                                    }
+                                    dragStart = null
+                                    dragNow = null
+                                },
+                                onDragCancel = {
+                                    dragStart = null
+                                    dragNow = null
+                                },
+                            )
+                        },
+                ) {
+                    bitmap?.let { bmp ->
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = "Pagina ${page + 1}",
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        rects.forEach { r ->
+                            drawRect(
+                                color = Color.Black,
+                                topLeft = Offset(r[0] * size.width, r[1] * size.height),
+                                size = Size((r[2] - r[0]) * size.width, (r[3] - r[1]) * size.height),
+                            )
+                        }
+                        val s = dragStart
+                        val e = dragNow
+                        if (s != null && e != null) {
+                            drawRect(
+                                color = Color.Black.copy(alpha = 0.35f),
+                                topLeft = Offset(min(s.x, e.x), min(s.y, e.y)),
+                                size = Size(abs(e.x - s.x), abs(e.y - s.y)),
+                            )
+                        }
+                    }
+                }
+                TextButton(onClick = { rects = emptyList() }, enabled = rects.isNotEmpty()) {
+                    Text("Șterge zonele")
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = rects.isNotEmpty(),
+                onClick = { onApply(page, rects) },
+            ) { Text("Aplică pe pagina ${page + 1}") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Renunță") }
+        },
+    )
+}
+
+@Composable
 private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var password by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
@@ -1404,6 +1597,9 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
     var menuOpen by remember { mutableStateOf(false) }
     var tagging by remember { mutableStateOf(false) }
     var signingIndex by remember { mutableStateOf<Int?>(null) }
+    var stampOpen by remember { mutableStateOf(false) }
+    var compressOpen by remember { mutableStateOf(false) }
+    var redactOpen by remember { mutableStateOf(false) }
 
     BackHandler { activity.preview = null }
 
@@ -1447,6 +1643,27 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                                 onClick = {
                                     menuOpen = false
                                     activity.askExpiry(doc)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Ștampilă și numerotare") },
+                                onClick = {
+                                    menuOpen = false
+                                    stampOpen = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Redactează pagină") },
+                                onClick = {
+                                    menuOpen = false
+                                    redactOpen = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Comprimă (copie)") },
+                                onClick = {
+                                    menuOpen = false
+                                    compressOpen = true
                                 },
                             )
                             DropdownMenuItem(
@@ -1525,6 +1742,36 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
             onSave = {
                 activity.setTags(doc, it)
                 tagging = false
+            },
+        )
+    }
+
+    if (stampOpen) {
+        StampDialog(
+            onDismiss = { stampOpen = false },
+            onApply = { text, numbers ->
+                stampOpen = false
+                activity.runPageEdit(doc) { PdfOps.stampPages(doc.file, text, numbers) }
+            },
+        )
+    }
+    if (compressOpen) {
+        CompressDialog(
+            onDismiss = { compressOpen = false },
+            onPick = { level ->
+                compressOpen = false
+                activity.compressDoc(doc, level)
+            },
+        )
+    }
+    if (redactOpen) {
+        RedactDialog(
+            doc = doc,
+            count = count,
+            onDismiss = { redactOpen = false },
+            onApply = { page, rects ->
+                redactOpen = false
+                activity.runPageEdit(doc) { PdfOps.redactPage(doc.file, page, rects) }
             },
         )
     }

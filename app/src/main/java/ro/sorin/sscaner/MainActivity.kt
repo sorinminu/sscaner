@@ -375,6 +375,20 @@ class MainActivity : FragmentActivity() {
         externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul")) }
     }
 
+    /** Creează o copie comprimată lângă document. Originalul rămâne neschimbat. */
+    fun compressDoc(doc: StoreItem.Document, level: CompressLevel) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val folder = doc.file.parentFile ?: store.root
+            val target = store.uniqueDocFile(folder, "${doc.name} (comprimat)")
+            val ok = PdfOps.compressCopy(doc.file, target, level)
+            if (ok) ocrDoc(StoreItem.Document(target))
+            withContext(Dispatchers.Main) {
+                refresh()
+                toast(if (ok) "Copia comprimată a fost creată" else "Nu am putut comprima documentul")
+            }
+        }
+    }
+
     fun askExpiry(doc: StoreItem.Document) {
         expiryPending = doc
     }
