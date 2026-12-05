@@ -141,8 +141,8 @@ fun AppRoot(activity: MainActivity) {
         val doc = activity.preview
         when {
             !activity.unlocked -> LockScreen(activity)
-            activity.showSettings -> SettingsScreen(activity)
             activity.showGuide -> GuideScreen(activity)
+            activity.showSettings -> SettingsScreen(activity)
             doc != null -> PageEditorScreen(activity, doc)
             else -> BrowserScreen(activity)
         }
