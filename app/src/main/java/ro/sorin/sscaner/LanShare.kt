@@ -97,11 +97,9 @@ class LanShare(private val root: File) {
 
     private fun writeHead(out: OutputStream, status: String, type: String, length: Long, disposition: String? = null) {
         val disp = disposition?.let { "Content-Disposition: inline; $it\r\n" } ?: ""
-        out.write(
-            "HTTP/1.1 $status\r\nContent-Type: $type\r\nContent-Length: $length\r\n$disp" +
-                "Connection: close\r\n\r\n"
-                    .toByteArray(Charsets.UTF_8),
-        )
+        val head = "HTTP/1.1 $status\r\nContent-Type: $type\r\nContent-Length: $length\r\n$disp" +
+            "Connection: close\r\n\r\n"
+        out.write(head.toByteArray(Charsets.UTF_8))
     }
 
     private fun listPage(): String {
