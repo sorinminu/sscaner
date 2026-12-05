@@ -15,6 +15,8 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
+import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
 import java.io.File
@@ -35,6 +37,17 @@ object PdfOps {
         }
 
     /** Randează o pagină într-o imagine de lățimea cerută. */
+    /** Scrie o copie a PDF-ului protejată cu parolă (AES-256). Originalul rămâne neschimbat. */
+    fun encryptCopy(src: File, dst: File, password: String): Boolean = runCatching {
+        PDDocument.load(src).use { doc ->
+            val policy = StandardProtectionPolicy(password, password, AccessPermission())
+            policy.encryptionKeyLength = 256
+            doc.protect(policy)
+            doc.save(dst)
+        }
+        true
+    }.getOrDefault(false)
+
     fun renderPage(file: File, index: Int, width: Int): Bitmap? =
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             PdfRenderer(fd).use { renderer ->

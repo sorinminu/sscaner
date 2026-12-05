@@ -46,6 +46,9 @@ class MainActivity : FragmentActivity() {
     /** Documentul deschis în editorul de pagini, sau null dacă e afișată lista. */
     var preview by mutableStateOf<StoreItem.Document?>(null)
 
+    /** Documentul pentru care se cere parola la partajare; dialogul e afișat din AppRoot. */
+    var securePending by mutableStateOf<StoreItem.Document?>(null)
+
     /** Se incrementează la fiecare schimbare, ca să reîmprospăteze UI-ul. */
     var version by mutableStateOf(0)
         private set
@@ -352,6 +355,32 @@ class MainActivity : FragmentActivity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul")) }
+    }
+
+    fun askSecureShare(doc: StoreItem.Document) {
+        securePending = doc
+    }
+
+    /** Trimite o copie protejată cu parolă; documentul original rămâne neschimbat. */
+    fun shareDocSecure(doc: StoreItem.Document, password: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val dir = File(cacheDir, "shared").apply { mkdirs() }
+            val out = File(dir, "${doc.name}.pdf")
+            val ok = PdfOps.encryptCopy(doc.file, out, password)
+            withContext(Dispatchers.Main) {
+                if (ok) {
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", out)
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul protejat")) }
+                } else {
+                    toast("Nu am putut proteja documentul")
+                }
+            }
+        }
     }
 
     /** Deschide un link în browser, fără să ceară din nou amprenta la întoarcere. */

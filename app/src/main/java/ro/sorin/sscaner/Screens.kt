@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -51,6 +52,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -97,6 +99,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -123,6 +128,15 @@ fun AppRoot(activity: MainActivity) {
             activity.showSettings -> SettingsScreen(activity)
             doc != null -> PageEditorScreen(activity, doc)
             else -> BrowserScreen(activity)
+        }
+        activity.securePending?.let { pending ->
+            SecureShareDialog(
+                onDismiss = { activity.securePending = null },
+                onConfirm = { password ->
+                    activity.securePending = null
+                    activity.shareDocSecure(pending, password)
+                },
+            )
         }
     }
 }
@@ -974,6 +988,9 @@ private fun ItemCard(
                     IconButton(onClick = { activity.shareDoc(item) }) {
                         Icon(Icons.Filled.Share, contentDescription = "Partajează")
                     }
+                    IconButton(onClick = { activity.askSecureShare(item) }) {
+                        Icon(Icons.Filled.Lock, contentDescription = "Partajează cu parolă")
+                    }
                 }
             }
         }
@@ -1157,6 +1174,42 @@ private fun EmptyState(searching: Boolean, hasQuery: Boolean) {
 }
 
 @Composable
+private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    var password by remember { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Partajare cu parolă") },
+        text = {
+            Column {
+                Text(
+                    "Destinatarul va avea nevoie de parolă ca să deschidă PDF-ul. Parola nu se salvează în aplicație.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    singleLine = true,
+                    label = { Text("Parolă (minim 4 caractere)") },
+                    visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        TextButton(onClick = { visible = !visible }) { Text(if (visible) "Ascunde" else "Arată") }
+                    },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(password) }, enabled = password.length >= 4) { Text("Partajează") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Renunță") }
+        },
+    )
+}
+
+@Composable
 private fun NameDialog(
     title: String,
     initial: String,
@@ -1318,6 +1371,13 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                                 onClick = {
                                     menuOpen = false
                                     activity.shareDoc(doc)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Partajează cu parolă") },
+                                onClick = {
+                                    menuOpen = false
+                                    activity.askSecureShare(doc)
                                 },
                             )
                             DropdownMenuItem(
