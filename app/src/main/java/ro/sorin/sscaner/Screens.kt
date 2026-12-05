@@ -864,6 +864,7 @@ private fun OcrStatus() {
 }
 
 /** Căutările salvate: atingi ca să deschizi, apăsare lungă ca să le ștergi. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SmartFolderRow(names: List<String>, onOpen: (String) -> Unit, onRemove: (String) -> Unit) {
     Column(
