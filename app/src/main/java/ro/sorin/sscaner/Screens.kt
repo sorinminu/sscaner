@@ -1,6 +1,5 @@
 package ro.sorin.sscaner
 
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Surface
 import android.graphics.Bitmap
@@ -526,7 +525,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 if (saved) activity.removeSmartFolder(query.trim()) else activity.saveSmartFolder(query)
                             }) {
                                 Icon(
-                                    if (saved) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                    if (saved) Icons.Filled.Star else StarOutlineIcon,
                                     contentDescription = if (saved) "Șterge folderul inteligent" else "Salvează ca folder inteligent",
                                 )
                             }

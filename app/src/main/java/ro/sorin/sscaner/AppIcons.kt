@@ -59,3 +59,21 @@ internal val ExtractIcon: ImageVector by lazy {
         fill = SolidColor(Color.Black),
     ).build()
 }
+
+/** Stea contur, pentru „salvează ca folder inteligent”. Fill cu EvenOdd: stea plină cu interiorul decupat. */
+internal val StarOutlineIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "SscanerStarOutline",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).addPath(
+        pathData = addPathNodes(
+            "M12,2 L15.09,8.26 L22,9.27 L17,14.14 L18.18,21.02 L12,17.77 L5.82,21.02 L7,14.14 L2,9.27 L8.91,8.26 Z " +
+                "M12.0,5.4 L14.04,9.53 L18.6,10.2 L15.3,13.41 L16.08,17.95 L12.0,15.81 L7.92,17.95 L8.7,13.41 L5.4,10.2 L9.96,9.53 Z",
+        ),
+        pathFillType = PathFillType.EvenOdd,
+        fill = SolidColor(Color.Black),
+    ).build()
+}
