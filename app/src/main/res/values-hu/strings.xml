@@ -174,6 +174,26 @@
     <string name="settings_footer">SSCANER %1$s · Fejlesztette: Minu Sorin</string>
     <string name="lan_not_found">Nem található.</string>
     <string name="lan_no_docs">Nincsenek dokumentumok.</string>
+    <string name="folder_default_personal">Személyes</string>
+    <string name="folder_default_work">Munka</string>
+    <string name="folder_icon_menu">Ikon</string>
+    <string name="folder_icon_title">A mappa ikonja</string>
+    <string name="accent_title">Kiemelőszín</string>
+    <string-array name="folder_icon_names">
+        <item>Egyszerű</item>
+        <item>Ceruza</item>
+        <item>Keresőjelölő</item>
+        <item>Színes címke</item>
+        <item>Kapocs-zárás</item>
+        <item>Irodai csipesz</item>
+    </string-array>
+    <string-array name="accent_names">
+        <item>Meleg terrakotta</item>
+        <item>Matt zsályaolajzöld</item>
+        <item>Tompa palaszürkéskék</item>
+        <item>Meleg aranybarna</item>
+        <item>Eszpresszó szén</item>
+    </string-array>
     <string name="legal_privacy">Az SSCANER nem gyűjt, nem küld és nem oszt meg személyes adatokat. Nem kér fiókot, és nem jelenít meg hirdetéseket.
 
 A dokumentumok, a bélyegképek, a felismert szöveg (OCR) és a beállítások a telefonodon maradnak. A szövegfelismerés az eszközön történik.

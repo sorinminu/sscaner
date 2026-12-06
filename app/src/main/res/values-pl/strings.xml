@@ -174,6 +174,26 @@
     <string name="settings_footer">SSCANER %1$s · Stworzone przez Minu Sorin</string>
     <string name="lan_not_found">Nie znaleziono.</string>
     <string name="lan_no_docs">Brak dokumentów.</string>
+    <string name="folder_default_personal">Osobiste</string>
+    <string name="folder_default_work">Praca</string>
+    <string name="folder_icon_menu">Ikona</string>
+    <string name="folder_icon_title">Ikona folderu</string>
+    <string name="accent_title">Kolor akcentu</string>
+    <string-array name="folder_icon_names">
+        <item>Prosty</item>
+        <item>Ołówek</item>
+        <item>Znacznik wyszukiwania</item>
+        <item>Kolorowa etykieta</item>
+        <item>Zapięcie na spinacz</item>
+        <item>Spinacz biurowy</item>
+    </string-array>
+    <string-array name="accent_names">
+        <item>Ciepła terakota</item>
+        <item>Matowa oliwkowa szałwia</item>
+        <item>Stonowany łupkowy błękit</item>
+        <item>Ciepły złoty taupe</item>
+        <item>Espresso węgiel</item>
+    </string-array>
     <string name="legal_privacy">SSCANER nie zbiera, nie wysyła i nie udostępnia danych osobowych. Nie wymaga konta i nie wyświetla reklam.
 
 Dokumenty, miniatury, rozpoznany tekst (OCR) i ustawienia pozostają na Twoim telefonie. Rozpoznawanie tekstu odbywa się na urządzeniu.

@@ -115,7 +115,7 @@ private val EpaperShapes = Shapes(
 )
 
 @Composable
-fun SscanerTheme(dark: Boolean, accent: Color = FolderAccents[DEFAULT_ACCENT].second, content: @Composable () -> Unit) {
+fun SscanerTheme(dark: Boolean, accent: Color = FolderAccents[DEFAULT_ACCENT], content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (dark) DarkScheme else LightScheme,
         typography = EpaperTypography,

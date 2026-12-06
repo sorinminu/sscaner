@@ -156,7 +156,7 @@ fun AppRoot(activity: MainActivity) {
         "light" -> false
         else -> isSystemInDarkTheme()
     }
-    SscanerTheme(dark = dark, accent = FolderAccents[activity.accentIndex].second) {
+    SscanerTheme(dark = dark, accent = FolderAccents[activity.accentIndex]) {
         val doc = activity.preview
         when {
             !activity.unlocked -> LockScreen(activity)
@@ -288,10 +288,11 @@ private fun SettingsScreen(activity: MainActivity) {
             }
 
             Spacer(Modifier.height(16.dp))
-            Text("Culoare accent", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.accent_title), style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FolderAccents.forEachIndexed { index, (name, color) ->
+                val accentNames = stringArrayResource(R.array.accent_names)
+                FolderAccents.forEachIndexed { index, color ->
                     Box(
                         modifier = Modifier
                             .padding(end = 10.dp)
@@ -304,7 +305,7 @@ private fun SettingsScreen(activity: MainActivity) {
                                 shape = CircleShape,
                             )
                             .clickable { activity.setAccent(index) }
-                            .semantics { contentDescription = name },
+                            .semantics { contentDescription = accentNames[index] },
                     )
                 }
             }
@@ -499,7 +500,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 }
                                 if (selectedItems.size == 1 && selectedItems.first() is StoreItem.Folder) {
                                     DropdownMenuItem(
-                                        text = { Text("Iconița") },
+                                        text = { Text(stringResource(R.string.folder_icon_menu)) },
                                         onClick = {
                                             selMenuOpen = false
                                             iconFor = selectedItems.first() as StoreItem.Folder
@@ -832,7 +833,7 @@ private fun BrowserScreen(activity: MainActivity) {
         val current = activity.store.folderIcon(target.file)
         AlertDialog(
             onDismissRequest = { iconFor = null },
-            title = { Text("Iconița folderului") },
+            title = { Text(stringResource(R.string.folder_icon_title)) },
             text = {
                 Column {
                     for (row in 0..1) {
@@ -854,7 +855,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                     FolderGlyph(modifier = Modifier.size(width = 48.dp, height = 38.dp), variant = idx)
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        FolderIconNames[idx],
+                                        stringArrayResource(R.array.folder_icon_names)[idx],
                                         style = MaterialTheme.typography.labelSmall,
                                         textAlign = TextAlign.Center,
                                     )

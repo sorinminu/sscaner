@@ -174,6 +174,26 @@
     <string name="settings_footer">SSCANER %1$s · Dezvoltat de Minu Sorin</string>
     <string name="lan_not_found">Nu există.</string>
     <string name="lan_no_docs">Nu există documente.</string>
+    <string name="folder_default_personal">Personal</string>
+    <string name="folder_default_work">Serviciu</string>
+    <string name="folder_icon_menu">Iconița</string>
+    <string name="folder_icon_title">Iconița folderului</string>
+    <string name="accent_title">Culoare accent</string>
+    <string-array name="folder_icon_names">
+        <item>Simplu</item>
+        <item>Creion</item>
+        <item>Marcaj căutare</item>
+        <item>Etichetă colorată</item>
+        <item>Închidere prin capsă</item>
+        <item>Clip birou</item>
+    </string-array>
+    <string-array name="accent_names">
+        <item>Terracotta Cald</item>
+        <item>Oliv Sage Mat</item>
+        <item>Albastru Ardezie Stins</item>
+        <item>Taupe Auriu Cald</item>
+        <item>Cărbune Espresso</item>
+    </string-array>
     <string name="legal_privacy">SSCANER nu colectează, nu trimite și nu partajează date personale. Nu cere cont și nu afișează reclame.
 
 Documentele, miniaturile, textul recunoscut (OCR) și setările rămân pe telefonul tău. Recunoașterea textului se face pe dispozitiv.

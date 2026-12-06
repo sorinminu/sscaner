@@ -205,8 +205,8 @@ class MainActivity : FragmentActivity() {
         store = DocumentStore(this)
         folder = store.root
         if (!prefs.getBoolean("defaults_created", false)) {
-            store.createFolder(store.root, "Personal")
-            store.createFolder(store.root, "Serviciu")
+            store.createFolder(store.root, getString(R.string.folder_default_personal))
+            store.createFolder(store.root, getString(R.string.folder_default_work))
             prefs.edit().putBoolean("defaults_created", true).apply()
         }
         setContent { AppRoot(activity = this) }

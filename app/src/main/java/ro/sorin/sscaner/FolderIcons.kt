@@ -13,24 +13,19 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
-/** Cele cinci nuanțe de accent pentru iconițele de folder și interfață. */
-val FolderAccents: List<Pair<String, Color>> = listOf(
-    "Terracotta Cald" to Color(0xFFB85A3F),
-    "Oliv Sage Mat" to Color(0xFF6E7F68),
-    "Albastru Ardezie Stins" to Color(0xFF3D4E5C),
-    "Taupe Auriu Cald" to Color(0xFF9C805E),
-    "Cărbune Espresso" to Color(0xFF2B2622),
+/** Cele cinci nuanțe de accent; numele lor vin din resurse (accent_names). */
+val FolderAccents: List<Color> = listOf(
+    Color(0xFFB85A3F),
+    Color(0xFF6E7F68),
+    Color(0xFF3D4E5C),
+    Color(0xFF9C805E),
+    Color(0xFF2B2622),
 )
 
 /** Indexul nuanței implicite: Albastru Ardezie Stins. */
 const val DEFAULT_ACCENT = 2
 
-val LocalFolderAccent = compositionLocalOf { FolderAccents[DEFAULT_ACCENT].second }
-
-/** 0 = folder simplu; 1–5 = variantele desenate. */
-val FolderIconNames: List<String> = listOf(
-    "Simplu", "Creion", "Marcaj căutare", "Etichetă colorată", "Închidere prin capsă", "Clip birou",
-)
+val LocalFolderAccent = compositionLocalOf { FolderAccents[DEFAULT_ACCENT] }
 
 @Composable
 fun FolderGlyph(modifier: Modifier, variant: Int = 0) {
