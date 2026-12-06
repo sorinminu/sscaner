@@ -1,5 +1,9 @@
 package ro.sorin.sscaner
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.window.DialogProperties
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.filled.Star
@@ -417,7 +421,7 @@ private fun BrowserScreen(activity: MainActivity) {
     var deleting by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
     var moving by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
     var tagging by remember { mutableStateOf<StoreItem.Document?>(null) }
-    var lanOpen by remember { mutableStateOf(false) }
+    var lanOpen by rememberSaveable { mutableStateOf(false) }
 
     if (lanOpen) {
         LanShareDialog(root = store.root, onDismiss = { lanOpen = false })
@@ -953,6 +957,14 @@ private fun SmartFolderRow(names: List<String>, onOpen: (String) -> Unit, onRemo
 }
 
 /** Pornește serverul doar cât e deschisă fereastra; la închidere se oprește. */
+private fun qrBitmap(text: String, size: Int = 640): android.graphics.Bitmap {
+    val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size)
+    val pixels = IntArray(size * size) { idx ->
+        if (matrix.get(idx % size, idx / size)) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+    }
+    return android.graphics.Bitmap.createBitmap(pixels, size, size, android.graphics.Bitmap.Config.ARGB_8888)
+}
+
 @Composable
 private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -965,9 +977,11 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
     val ip = remember { LanShare.localAddress() }
     val url = ip?.let { "http://$it:${share.port}/${share.token}/" }
     var copied by remember { mutableStateOf(false) }
+    val qr = remember(url) { url?.let { qrBitmap(it).asImageBitmap() } }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.lan_title)) },
         text = {
             Column {
@@ -991,6 +1005,14 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    qr?.let {
+                        Spacer(Modifier.height(12.dp))
+                        Image(
+                            bitmap = it,
+                            contentDescription = "Cod QR",
+                            modifier = Modifier.size(200.dp).align(Alignment.CenterHorizontally),
+                        )
+                    }
                     TextButton(onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("SSCANER", url))
