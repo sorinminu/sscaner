@@ -26,7 +26,8 @@ class LanShare(private val root: File, private val notFound: String, private val
     @Volatile private var running = false
 
     fun start() {
-        val socket = ServerSocket(0)
+        // Port fix, ca să fie ușor de tastat; dacă e ocupat, luăm unul liber.
+        val socket = runCatching { ServerSocket(PREFERRED_PORT) }.getOrElse { ServerSocket(0) }
         server = socket
         port = socket.localPort
         running = true
@@ -125,6 +126,9 @@ class LanShare(private val root: File, private val notFound: String, private val
         .replace(">", "&gt;").replace("\"", "&quot;")
 
     companion object {
+        const val PREFERRED_PORT = 8765
+        const val TOKEN_LENGTH = 6
+
         /** Adresa IP din rețeaua Wi‑Fi locală. Ignorăm adresele publice, ca să nu expunem nimic pe internet. */
         fun localAddress(): String? = runCatching {
             Collections.list(NetworkInterface.getNetworkInterfaces())
@@ -135,9 +139,11 @@ class LanShare(private val root: File, private val notFound: String, private val
         }.getOrNull()
 
         private fun randomToken(): String {
-            val chars = "abcdefghijkmnopqrstuvwxyz23456789"
+            // Scurt, dar ușor de tastat: fără litere ambigue. Accesul e doar în rețeaua locală
+            // și doar cât e deschisă fereastra de partajare.
+            val chars = "abcdefghijkmnpqrstuvwxyz23456789"
             val random = SecureRandom()
-            return (1..16).map { chars[random.nextInt(chars.length)] }.joinToString("")
+            return (1..TOKEN_LENGTH).map { chars[random.nextInt(chars.length)] }.joinToString("")
         }
     }
 }
