@@ -179,6 +179,8 @@
     <string name="folder_icon_menu">Icône</string>
     <string name="folder_icon_title">Icône du dossier</string>
     <string name="accent_title">Couleur d\'accent</string>
+    <string name="lan_type_hint">Saisissez-la exactement ainsi dans la barre d\'adresse du navigateur de votre ordinateur portable, avec « http:// » devant.</string>
+    <string name="qr_code">Code QR</string>
     <string-array name="folder_icon_names">
         <item>Simple</item>
         <item>Crayon</item>

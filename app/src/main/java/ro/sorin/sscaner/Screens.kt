@@ -1069,7 +1069,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                     Text(stringResource(R.string.lan_no_wifi))
                 } else {
                     Text(
-                        "Deschide această adresă pe un dispozitiv din aceeași rețea Wi‑Fi:",
+                        stringResource(R.string.lan_open_hint),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -1081,7 +1081,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Scrie-o exact așa în bara de adrese a browserului de pe laptop, cu „http://” în față.",
+                        stringResource(R.string.lan_type_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1089,7 +1089,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                         Spacer(Modifier.height(12.dp))
                         Image(
                             bitmap = it,
-                            contentDescription = "Cod QR",
+                            contentDescription = stringResource(R.string.qr_code),
                             modifier = Modifier.size(200.dp).align(Alignment.CenterHorizontally),
                         )
                     }
@@ -1098,12 +1098,12 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                         cm.setPrimaryClip(ClipData.newPlainText("SSCANER", url))
                         copied = true
                     }) {
-                        Text(if (copied) stringResource(R.string.address_copied) else "Copiază adresa")
+                        Text(if (copied) stringResource(R.string.address_copied) else stringResource(R.string.copy_address))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Accesul este doar în rețeaua locală și e protejat de codul din adresă. Serverul se oprește când închizi fereastra.",
+                    stringResource(R.string.lan_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

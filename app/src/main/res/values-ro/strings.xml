@@ -179,6 +179,8 @@
     <string name="folder_icon_menu">Iconița</string>
     <string name="folder_icon_title">Iconița folderului</string>
     <string name="accent_title">Culoare accent</string>
+    <string name="lan_type_hint">Scrie-o exact așa în bara de adrese a browserului de pe laptop, cu „http://” în față.</string>
+    <string name="qr_code">Cod QR</string>
     <string-array name="folder_icon_names">
         <item>Simplu</item>
         <item>Creion</item>
