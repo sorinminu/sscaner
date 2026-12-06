@@ -181,6 +181,12 @@
     <string name="folder_icon_title">Icono de la carpeta</string>
     <string name="lan_type_hint">Escríbela exactamente así en la barra de direcciones del navegador del portátil, con «http://» delante.</string>
     <string name="qr_code">Código QR</string>
+    <string name="t_delete_selected">Los documentos y carpetas seleccionados se eliminarán de forma permanente.</string>
+    <string name="t_folder_label">CARPETA</string>
+    <string name="t_empty_hint">Toca Escanear para añadir un documento o crea una carpeta nueva.</string>
+    <string name="t_hide">Ocultar</string>
+    <string name="t_show">Mostrar</string>
+    <string name="t_merged_file">Combinado</string>
     <string-array name="accent_names">
         <item>Terracota cálido</item>
         <item>Oliva salvia mate</item>

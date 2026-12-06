@@ -103,7 +103,7 @@ class DocumentStore(context: Context) {
 
     /** Drumul de la rădăcină până la folderul curent, pentru breadcrumb. */
     fun crumbs(folder: File): List<Pair<String, File>> {
-        val result = mutableListOf("Rădăcină" to root)
+        val result = mutableListOf(app.getString(R.string.root_crumb) to root)
         val path = rel(folder)
         if (path.isNotEmpty()) {
             var acc = root
@@ -213,7 +213,7 @@ class DocumentStore(context: Context) {
 
     /** Combină mai multe documente într-unul nou. Originalele rămân neschimbate. */
     fun combine(docs: List<StoreItem.Document>, folder: File): StoreItem.Document? {
-        val out = uniqueDocFile(folder, "Combinat")
+        val out = uniqueDocFile(folder, app.getString(R.string.t_merged_file))
         return try {
             val merger = PDFMergerUtility()
             merger.destinationFileName = out.absolutePath

@@ -148,7 +148,7 @@ class MainActivity : FragmentActivity() {
             }
             val folderForCard = scanFolder ?: store.root
             lifecycleScope.launch(Dispatchers.IO) {
-                val dst = store.uniqueDocFile(folderForCard, "Carte identitate")
+                val dst = store.uniqueDocFile(folderForCard, getString(R.string.id_file_name))
                 val ok = PdfOps.idCardSheet(front, back, dst)
                 withContext(Dispatchers.Main) {
                     refresh()
@@ -209,6 +209,21 @@ class MainActivity : FragmentActivity() {
             store.createFolder(store.root, getString(R.string.folder_default_personal))?.let { store.setFolderIcon(it, 3) }
             store.createFolder(store.root, getString(R.string.folder_default_work))?.let { store.setFolderIcon(it, 4) }
             prefs.edit().putBoolean("defaults_created", true).apply()
+        }
+        if (!prefs.getBoolean("icons_migrated", false)) {
+            // Dosarele existente primesc iconițe: Personal și Serviciu primesc iconițele lor, restul pe rând.
+            val personal = getString(R.string.folder_default_personal)
+            val work = getString(R.string.folder_default_work)
+            var next = 1
+            store.allFolders().filter { !File(it, ICON_FILE).exists() }.forEach { dir ->
+                val icon = when (dir.name) {
+                    personal -> 3
+                    work -> 4
+                    else -> next++ % 5 + 1
+                }
+                store.setFolderIcon(dir, icon)
+            }
+            prefs.edit().putBoolean("icons_migrated", true).apply()
         }
         setContent { AppRoot(activity = this) }
 
@@ -289,8 +304,8 @@ class MainActivity : FragmentActivity() {
         )
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle("SSCANER")
-            .setSubtitle("Confirmă că ești tu")
-            .setNegativeButtonText("Anulează")
+            .setSubtitle(getString(R.string.confirm_identity))
+            .setNegativeButtonText(getString(R.string.cancel))
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
             .build()
         prompt.authenticate(info)
@@ -606,7 +621,7 @@ class MainActivity : FragmentActivity() {
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                externalLaunch { startActivity(Intent.createChooser(send, "Salvează backupul")) }
+                externalLaunch { startActivity(Intent.createChooser(send, getString(R.string.save_backup))) }
             }
         }
     }
@@ -633,7 +648,7 @@ class MainActivity : FragmentActivity() {
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                externalLaunch { startActivity(Intent.createChooser(send, "Salvează ca Word")) }
+                externalLaunch { startActivity(Intent.createChooser(send, getString(R.string.save_as_word))) }
             }
         }
     }

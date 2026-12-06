@@ -181,6 +181,12 @@
     <string name="folder_icon_title">Iconița folderului</string>
     <string name="lan_type_hint">Scrie-o exact așa în bara de adrese a browserului de pe laptop, cu „http://” în față.</string>
     <string name="qr_code">Cod QR</string>
+    <string name="t_delete_selected">Documentele și folderele selectate vor fi șterse definitiv.</string>
+    <string name="t_folder_label">FOLDER</string>
+    <string name="t_empty_hint">Apasă Scanează ca să adaugi un document, sau creează un folder nou.</string>
+    <string name="t_hide">Ascunde</string>
+    <string name="t_show">Arată</string>
+    <string name="t_merged_file">Combinat</string>
     <string-array name="accent_names">
         <item>Terracotta Cald</item>
         <item>Oliv Sage Mat</item>

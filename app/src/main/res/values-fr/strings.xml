@@ -181,6 +181,12 @@
     <string name="folder_icon_title">Icône du dossier</string>
     <string name="lan_type_hint">Saisissez-la exactement ainsi dans la barre d\'adresse du navigateur de votre ordinateur portable, avec « http:// » devant.</string>
     <string name="qr_code">Code QR</string>
+    <string name="t_delete_selected">Les documents et dossiers sélectionnés seront supprimés définitivement.</string>
+    <string name="t_folder_label">DOSSIER</string>
+    <string name="t_empty_hint">Appuyez sur Scanner pour ajouter un document, ou créez un nouveau dossier.</string>
+    <string name="t_hide">Masquer</string>
+    <string name="t_show">Afficher</string>
+    <string name="t_merged_file">Fusionné</string>
     <string-array name="accent_names">
         <item>Terracotta chaud</item>
         <item>Olive sauge mate</item>

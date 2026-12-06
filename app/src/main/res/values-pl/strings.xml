@@ -181,6 +181,12 @@
     <string name="folder_icon_title">Ikona folderu</string>
     <string name="lan_type_hint">Wpisz ją dokładnie tak w pasku adresu przeglądarki na laptopie, z „http://” na początku.</string>
     <string name="qr_code">Kod QR</string>
+    <string name="t_delete_selected">Zaznaczone dokumenty i foldery zostaną trwale usunięte.</string>
+    <string name="t_folder_label">FOLDER</string>
+    <string name="t_empty_hint">Dotknij Skanuj, aby dodać dokument, albo utwórz nowy folder.</string>
+    <string name="t_hide">Ukryj</string>
+    <string name="t_show">Pokaż</string>
+    <string name="t_merged_file">Połączone</string>
     <string-array name="accent_names">
         <item>Ciepła terakota</item>
         <item>Matowa oliwkowa szałwia</item>

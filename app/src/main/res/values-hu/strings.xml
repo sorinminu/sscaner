@@ -181,6 +181,12 @@
     <string name="folder_icon_title">A mappa ikonja</string>
     <string name="lan_type_hint">Pontosan így írd be a laptop böngészőjének címsorába, elé „http://”-tel.</string>
     <string name="qr_code">QR-kód</string>
+    <string name="t_delete_selected">A kijelölt dokumentumok és mappák véglegesen törlődnek.</string>
+    <string name="t_folder_label">MAPPA</string>
+    <string name="t_empty_hint">Koppints a Beolvasás gombra dokumentum hozzáadásához, vagy hozz létre új mappát.</string>
+    <string name="t_hide">Elrejtés</string>
+    <string name="t_show">Mutat</string>
+    <string name="t_merged_file">Összevont</string>
     <string-array name="accent_names">
         <item>Meleg terrakotta</item>
         <item>Matt zsályaolajzöld</item>

@@ -181,6 +181,12 @@
     <string name="folder_icon_title">Ordnersymbol</string>
     <string name="lan_type_hint">Gib sie genau so in die Adressleiste des Browsers auf dem Laptop ein, mit „http://“ davor.</string>
     <string name="qr_code">QR-Code</string>
+    <string name="t_delete_selected">Die ausgewählten Dokumente und Ordner werden dauerhaft gelöscht.</string>
+    <string name="t_folder_label">ORDNER</string>
+    <string name="t_empty_hint">Tippe auf Scannen, um ein Dokument hinzuzufügen, oder erstelle einen neuen Ordner.</string>
+    <string name="t_hide">Ausblenden</string>
+    <string name="t_show">Anzeigen</string>
+    <string name="t_merged_file">Zusammengeführt</string>
     <string-array name="accent_names">
         <item>Warmes Terrakotta</item>
         <item>Mattes Salbeioliv</item>

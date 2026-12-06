@@ -181,6 +181,12 @@
     <string name="folder_icon_title">Folder icon</string>
     <string name="lan_type_hint">Type it exactly like this in the address bar of the browser on your laptop, with \"http://\" in front.</string>
     <string name="qr_code">QR code</string>
+    <string name="t_delete_selected">The selected documents and folders will be deleted permanently.</string>
+    <string name="t_folder_label">FOLDER</string>
+    <string name="t_empty_hint">Tap Scan to add a document, or create a new folder.</string>
+    <string name="t_hide">Hide</string>
+    <string name="t_show">Show</string>
+    <string name="t_merged_file">Merged</string>
     <string-array name="accent_names">
         <item>Warm terracotta</item>
         <item>Matte sage olive</item>

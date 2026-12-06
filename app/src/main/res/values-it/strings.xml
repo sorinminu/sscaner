@@ -181,6 +181,12 @@
     <string name="folder_icon_title">Icona della cartella</string>
     <string name="lan_type_hint">Scrivila esattamente così nella barra degli indirizzi del browser del portatile, con «http://» davanti.</string>
     <string name="qr_code">Codice QR</string>
+    <string name="t_delete_selected">I documenti e le cartelle selezionati saranno eliminati definitivamente.</string>
+    <string name="t_folder_label">CARTELLA</string>
+    <string name="t_empty_hint">Tocca Scansiona per aggiungere un documento, oppure crea una nuova cartella.</string>
+    <string name="t_hide">Nascondi</string>
+    <string name="t_show">Mostra</string>
+    <string name="t_merged_file">Unito</string>
     <string-array name="accent_names">
         <item>Terracotta caldo</item>
         <item>Oliva salvia opaco</item>

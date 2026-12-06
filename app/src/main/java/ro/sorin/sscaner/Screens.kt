@@ -216,7 +216,7 @@ private fun LockScreen(activity: MainActivity) {
         Text("SSCANER", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Documentele sunt blocate.",
+            stringResource(R.string.docs_locked),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -342,7 +342,7 @@ private fun SettingsScreen(activity: MainActivity) {
     legal?.let { kind ->
         AlertDialog(
             onDismissRequest = { legal = null },
-            title = { Text(if (kind == "privacy") stringResource(R.string.privacy) else "Termeni și condiții") },
+            title = { Text(if (kind == "privacy") stringResource(R.string.privacy) else stringResource(R.string.terms)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
@@ -590,7 +590,7 @@ private fun BrowserScreen(activity: MainActivity) {
                         }) {
                             Icon(
                                 if (searching) Icons.Filled.Close else Icons.Filled.Search,
-                                contentDescription = if (searching) stringResource(R.string.close) else "Caută",
+                                contentDescription = if (searching) stringResource(R.string.close) else stringResource(R.string.search),
                             )
                         }
                         if (searching && query.isNotBlank()) {
@@ -600,7 +600,7 @@ private fun BrowserScreen(activity: MainActivity) {
                             }) {
                                 Icon(
                                     if (saved) Icons.Filled.Star else StarOutlineIcon,
-                                    contentDescription = if (saved) stringResource(R.string.smart_remove) else "Salvează ca folder inteligent",
+                                    contentDescription = if (saved) stringResource(R.string.smart_remove) else stringResource(R.string.smart_save),
                                 )
                             }
                         }
@@ -615,14 +615,14 @@ private fun BrowserScreen(activity: MainActivity) {
                                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                     val gridOn = activity.gridView
                                     DropdownMenuItem(
-                                        text = { Text(if (gridOn) "✓  Grilă" else "Grilă") },
+                                        text = { Text(if (gridOn) "✓  ${stringResource(R.string.grid)}" else stringResource(R.string.grid)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.setGrid(true)
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(if (!gridOn) "✓  Listă" else "Listă") },
+                                        text = { Text(if (!gridOn) "✓  ${stringResource(R.string.list)}" else stringResource(R.string.list)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.setGrid(false)
@@ -630,14 +630,14 @@ private fun BrowserScreen(activity: MainActivity) {
                                     )
                                     HorizontalDivider()
                                     DropdownMenuItem(
-                                        text = { Text(if (sort == SortMode.NAME) "✓  După nume" else "După nume") },
+                                        text = { Text(if (sort == SortMode.NAME) "✓  ${stringResource(R.string.sort_name)}" else stringResource(R.string.sort_name)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.setSort(SortMode.NAME)
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(if (sort == SortMode.DATE) "✓  După dată" else "După dată") },
+                                        text = { Text(if (sort == SortMode.DATE) "✓  ${stringResource(R.string.sort_date)}" else stringResource(R.string.sort_date)) },
                                         onClick = {
                                             menuOpen = false
                                             activity.setSort(SortMode.DATE)
@@ -876,7 +876,7 @@ private fun BrowserScreen(activity: MainActivity) {
         NameDialog(
             title = stringResource(R.string.new_folder),
             initial = "",
-            confirmLabel = "Creează",
+            confirmLabel = stringResource(R.string.create),
             onDismiss = { showNewFolder = false },
             onConfirm = { name ->
                 if (activity.createFolder(name)) showNewFolder = false
@@ -888,7 +888,7 @@ private fun BrowserScreen(activity: MainActivity) {
         NameDialog(
             title = stringResource(R.string.rename),
             initial = item.name,
-            confirmLabel = "Salvează",
+            confirmLabel = stringResource(R.string.save),
             onDismiss = { renaming = null },
             onConfirm = { name ->
                 if (activity.renameItem(item, name)) {
@@ -902,8 +902,8 @@ private fun BrowserScreen(activity: MainActivity) {
     if (deleting.isNotEmpty()) {
         ConfirmDialog(
             title = stringResource(R.string.delete_items_confirm, deleting.size),
-            text = "Documentele și folderele selectate vor fi șterse definitiv.",
-            confirmLabel = "Șterge",
+            text = stringResource(R.string.t_delete_selected),
+            confirmLabel = stringResource(R.string.delete),
             onDismiss = { deleting = emptyList() },
             onConfirm = {
                 activity.deleteItems(deleting)
@@ -988,7 +988,7 @@ private fun OcrStatus() {
     ) {
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         Text(
-            "Recunosc textul…",
+            stringResource(R.string.recognizing_text),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1005,7 +1005,7 @@ private fun SmartFolderRow(names: List<String>, onOpen: (String) -> Unit, onRemo
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
-            "FOLDERE INTELIGENTE",
+            stringResource(R.string.smart_folders_title),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1123,7 +1123,7 @@ private fun RecentsRow(recents: List<StoreItem.Document>, onOpen: (StoreItem.Doc
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
-            "RECENTE",
+            stringResource(R.string.recent_title),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1255,7 +1255,7 @@ private fun ItemCard(
                 Column(modifier = Modifier.weight(1f)) {
                     if (item is StoreItem.Folder) {
                         Text(
-                            "FOLDER",
+                            stringResource(R.string.t_folder_label),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1436,7 +1436,7 @@ private fun EmptyState(searching: Boolean, hasQuery: Boolean) {
             else -> {
                 Text(stringResource(R.string.empty_folder), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Apasă Scanează ca să adaugi un document, sau creează un folder nou.",
+                    stringResource(R.string.t_empty_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1481,7 +1481,7 @@ private fun StampDialog(onDismiss: () -> Unit, onApply: (String?, Boolean) -> Un
         text = {
             Column {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    listOf("COPIE CONFORMĂ CU ORIGINALUL", "ORIGINAL", "PRIMIT", "APROBAT").forEach { preset ->
+                    listOf(stringResource(R.string.preset_copy), stringResource(R.string.preset_original), stringResource(R.string.preset_received), stringResource(R.string.preset_approved)).forEach { preset ->
                         TextButton(onClick = { text = preset }) {
                             Text(preset, style = MaterialTheme.typography.labelSmall)
                         }
@@ -1520,16 +1520,16 @@ private fun CompressDialog(onDismiss: () -> Unit, onPick: (CompressLevel) -> Uni
         text = {
             Column {
                 Text(
-                    "Se creează un document nou, lângă cel original, care rămâne neschimbat. Textul devine imagine, deci nu mai poate fi selectat.",
+                    stringResource(R.string.compress_desc),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 CompressLevel.entries.forEach { level ->
                     TextButton(onClick = { onPick(level) }) {
                         Text(
                             when (level) {
-                                CompressLevel.HIGH -> "Calitate mare"
-                                CompressLevel.MEDIUM -> "Mediu"
-                                CompressLevel.LOW -> "Cel mai mic fișier"
+                                CompressLevel.HIGH -> stringResource(R.string.quality_high)
+                                CompressLevel.MEDIUM -> stringResource(R.string.quality_medium)
+                                CompressLevel.LOW -> stringResource(R.string.quality_low)
                             },
                         )
                     }
@@ -1568,7 +1568,7 @@ private fun RedactDialog(
         text = {
             Column {
                 Text(
-                    "Trage cu degetul peste zonele de ascuns.",
+                    stringResource(R.string.redact_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1728,7 +1728,7 @@ private fun PlacementDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    "Trage cu degetul ca să muți. Cu două degete mărești sau micșorezi. Ștampila și numerotarea apar pe toate paginile, semnătura doar pe pagina aleasă.",
+                    stringResource(R.string.place_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1823,7 +1823,7 @@ private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit
         text = {
             Column {
                 Text(
-                    "Destinatarul va avea nevoie de parolă ca să deschidă PDF-ul. Parola nu se salvează în aplicație.",
+                    stringResource(R.string.password_note),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -1835,7 +1835,7 @@ private fun SecureShareDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit
                     visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        TextButton(onClick = { visible = !visible }) { Text(if (visible) "Ascunde" else "Arată") }
+                        TextButton(onClick = { visible = !visible }) { Text(if (visible) stringResource(R.string.t_hide) else stringResource(R.string.t_show)) }
                     },
                 )
             }
