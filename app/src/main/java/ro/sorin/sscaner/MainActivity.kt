@@ -205,8 +205,9 @@ class MainActivity : FragmentActivity() {
         store = DocumentStore(this)
         folder = store.root
         if (!prefs.getBoolean("defaults_created", false)) {
-            store.createFolder(store.root, getString(R.string.folder_default_personal))
-            store.createFolder(store.root, getString(R.string.folder_default_work))
+            // Dosarele implicite primesc iconițe din setul desenat: Creion și Clip birou.
+            store.createFolder(store.root, getString(R.string.folder_default_personal))?.let { store.setFolderIcon(it, 1) }
+            store.createFolder(store.root, getString(R.string.folder_default_work))?.let { store.setFolderIcon(it, 5) }
             prefs.edit().putBoolean("defaults_created", true).apply()
         }
         setContent { AppRoot(activity = this) }
@@ -395,9 +396,17 @@ class MainActivity : FragmentActivity() {
     // --- Operații pe elemente ---
 
     fun createFolder(name: String): Boolean {
-        val created = store.createFolder(folder ?: store.root, name) != null
-        if (created) refresh() else toast(getString(R.string.err_folder))
-        return created
+        val parent = folder ?: store.root
+        val dir = store.createFolder(parent, name)
+        if (dir != null) {
+            // Dosarele noi primesc pe rând una dintre cele cinci iconițe desenate (1–5).
+            val existing = parent.listFiles { f -> f.isDirectory }?.size ?: 0
+            store.setFolderIcon(dir, existing % 5 + 1)
+            refresh()
+        } else {
+            toast(getString(R.string.err_folder))
+        }
+        return dir != null
     }
 
     fun renameItem(item: StoreItem, name: String): Boolean {
