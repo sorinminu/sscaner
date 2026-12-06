@@ -178,7 +178,6 @@
     <string name="folder_default_work">Trabajo</string>
     <string name="folder_icon_menu">Icono</string>
     <string name="folder_icon_title">Icono de la carpeta</string>
-    <string name="accent_title">Color de acento</string>
     <string name="lan_type_hint">Escríbela exactamente así en la barra de direcciones del navegador del portátil, con «http://» delante.</string>
     <string name="qr_code">Código QR</string>
     <string-array name="folder_icon_names">
@@ -188,13 +187,6 @@
         <item>Etiqueta de color</item>
         <item>Cierre con broche</item>
         <item>Clip de oficina</item>
-    </string-array>
-    <string-array name="accent_names">
-        <item>Terracota cálido</item>
-        <item>Oliva salvia mate</item>
-        <item>Azul pizarra apagado</item>
-        <item>Topo dorado cálido</item>
-        <item>Carbón espresso</item>
     </string-array>
     <string name="legal_privacy">SSCANER no recopila, no envía y no comparte datos personales. No pide cuenta y no muestra anuncios.
 

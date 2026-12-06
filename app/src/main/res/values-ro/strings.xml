@@ -178,7 +178,6 @@
     <string name="folder_default_work">Serviciu</string>
     <string name="folder_icon_menu">Iconița</string>
     <string name="folder_icon_title">Iconița folderului</string>
-    <string name="accent_title">Culoare accent</string>
     <string name="lan_type_hint">Scrie-o exact așa în bara de adrese a browserului de pe laptop, cu „http://” în față.</string>
     <string name="qr_code">Cod QR</string>
     <string-array name="folder_icon_names">
@@ -188,13 +187,6 @@
         <item>Etichetă colorată</item>
         <item>Închidere prin capsă</item>
         <item>Clip birou</item>
-    </string-array>
-    <string-array name="accent_names">
-        <item>Terracotta Cald</item>
-        <item>Oliv Sage Mat</item>
-        <item>Albastru Ardezie Stins</item>
-        <item>Taupe Auriu Cald</item>
-        <item>Cărbune Espresso</item>
     </string-array>
     <string name="legal_privacy">SSCANER nu colectează, nu trimite și nu partajează date personale. Nu cere cont și nu afișează reclame.
 

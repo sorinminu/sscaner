@@ -156,7 +156,7 @@ fun AppRoot(activity: MainActivity) {
         "light" -> false
         else -> isSystemInDarkTheme()
     }
-    SscanerTheme(dark = dark, accent = FolderAccents[activity.accentIndex]) {
+    SscanerTheme(dark = dark) {
         val doc = activity.preview
         when {
             !activity.unlocked -> LockScreen(activity)
@@ -287,28 +287,6 @@ private fun SettingsScreen(activity: MainActivity) {
                 ChoiceButton(stringResource(R.string.theme_dark), activity.themeMode == "dark") { activity.setTheme("dark") }
             }
 
-            Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.accent_title), style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val accentNames = stringArrayResource(R.array.accent_names)
-                FolderAccents.forEachIndexed { index, color ->
-                    Box(
-                        modifier = Modifier
-                            .padding(end = 10.dp)
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(color)
-                            .border(
-                                width = if (activity.accentIndex == index) 3.dp else 0.dp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                shape = CircleShape,
-                            )
-                            .clickable { activity.setAccent(index) }
-                            .semantics { contentDescription = accentNames[index] },
-                    )
-                }
-            }
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = { activity.showGuide = true }) {
                 Text(stringResource(R.string.guide))

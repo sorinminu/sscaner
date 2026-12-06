@@ -178,7 +178,6 @@
     <string name="folder_default_work">Munka</string>
     <string name="folder_icon_menu">Ikon</string>
     <string name="folder_icon_title">A mappa ikonja</string>
-    <string name="accent_title">Kiemelőszín</string>
     <string name="lan_type_hint">Pontosan így írd be a laptop böngészőjének címsorába, elé „http://”-tel.</string>
     <string name="qr_code">QR-kód</string>
     <string-array name="folder_icon_names">
@@ -188,13 +187,6 @@
         <item>Színes címke</item>
         <item>Kapocs-zárás</item>
         <item>Irodai csipesz</item>
-    </string-array>
-    <string-array name="accent_names">
-        <item>Meleg terrakotta</item>
-        <item>Matt zsályaolajzöld</item>
-        <item>Tompa palaszürkéskék</item>
-        <item>Meleg aranybarna</item>
-        <item>Eszpresszó szén</item>
     </string-array>
     <string name="legal_privacy">Az SSCANER nem gyűjt, nem küld és nem oszt meg személyes adatokat. Nem kér fiókot, és nem jelenít meg hirdetéseket.
 

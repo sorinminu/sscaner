@@ -178,7 +178,6 @@
     <string name="folder_default_work">Work</string>
     <string name="folder_icon_menu">Icon</string>
     <string name="folder_icon_title">Folder icon</string>
-    <string name="accent_title">Accent colour</string>
     <string name="lan_type_hint">Type it exactly like this in the address bar of the browser on your laptop, with \"http://\" in front.</string>
     <string name="qr_code">QR code</string>
     <string-array name="folder_icon_names">
@@ -188,13 +187,6 @@
         <item>Coloured label</item>
         <item>Clasp closure</item>
         <item>Binder clip</item>
-    </string-array>
-    <string-array name="accent_names">
-        <item>Warm terracotta</item>
-        <item>Matte sage olive</item>
-        <item>Muted slate blue</item>
-        <item>Warm gold taupe</item>
-        <item>Espresso charcoal</item>
     </string-array>
     <string name="legal_privacy">SSCANER does not collect, send or share personal data. It does not require an account and does not show ads.
 

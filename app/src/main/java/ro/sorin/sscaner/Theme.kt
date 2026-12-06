@@ -5,7 +5,6 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -115,12 +114,12 @@ private val EpaperShapes = Shapes(
 )
 
 @Composable
-fun SscanerTheme(dark: Boolean, accent: Color = FolderAccents[DEFAULT_ACCENT], content: @Composable () -> Unit) {
+fun SscanerTheme(dark: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (dark) DarkScheme else LightScheme,
         typography = EpaperTypography,
         shapes = EpaperShapes,
     ) {
-        CompositionLocalProvider(LocalFolderAccent provides accent, content = content)
+        content()
     }
 }

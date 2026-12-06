@@ -80,8 +80,6 @@ class MainActivity : FragmentActivity() {
         private set
     var themeMode by mutableStateOf("system")
         private set
-    var accentIndex by mutableStateOf(DEFAULT_ACCENT)
-        private set
     /** Căutările salvate ca foldere inteligente, păstrate în preferințe. */
     val smartFolders = mutableStateListOf<String>()
     var lockEnabled by mutableStateOf(false)
@@ -197,7 +195,6 @@ class MainActivity : FragmentActivity() {
         gridView = prefs.getBoolean("grid", false)
         autoRenameEnabled = prefs.getBoolean("auto_rename", true)
         themeMode = prefs.getString("theme", "system") ?: "system"
-        accentIndex = prefs.getInt("accent", DEFAULT_ACCENT).coerceIn(0, FolderAccents.lastIndex)
         lockEnabled = prefs.getBoolean("lock", false)
         smartFolders.addAll(loadSmartFolders())
         unlocked = !lockEnabled
@@ -205,9 +202,9 @@ class MainActivity : FragmentActivity() {
         store = DocumentStore(this)
         folder = store.root
         if (!prefs.getBoolean("defaults_created", false)) {
-            // Dosarele implicite primesc iconițe din setul desenat: Creion și Clip birou.
-            store.createFolder(store.root, getString(R.string.folder_default_personal))?.let { store.setFolderIcon(it, 1) }
-            store.createFolder(store.root, getString(R.string.folder_default_work))?.let { store.setFolderIcon(it, 5) }
+            // Dosarele implicite primesc iconițele Personal și Serviciu din set.
+            store.createFolder(store.root, getString(R.string.folder_default_personal))?.let { store.setFolderIcon(it, 3) }
+            store.createFolder(store.root, getString(R.string.folder_default_work))?.let { store.setFolderIcon(it, 4) }
             prefs.edit().putBoolean("defaults_created", true).apply()
         }
         setContent { AppRoot(activity = this) }
@@ -251,11 +248,6 @@ class MainActivity : FragmentActivity() {
     fun setTheme(mode: String) {
         themeMode = mode
         prefs.edit().putString("theme", mode).apply()
-    }
-
-    fun setAccent(index: Int) {
-        accentIndex = index
-        prefs.edit().putInt("accent", index).apply()
     }
 
     fun setFolderIcon(folder: File, icon: Int) {
