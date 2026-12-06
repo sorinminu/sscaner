@@ -22,8 +22,8 @@ val FolderAccents: List<Pair<String, Color>> = listOf(
     "Cărbune Espresso" to Color(0xFF2B2622),
 )
 
-/** Indexul nuanței implicite: Cărbune Espresso, aproape de butonul Scanează. */
-const val DEFAULT_ACCENT = 4
+/** Indexul nuanței implicite: Albastru Ardezie Stins. */
+const val DEFAULT_ACCENT = 2
 
 val LocalFolderAccent = compositionLocalOf { FolderAccents[DEFAULT_ACCENT].second }
 

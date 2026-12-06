@@ -32,8 +32,6 @@ data class DocMeta(
         .toString()
 
     companion object {
-        const val ICON_FILE = ".icon"
-
         fun fromJson(raw: String): DocMeta {
             if (raw.isBlank()) return DocMeta()
             return runCatching {
@@ -72,6 +70,9 @@ sealed interface StoreItem {
  * Textul OCR și metadatele (favorit, etichete) sunt în indexuri JSON ascunse,
  * cheiate după calea relativă a documentului.
  */
+/** Fișierul ascuns care reține iconița unui folder. */
+const val ICON_FILE = ".icon"
+
 class DocumentStore(context: Context) {
 
     private val app = context.applicationContext
