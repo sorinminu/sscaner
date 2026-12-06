@@ -80,6 +80,8 @@ class MainActivity : FragmentActivity() {
         private set
     var themeMode by mutableStateOf("system")
         private set
+    var accentIndex by mutableStateOf(DEFAULT_ACCENT)
+        private set
     /** Căutările salvate ca foldere inteligente, păstrate în preferințe. */
     val smartFolders = mutableStateListOf<String>()
     var lockEnabled by mutableStateOf(false)
@@ -195,6 +197,7 @@ class MainActivity : FragmentActivity() {
         gridView = prefs.getBoolean("grid", false)
         autoRenameEnabled = prefs.getBoolean("auto_rename", true)
         themeMode = prefs.getString("theme", "system") ?: "system"
+        accentIndex = prefs.getInt("accent", DEFAULT_ACCENT).coerceIn(0, FolderAccents.lastIndex)
         lockEnabled = prefs.getBoolean("lock", false)
         smartFolders.addAll(loadSmartFolders())
         unlocked = !lockEnabled
@@ -243,6 +246,11 @@ class MainActivity : FragmentActivity() {
     fun setAutoRename(enabled: Boolean) {
         autoRenameEnabled = enabled
         prefs.edit().putBoolean("auto_rename", enabled).apply()
+    }
+
+    fun setAccent(index: Int) {
+        accentIndex = index
+        prefs.edit().putInt("accent", index).apply()
     }
 
     fun setTheme(mode: String) {

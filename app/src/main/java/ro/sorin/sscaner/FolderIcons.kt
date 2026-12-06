@@ -3,8 +3,9 @@ package ro.sorin.sscaner
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -14,6 +15,20 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+
+/** Cele cinci nuanțe de accent: aplicația și iconițele se colorează cu cea aleasă din setări. */
+val FolderAccents: List<Color> = listOf(
+    Color(0xFFB85A3F),
+    Color(0xFF6E7F68),
+    Color(0xFF3D4E5C),
+    Color(0xFF9C805E),
+    Color(0xFF2B2622),
+)
+
+/** Indexul nuanței implicite: Albastru Ardezie Stins. */
+const val DEFAULT_ACCENT = 2
+
+val LocalFolderAccent = compositionLocalOf { FolderAccents[DEFAULT_ACCENT] }
 
 /**
  * Iconițe de folder: 0 = folder simplu desenat; 1–5 = iconițele exacte din set, fiecare cu culoarea ei.
@@ -33,11 +48,17 @@ private val FolderIconRes: Map<Int, Int> = mapOf(
 @Composable
 fun FolderGlyph(modifier: Modifier, variant: Int = 0) {
     val res = FolderIconRes[variant]
+    val accent = LocalFolderAccent.current
     if (res != null) {
-        Image(painter = painterResource(res), contentDescription = null, modifier = modifier)
+        // Fiecare iconiță e desenată într-o singură culoare, deci o colorăm cu nuanța aleasă.
+        Image(
+            painter = painterResource(res),
+            contentDescription = null,
+            modifier = modifier,
+            colorFilter = ColorFilter.tint(accent),
+        )
     } else {
-        val line = MaterialTheme.colorScheme.onSurfaceVariant
-        Canvas(modifier = modifier) { drawPlainFolder(line) }
+        Canvas(modifier = modifier) { drawPlainFolder(accent) }
     }
 }
 

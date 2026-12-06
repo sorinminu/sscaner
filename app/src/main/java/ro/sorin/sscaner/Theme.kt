@@ -1,6 +1,8 @@
 package ro.sorin.sscaner
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -19,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 private val Paper = Color(0xFFF4F1EA)
 private val PaperDeep = Color(0xFFEAE6DC)
 private val PaperSelected = Color(0xFFDCD6C7)
-private val Ink = Color(0xFF1B1A17)
 private val InkSoft = Color(0xFF5B5850)
 private val Rule = Color(0xFFBDB8AB)
 
@@ -30,19 +31,19 @@ private val PaperDarkDeep = Color(0xFF1F1E1B)
 private val PaperDarkSelected = Color(0xFF3A3833)
 private val RuleDark = Color(0xFF4A4840)
 
-private val LightScheme = lightColorScheme(
-    primary = Ink,
+private fun lightScheme(ink: Color) = lightColorScheme(
+    primary = ink,
     onPrimary = Paper,
-    primaryContainer = Ink,
+    primaryContainer = ink,
     onPrimaryContainer = Paper,
     secondary = InkSoft,
     onSecondary = Paper,
     secondaryContainer = PaperSelected,
-    onSecondaryContainer = Ink,
+    onSecondaryContainer = ink,
     background = Paper,
-    onBackground = Ink,
+    onBackground = ink,
     surface = Paper,
-    onSurface = Ink,
+    onSurface = ink,
     surfaceVariant = PaperDeep,
     onSurfaceVariant = InkSoft,
     surfaceContainerLowest = Paper,
@@ -54,19 +55,20 @@ private val LightScheme = lightColorScheme(
     outlineVariant = Rule,
 )
 
-private val DarkScheme = darkColorScheme(
-    primary = InkDark,
+
+private fun darkScheme(ink: Color) = darkColorScheme(
+    primary = ink,
     onPrimary = PaperDark,
-    primaryContainer = InkDark,
+    primaryContainer = ink,
     onPrimaryContainer = PaperDark,
     secondary = InkDarkSoft,
     onSecondary = PaperDark,
     secondaryContainer = PaperDarkSelected,
-    onSecondaryContainer = InkDark,
+    onSecondaryContainer = ink,
     background = PaperDark,
-    onBackground = InkDark,
+    onBackground = ink,
     surface = PaperDark,
-    onSurface = InkDark,
+    onSurface = ink,
     surfaceVariant = PaperDarkDeep,
     onSurfaceVariant = InkDarkSoft,
     surfaceContainerLowest = PaperDark,
@@ -114,12 +116,12 @@ private val EpaperShapes = Shapes(
 )
 
 @Composable
-fun SscanerTheme(dark: Boolean, content: @Composable () -> Unit) {
+fun SscanerTheme(dark: Boolean, accent: Color = FolderAccents[DEFAULT_ACCENT], content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (dark) DarkScheme else LightScheme,
+        colorScheme = if (dark) darkScheme(lerp(accent, Color.White, 0.35f)) else lightScheme(accent),
         typography = EpaperTypography,
         shapes = EpaperShapes,
     ) {
-        content()
+        CompositionLocalProvider(LocalFolderAccent provides accent, content = content)
     }
 }

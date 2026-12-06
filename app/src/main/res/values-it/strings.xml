@@ -177,9 +177,17 @@
     <string name="folder_default_personal">Personale</string>
     <string name="folder_default_work">Lavoro</string>
     <string name="folder_icon_menu">Icona</string>
+    <string name="accent_title">Colore di accento</string>
     <string name="folder_icon_title">Icona della cartella</string>
     <string name="lan_type_hint">Scrivila esattamente così nella barra degli indirizzi del browser del portatile, con «http://» davanti.</string>
     <string name="qr_code">Codice QR</string>
+    <string-array name="accent_names">
+        <item>Terracotta caldo</item>
+        <item>Oliva salvia opaco</item>
+        <item>Blu ardesia spento</item>
+        <item>Tortora dorata calda</item>
+        <item>Carbone espresso</item>
+    </string-array>
     <string-array name="folder_icon_names">
         <item>Semplice</item>
         <item>Matita</item>
