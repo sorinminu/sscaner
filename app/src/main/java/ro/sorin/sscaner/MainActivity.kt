@@ -80,6 +80,8 @@ class MainActivity : FragmentActivity() {
         private set
     var themeMode by mutableStateOf("system")
         private set
+    var accentIndex by mutableStateOf(DEFAULT_ACCENT)
+        private set
     /** Căutările salvate ca foldere inteligente, păstrate în preferințe. */
     val smartFolders = mutableStateListOf<String>()
     var lockEnabled by mutableStateOf(false)
@@ -195,12 +197,18 @@ class MainActivity : FragmentActivity() {
         gridView = prefs.getBoolean("grid", false)
         autoRenameEnabled = prefs.getBoolean("auto_rename", true)
         themeMode = prefs.getString("theme", "system") ?: "system"
+        accentIndex = prefs.getInt("accent", DEFAULT_ACCENT).coerceIn(0, FolderAccents.lastIndex)
         lockEnabled = prefs.getBoolean("lock", false)
         smartFolders.addAll(loadSmartFolders())
         unlocked = !lockEnabled
 
         store = DocumentStore(this)
         folder = store.root
+        if (!prefs.getBoolean("defaults_created", false)) {
+            store.createFolder(store.root, "Personal")
+            store.createFolder(store.root, "Serviciu")
+            prefs.edit().putBoolean("defaults_created", true).apply()
+        }
         setContent { AppRoot(activity = this) }
 
         if (intent?.action == ACTION_SCAN && unlocked) startScan()
@@ -242,6 +250,16 @@ class MainActivity : FragmentActivity() {
     fun setTheme(mode: String) {
         themeMode = mode
         prefs.edit().putString("theme", mode).apply()
+    }
+
+    fun setAccent(index: Int) {
+        accentIndex = index
+        prefs.edit().putInt("accent", index).apply()
+    }
+
+    fun setFolderIcon(folder: File, icon: Int) {
+        store.setFolderIcon(folder, icon)
+        refresh()
     }
 
     fun setLock(enabled: Boolean) {

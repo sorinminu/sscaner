@@ -32,6 +32,8 @@ data class DocMeta(
         .toString()
 
     companion object {
+        const val ICON_FILE = ".icon"
+
         fun fromJson(raw: String): DocMeta {
             if (raw.isBlank()) return DocMeta()
             return runCatching {
@@ -159,6 +161,14 @@ class DocumentStore(context: Context) {
         val dir = File(parent, clean)
         if (dir.exists()) return null
         return dir.takeIf { it.mkdirs() }
+    }
+
+    /** Iconița aleasă pentru un folder (0 = simplu), păstrată într-un fișier ascuns din folder. */
+    fun folderIcon(folder: File): Int =
+        runCatching { File(folder, ICON_FILE).readText().trim().toInt() }.getOrDefault(0)
+
+    fun setFolderIcon(folder: File, icon: Int) {
+        File(folder, ICON_FILE).writeText(icon.toString())
     }
 
     /** Copiază PDF-ul primit de la scanner într-un folder. */

@@ -1,5 +1,10 @@
 package ro.sorin.sscaner
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.window.DialogProperties
 import com.google.zxing.BarcodeFormat
@@ -151,7 +156,7 @@ fun AppRoot(activity: MainActivity) {
         "light" -> false
         else -> isSystemInDarkTheme()
     }
-    SscanerTheme(dark = dark) {
+    SscanerTheme(dark = dark, accent = FolderAccents[activity.accentIndex].second) {
         val doc = activity.preview
         when {
             !activity.unlocked -> LockScreen(activity)
@@ -282,6 +287,27 @@ private fun SettingsScreen(activity: MainActivity) {
                 ChoiceButton(stringResource(R.string.theme_dark), activity.themeMode == "dark") { activity.setTheme("dark") }
             }
 
+            Spacer(Modifier.height(16.dp))
+            Text("Culoare accent", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FolderAccents.forEachIndexed { index, (name, color) ->
+                    Box(
+                        modifier = Modifier
+                            .padding(end = 10.dp)
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .border(
+                                width = if (activity.accentIndex == index) 3.dp else 0.dp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                shape = CircleShape,
+                            )
+                            .clickable { activity.setAccent(index) }
+                            .semantics { contentDescription = name },
+                    )
+                }
+            }
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = { activity.showGuide = true }) {
                 Text(stringResource(R.string.guide))
@@ -417,6 +443,7 @@ private fun BrowserScreen(activity: MainActivity) {
     var menuOpen by remember { mutableStateOf(false) }
     var selMenuOpen by remember { mutableStateOf(false) }
     var showNewFolder by remember { mutableStateOf(false) }
+    var iconFor by remember { mutableStateOf<StoreItem.Folder?>(null) }
     var renaming by remember { mutableStateOf<StoreItem?>(null) }
     var deleting by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
     var moving by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
@@ -467,6 +494,15 @@ private fun BrowserScreen(activity: MainActivity) {
                                         onClick = {
                                             selMenuOpen = false
                                             renaming = selectedItems.first()
+                                        },
+                                    )
+                                }
+                                if (selectedItems.size == 1 && selectedItems.first() is StoreItem.Folder) {
+                                    DropdownMenuItem(
+                                        text = { Text("Iconița") },
+                                        onClick = {
+                                            selMenuOpen = false
+                                            iconFor = selectedItems.first() as StoreItem.Folder
                                         },
                                     )
                                 }
@@ -792,6 +828,49 @@ private fun BrowserScreen(activity: MainActivity) {
         }
     }
 
+    iconFor?.let { target ->
+        val current = activity.store.folderIcon(target.file)
+        AlertDialog(
+            onDismissRequest = { iconFor = null },
+            title = { Text("Iconița folderului") },
+            text = {
+                Column {
+                    for (row in 0..1) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            for (col in 0..2) {
+                                val idx = row * 3 + col
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(if (idx == current) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                                        .clickable {
+                                            activity.setFolderIcon(target.file, idx)
+                                            iconFor = null
+                                        }
+                                        .padding(8.dp)
+                                        .width(96.dp),
+                                ) {
+                                    FolderGlyph(modifier = Modifier.size(width = 48.dp, height = 38.dp), variant = idx)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        FolderIconNames[idx],
+                                        style = MaterialTheme.typography.labelSmall,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { iconFor = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
     if (showNewFolder) {
         NameDialog(
             title = stringResource(R.string.new_folder),
@@ -1108,7 +1187,10 @@ private fun FolderRow(
                 .padding(horizontal = 4.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FolderGlyph(modifier = Modifier.size(width = 36.dp, height = 28.dp))
+            FolderGlyph(
+                modifier = Modifier.size(width = 36.dp, height = 28.dp),
+                variant = activity.store.folderIcon(folder.file),
+            )
             Spacer(Modifier.width(14.dp))
             Text(
                 folder.name,
@@ -1166,7 +1248,7 @@ private fun ItemCard(
                 if (item is StoreItem.Document) {
                     StackedThumb(activity = activity, doc = item, modifier = Modifier.size(width = 56.dp, height = 72.dp))
                 } else {
-                    ItemPreview(item = item, modifier = Modifier.size(width = 56.dp, height = 72.dp))
+                    ItemPreview(item = item, modifier = Modifier.size(width = 56.dp, height = 72.dp), activity = activity)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -1244,7 +1326,7 @@ private fun ItemTile(
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             val previewRatio = if (item is StoreItem.Folder) 2.6f else 0.72f
-            ItemPreview(item = item, modifier = Modifier.fillMaxWidth().aspectRatio(previewRatio))
+            ItemPreview(item = item, modifier = Modifier.fillMaxWidth().aspectRatio(previewRatio), activity = activity)
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -1263,56 +1345,11 @@ private fun ItemTile(
 }
 
 @Composable
-private fun ItemPreview(item: StoreItem, modifier: Modifier) {
+private fun ItemPreview(item: StoreItem, modifier: Modifier, activity: MainActivity) {
     when (item) {
-        is StoreItem.Folder -> FolderGlyph(modifier)
+        is StoreItem.Folder -> FolderGlyph(modifier, variant = activity.store.folderIcon(item.file))
         is StoreItem.Document -> DocThumb(file = item.file, modifier = modifier)
     }
-}
-
-/** Un folder cu tab, umplut subtil și cu contur fin, în stilul paginii tipărite. */
-@Composable
-private fun FolderGlyph(modifier: Modifier) {
-    val line = MaterialTheme.colorScheme.onSurfaceVariant
-    val fill = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
-    Box(
-        modifier = modifier.drawBehind {
-            val stroke = 1.5.dp.toPx()
-            val radius = CornerRadius(8.dp.toPx())
-            val tabWidth = size.width * 0.36f
-            val tabTop = size.height * 0.14f
-            val bodyTop = size.height * 0.24f
-            val bodyHeight = size.height * 0.68f
-            // Tab-ul, care se unește cu corpul.
-            drawRoundRect(
-                color = fill,
-                topLeft = Offset(0f, tabTop),
-                size = Size(tabWidth, bodyTop - tabTop + radius.x),
-                cornerRadius = radius,
-            )
-            drawRoundRect(
-                color = line,
-                topLeft = Offset(0f, tabTop),
-                size = Size(tabWidth, bodyTop - tabTop + radius.x),
-                cornerRadius = radius,
-                style = Stroke(stroke),
-            )
-            // Corpul folderului.
-            drawRoundRect(
-                color = fill,
-                topLeft = Offset(0f, bodyTop),
-                size = Size(size.width, bodyHeight),
-                cornerRadius = radius,
-            )
-            drawRoundRect(
-                color = line,
-                topLeft = Offset(0f, bodyTop),
-                size = Size(size.width, bodyHeight),
-                cornerRadius = radius,
-                style = Stroke(stroke),
-            )
-        },
-    )
 }
 
 /** Miniatura documentului, cu o a doua foaie în spate dacă are mai multe pagini. */
