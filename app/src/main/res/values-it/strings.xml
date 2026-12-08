@@ -187,6 +187,7 @@
     <string name="t_hide">Nascondi</string>
     <string name="t_show">Mostra</string>
     <string name="t_merged_file">Unito</string>
+    <string name="import_pdf">Importa PDF</string>
     <string-array name="accent_names">
         <item>Terracotta caldo</item>
         <item>Oliva salvia opaco</item>

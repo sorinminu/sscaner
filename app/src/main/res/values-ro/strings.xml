@@ -187,6 +187,7 @@
     <string name="t_hide">Ascunde</string>
     <string name="t_show">Arată</string>
     <string name="t_merged_file">Combinat</string>
+    <string name="import_pdf">Importă PDF</string>
     <string-array name="accent_names">
         <item>Terracotta Cald</item>
         <item>Oliv Sage Mat</item>

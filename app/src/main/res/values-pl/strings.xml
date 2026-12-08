@@ -187,6 +187,7 @@
     <string name="t_hide">Ukryj</string>
     <string name="t_show">Pokaż</string>
     <string name="t_merged_file">Połączone</string>
+    <string name="import_pdf">Importuj PDF</string>
     <string-array name="accent_names">
         <item>Ciepła terakota</item>
         <item>Matowa oliwkowa szałwia</item>

@@ -187,6 +187,7 @@
     <string name="t_hide">Ocultar</string>
     <string name="t_show">Mostrar</string>
     <string name="t_merged_file">Combinado</string>
+    <string name="import_pdf">Importar PDF</string>
     <string-array name="accent_names">
         <item>Terracota cálido</item>
         <item>Oliva salvia mate</item>

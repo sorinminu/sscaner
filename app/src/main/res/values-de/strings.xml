@@ -187,6 +187,7 @@
     <string name="t_hide">Ausblenden</string>
     <string name="t_show">Anzeigen</string>
     <string name="t_merged_file">Zusammengeführt</string>
+    <string name="import_pdf">PDF importieren</string>
     <string-array name="accent_names">
         <item>Warmes Terrakotta</item>
         <item>Mattes Salbeioliv</item>

@@ -170,6 +170,21 @@ class MainActivity : FragmentActivity() {
         doc?.let { onScanned(it) }
     }
 
+    private val pdfPicker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val target = folder ?: store.root
+        lifecycleScope.launch(Dispatchers.IO) {
+            val doc = store.importFromUri(uri, target)
+            if (doc != null) ocrDoc(doc)
+            withContext(Dispatchers.Main) {
+                toast(if (doc != null) getString(R.string.doc_saved) else getString(R.string.err_save_doc))
+                refresh()
+            }
+        }
+    }
+
     private val backupPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -624,6 +639,10 @@ class MainActivity : FragmentActivity() {
                 externalLaunch { startActivity(Intent.createChooser(send, getString(R.string.save_backup))) }
             }
         }
+    }
+
+    fun pickPdf() {
+        externalLaunch { pdfPicker.launch(arrayOf("application/pdf")) }
     }
 
     fun pickBackup() {

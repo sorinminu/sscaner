@@ -187,6 +187,7 @@
     <string name="t_hide">Elrejtés</string>
     <string name="t_show">Mutat</string>
     <string name="t_merged_file">Összevont</string>
+    <string name="import_pdf">PDF importálása</string>
     <string-array name="accent_names">
         <item>Meleg terrakotta</item>
         <item>Matt zsályaolajzöld</item>

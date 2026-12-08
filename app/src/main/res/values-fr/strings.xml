@@ -187,6 +187,7 @@
     <string name="t_hide">Masquer</string>
     <string name="t_show">Afficher</string>
     <string name="t_merged_file">Fusionné</string>
+    <string name="import_pdf">Importer un PDF</string>
     <string-array name="accent_names">
         <item>Terracotta chaud</item>
         <item>Olive sauge mate</item>

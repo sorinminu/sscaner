@@ -187,6 +187,7 @@
     <string name="t_hide">Hide</string>
     <string name="t_show">Show</string>
     <string name="t_merged_file">Merged</string>
+    <string name="import_pdf">Import PDF</string>
     <string-array name="accent_names">
         <item>Warm terracotta</item>
         <item>Matte sage olive</item>
