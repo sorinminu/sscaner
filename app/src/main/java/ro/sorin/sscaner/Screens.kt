@@ -675,6 +675,13 @@ private fun BrowserScreen(activity: MainActivity) {
                                         },
                                     )
                                     DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.import_pdf)) },
+                                        onClick = {
+                                            menuOpen = false
+                                            activity.pickPdf()
+                                        },
+                                    )
+                                    DropdownMenuItem(
                                         text = { Text(stringResource(R.string.export_backup)) },
                                         onClick = {
                                             menuOpen = false
