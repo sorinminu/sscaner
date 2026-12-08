@@ -188,6 +188,14 @@
     <string name="t_show">Afficher</string>
     <string name="t_merged_file">Fusionné</string>
     <string name="import_pdf">Importer un PDF</string>
+    <string name="post_scan_title">Document numérisé</string>
+    <string name="post_scan_text">L\'enregistrer dans l\'application ou l\'envoyer sans garder de copie ?</string>
+    <string name="post_scan_save">Enregistrer</string>
+    <string name="post_scan_send">Envoyer sans conserver</string>
+    <string name="transient_pass">Protéger par mot de passe</string>
+    <string name="transient_password">Mot de passe</string>
+    <string name="transient_note">Le fichier temporaire est supprimé automatiquement au bout d\'une heure.</string>
+    <string name="transient_send">Envoyer</string>
     <string-array name="accent_names">
         <item>Terracotta chaud</item>
         <item>Olive sauge mate</item>

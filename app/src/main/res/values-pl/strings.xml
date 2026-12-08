@@ -188,6 +188,14 @@
     <string name="t_show">Pokaż</string>
     <string name="t_merged_file">Połączone</string>
     <string name="import_pdf">Importuj PDF</string>
+    <string name="post_scan_title">Zeskanowany dokument</string>
+    <string name="post_scan_text">Zapisać w aplikacji, czy wysłać bez zachowywania kopii?</string>
+    <string name="post_scan_save">Zapisz</string>
+    <string name="post_scan_send">Wyślij bez zachowania</string>
+    <string name="transient_pass">Chroń hasłem</string>
+    <string name="transient_password">Hasło</string>
+    <string name="transient_note">Plik tymczasowy zostanie automatycznie usunięty po godzinie.</string>
+    <string name="transient_send">Wyślij</string>
     <string-array name="accent_names">
         <item>Ciepła terakota</item>
         <item>Matowa oliwkowa szałwia</item>

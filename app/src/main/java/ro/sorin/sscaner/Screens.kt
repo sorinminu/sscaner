@@ -836,6 +836,8 @@ private fun BrowserScreen(activity: MainActivity) {
         }
     }
 
+    activity.postScanPending?.let { PostScanDialog(activity, it) }
+
     iconFor?.let { target ->
         val current = activity.store.folderIcon(target.file)
         AlertDialog(
@@ -2347,4 +2349,61 @@ private fun renderSignature(strokes: List<List<Offset>>, size: IntSize): ByteArr
         }
     }
     return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+}
+
+@Composable
+private fun PostScanDialog(activity: MainActivity, doc: StoreItem.Document) {
+    var askSend by remember { mutableStateOf(false) }
+    var withPassword by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    if (!askSend) {
+        AlertDialog(
+            onDismissRequest = { activity.finishPostScan(doc) },
+            title = { Text(stringResource(R.string.post_scan_title)) },
+            text = { Text(stringResource(R.string.post_scan_text)) },
+            confirmButton = {
+                TextButton(onClick = { activity.finishPostScan(doc) }) { Text(stringResource(R.string.post_scan_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askSend = true }) { Text(stringResource(R.string.post_scan_send)) }
+            },
+        )
+    } else {
+        AlertDialog(
+            onDismissRequest = { activity.finishPostScan(doc) },
+            title = { Text(stringResource(R.string.post_scan_send)) },
+            text = {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.transient_pass), modifier = Modifier.weight(1f))
+                        Switch(checked = withPassword, onCheckedChange = { withPassword = it })
+                    }
+                    if (withPassword) {
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.transient_password)) },
+                            supportingText = { Text(stringResource(R.string.password_min)) },
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.transient_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !withPassword || password.length >= 4,
+                    onClick = { activity.sendTransient(doc, if (withPassword) password else null) },
+                ) { Text(stringResource(R.string.transient_send)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { activity.finishPostScan(doc) }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 }

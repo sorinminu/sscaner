@@ -188,6 +188,14 @@
     <string name="t_show">Mostra</string>
     <string name="t_merged_file">Unito</string>
     <string name="import_pdf">Importa PDF</string>
+    <string name="post_scan_title">Documento scansionato</string>
+    <string name="post_scan_text">Salvarlo nell\'app o inviarlo senza conservarne una copia?</string>
+    <string name="post_scan_save">Salva</string>
+    <string name="post_scan_send">Invia senza conservare</string>
+    <string name="transient_pass">Proteggi con password</string>
+    <string name="transient_password">Password</string>
+    <string name="transient_note">Il file temporaneo viene eliminato automaticamente dopo un\'ora.</string>
+    <string name="transient_send">Invia</string>
     <string-array name="accent_names">
         <item>Terracotta caldo</item>
         <item>Oliva salvia opaco</item>

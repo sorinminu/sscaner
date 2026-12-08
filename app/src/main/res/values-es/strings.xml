@@ -188,6 +188,14 @@
     <string name="t_show">Mostrar</string>
     <string name="t_merged_file">Combinado</string>
     <string name="import_pdf">Importar PDF</string>
+    <string name="post_scan_title">Documento escaneado</string>
+    <string name="post_scan_text">¿Guardarlo en la aplicación o enviarlo sin conservar una copia?</string>
+    <string name="post_scan_save">Guardar</string>
+    <string name="post_scan_send">Enviar sin conservar</string>
+    <string name="transient_pass">Proteger con contraseña</string>
+    <string name="transient_password">Contraseña</string>
+    <string name="transient_note">El archivo temporal se elimina automáticamente tras una hora.</string>
+    <string name="transient_send">Enviar</string>
     <string-array name="accent_names">
         <item>Terracota cálido</item>
         <item>Oliva salvia mate</item>

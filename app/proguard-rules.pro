@@ -11,6 +11,7 @@
 
 # WorkManager instanțiază worker-ul prin nume.
 -keep class ro.sorin.sscaner.ExpiryWorker { <init>(...); }
+-keep class ro.sorin.sscaner.TransientCleanupWorker { <init>(...); }
 
 # Enumurile din aplicație se folosesc prin nume și valori.
 -keepclassmembers enum ro.sorin.sscaner.** {

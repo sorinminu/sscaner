@@ -188,6 +188,14 @@
     <string name="t_show">Mutat</string>
     <string name="t_merged_file">Összevont</string>
     <string name="import_pdf">PDF importálása</string>
+    <string name="post_scan_title">Beolvasott dokumentum</string>
+    <string name="post_scan_text">Mentsd el az alkalmazásba, vagy küldd el úgy, hogy ne maradjon másolat?</string>
+    <string name="post_scan_save">Mentés</string>
+    <string name="post_scan_send">Küldés mentés nélkül</string>
+    <string name="transient_pass">Jelszóval védve</string>
+    <string name="transient_password">Jelszó</string>
+    <string name="transient_note">Az ideiglenes fájl egy óra múlva automatikusan törlődik.</string>
+    <string name="transient_send">Küldés</string>
     <string-array name="accent_names">
         <item>Meleg terrakotta</item>
         <item>Matt zsályaolajzöld</item>

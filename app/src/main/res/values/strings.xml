@@ -188,6 +188,14 @@
     <string name="t_show">Show</string>
     <string name="t_merged_file">Merged</string>
     <string name="import_pdf">Import PDF</string>
+    <string name="post_scan_title">Scanned document</string>
+    <string name="post_scan_text">Save it in the app, or send it without keeping a copy?</string>
+    <string name="post_scan_save">Save</string>
+    <string name="post_scan_send">Send without keeping</string>
+    <string name="transient_pass">Protect with password</string>
+    <string name="transient_password">Password</string>
+    <string name="transient_note">The temporary file is deleted automatically after one hour.</string>
+    <string name="transient_send">Send</string>
     <string-array name="accent_names">
         <item>Warm terracotta</item>
         <item>Matte sage olive</item>

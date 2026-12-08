@@ -28,7 +28,9 @@ import android.Manifest
 import android.os.Build
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -167,7 +169,7 @@ class MainActivity : FragmentActivity() {
         }
         toast(if (doc != null) getString(R.string.doc_saved) else getString(R.string.err_save_doc))
         refresh()
-        doc?.let { onScanned(it) }
+        if (target == null && doc != null) postScanPending = doc else doc?.let { onScanned(it) }
     }
 
     private val pdfPicker = registerForActivityResult(
@@ -219,6 +221,7 @@ class MainActivity : FragmentActivity() {
 
         store = DocumentStore(this)
         folder = store.root
+        lifecycleScope.launch(Dispatchers.IO) { cleanupTransient() }
         if (!prefs.getBoolean("defaults_created", false)) {
             // Dosarele implicite primesc iconițele Personal și Serviciu din set.
             store.createFolder(store.root, getString(R.string.folder_default_personal))?.let { store.setFolderIcon(it, 3) }
@@ -547,6 +550,58 @@ class MainActivity : FragmentActivity() {
     }
 
     /** Trimite o copie protejată cu parolă; documentul original rămâne neschimbat. */
+    /** Document nou după scanare, în așteptarea alegerii: salvare sau trimitere fără păstrare. */
+    var postScanPending by mutableStateOf<StoreItem.Document?>(null)
+        private set
+
+    fun finishPostScan(doc: StoreItem.Document) {
+        postScanPending = null
+        onScanned(doc)
+    }
+
+    /** Trimite o copie temporară (opțional cu parolă) și șterge documentul din aplicație. */
+    fun sendTransient(doc: StoreItem.Document, password: String?) {
+        postScanPending = null
+        lifecycleScope.launch(Dispatchers.IO) {
+            val dir = File(cacheDir, "shared").apply { mkdirs() }
+            val out = File(dir, "transient_${System.currentTimeMillis()}_${doc.name}.pdf")
+            val ok = if (password == null) {
+                runCatching { doc.file.copyTo(out, overwrite = true) }.isSuccess
+            } else {
+                PdfOps.encryptCopy(doc.file, out, password)
+            }
+            if (!ok) {
+                withContext(Dispatchers.Main) { toast(getString(R.string.err_protect)) }
+                onScanned(doc)
+                return@launch
+            }
+            store.delete(doc)
+            WorkManager.getInstance(this@MainActivity).enqueue(
+                OneTimeWorkRequestBuilder<TransientCleanupWorker>()
+                    .setInitialDelay(1, TimeUnit.HOURS)
+                    .setInputData(workDataOf(TransientCleanupWorker.KEY_PATH to out.absolutePath))
+                    .build()
+            )
+            withContext(Dispatchers.Main) {
+                refresh()
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", out)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                externalLaunch { startActivity(Intent.createChooser(send, getString(R.string.post_scan_send))) }
+            }
+        }
+    }
+
+    /** Șterge copiile temporare rămase de la sesiuni anterioare (mai vechi de o oră). */
+    private fun cleanupTransient() {
+        val limit = System.currentTimeMillis() - 60 * 60 * 1000L
+        File(cacheDir, "shared").listFiles { f -> f.name.startsWith("transient_") && f.lastModified() < limit }
+            ?.forEach { it.delete() }
+    }
+
     fun shareDocSecure(doc: StoreItem.Document, password: String) {
         lifecycleScope.launch(Dispatchers.IO) {
             val dir = File(cacheDir, "shared").apply { mkdirs() }

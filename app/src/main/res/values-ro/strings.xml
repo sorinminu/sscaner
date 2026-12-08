@@ -188,6 +188,14 @@
     <string name="t_show">Arată</string>
     <string name="t_merged_file">Combinat</string>
     <string name="import_pdf">Importă PDF</string>
+    <string name="post_scan_title">Document scanat</string>
+    <string name="post_scan_text">Îl salvezi în aplicație sau îl trimiți fără să rămână salvat?</string>
+    <string name="post_scan_save">Salvează</string>
+    <string name="post_scan_send">Trimite fără păstrare</string>
+    <string name="transient_pass">Protejează cu parolă</string>
+    <string name="transient_password">Parolă</string>
+    <string name="transient_note">Fișierul temporar se șterge automat după o oră.</string>
+    <string name="transient_send">Trimite</string>
     <string-array name="accent_names">
         <item>Terracotta Cald</item>
         <item>Oliv Sage Mat</item>
