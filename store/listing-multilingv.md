@@ -1,7 +1,7 @@
 # SSCANER: texte Google Play pe limbi
 
 Descrierea scurtă are sub 80 de caractere. Descrierea completă se păstrează în limitele Play (4000 de caractere).
-Nu folosi „fără internet” în descriere: aplicația nu cere internet, dar formularea poate fi înțeleasă greșit.
+Nu folosi „fără internet” în descriere: aplicația are permisiunea INTERNET din bibliotecile folosite, deci formularea poate fi înțeleasă greșit. Spune că documentele nu sunt trimise pe internet.
 
 ## Română (ro)
 **Scurt:** Scanează documente în PDF, cu decupare și corecție automată.

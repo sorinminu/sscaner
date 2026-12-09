@@ -9,7 +9,7 @@
 - **Reclame:** Nu
 
 ## Descriere scurtă (max 80 caractere)
-Scanează documente în PDF, cu decupare automată. Fără cont, fără internet.
+Scanează documente în PDF, cu decupare automată. Fără cont și fără reclame.
 
 ## Descriere completă
 SSCANER transformă telefonul într-un scaner de documente simplu și rapid.
@@ -23,11 +23,14 @@ Ce poți face:
 - denumire automată a documentului după textul din pagină
 - semnătură pe pagină, rotire, reordonare și ștergere de pagini
 - export în Word (cu textul recunoscut) și trimitere prin orice aplicație
-- backup și restaurare
+- backup criptat cu parolă și restaurare
+- trimitere fără păstrare: copie temporară, ștearsă automat după o oră
+- partajare în rețeaua locală, criptată, din browser
+- import PDF din meniu
 - blocare cu amprenta sau codul telefonului
 - temă luminoasă sau întunecată
 
-Confidențialitate: documentele rămân pe telefonul tău. Aplicația nu cere cont și nu trimite nimic pe internet.
+Confidențialitate: documentele rămân pe telefonul tău. Aplicația nu cere cont și nu afișează reclame. Partajarea în rețea locală este criptată și pornește doar la cererea ta.
 
 ## Grafică
 - Iconă 512×512: store/icon-512.png
@@ -40,9 +43,17 @@ Ai nevoie de un link public către store/politica-confidentialitate.md (politica
 ## Formularul „Siguranța datelor”
 - Aplicația colectează date? **Nu**
 - Aplicația partajează date cu terți? **Nu**
-- Datele sunt criptate în tranzit? **Nu se aplică** (aplicația nu trimite date)
+- Datele sunt criptate în tranzit? **Da** pentru partajarea în rețeaua locală (HTTPS), care pornește doar la cererea ta și trimite documente către calculatorul tău. Restul aplicației nu trimite date.
 - Utilizatorii pot cere ștergerea datelor? **Da, prin dezinstalare sau ștergerea documentelor din aplicație**
-- Permisiuni în manifestul final (verificat în CI): USE_BIOMETRIC, USE_FINGERPRINT, ACCESS_NETWORK_STATE și INTERNET. Nu apare CAMERA. INTERNET vine din bibliotecile adăugate (nu din codul aplicației), iar codul SSCANER nu trimite niciun document sau date pe rețea. Răspunsurile de mai sus rămân valabile, dar Google poate cere să explici permisiunea INTERNET în formular.
+- Backup-ul automat Android: **dezactivat** (allowBackup=false), documentele nu intră în backup-ul Google.
+
+### Permisiuni în manifestul final (verificat în CI, build 73)
+- `android.permission.INTERNET`: vine din componentele Google și Android folosite; aplicația nu trimite documente sau date personale. Google poate cere să o explici în formular.
+- `android.permission.ACCESS_NETWORK_STATE`: verificarea rețelei pentru partajarea în rețea.
+- `android.permission.POST_NOTIFICATIONS`: notificări de expirare (opționale).
+- `android.permission.USE_BIOMETRIC`, `USE_FINGERPRINT`: blocarea cu amprentă (opțională).
+- `android.permission.FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`: din bibliotecile folosite (de exemplu WorkManager), pentru verificarea expirărilor și curățarea copiilor temporare.
+- Nu apare CAMERA: scanarea trece prin componenta Google.
 
 ## Chestionar de conținut (IARC)
 Nu conține violență, conținut sexual, limbaj ofensator, droguri sau jocuri de noroc. Răspunsurile sunt negative la toate, rezultatul așteptat fiind categoria pentru toate vârstele.
