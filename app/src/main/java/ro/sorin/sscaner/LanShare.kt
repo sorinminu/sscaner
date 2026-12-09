@@ -31,8 +31,8 @@ class LanShare(private val root: File, private val notFound: String, private val
 
     fun start() {
         // Port fix, ca să fie ușor de tastat; dacă e ocupat, luăm unul liber.
-        val factory = runCatching { LanTls.serverSocketFactory() }.getOrNull()
-        secure = factory != null
+        val factory: javax.net.ServerSocketFactory? = null  // HTTP simplu pe rețeaua locală, cu cod în adresă
+        secure = false
         fun bind(p: Int): ServerSocket = factory?.createServerSocket(p) ?: ServerSocket(p)
         val socket = runCatching { bind(PREFERRED_PORT) }.getOrElse { bind(0) }
         server = socket

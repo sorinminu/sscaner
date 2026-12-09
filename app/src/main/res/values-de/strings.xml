@@ -220,7 +220,7 @@
 
 Dokumente, Vorschaubilder, erkannter Text (OCR) und Einstellungen bleiben auf deinem Telefon. Der Text wird auf dem Gerät erkannt.
 
-Dokumente verlassen dein Telefon nur, wenn du es wählst: über das Android-Teilen-Menü, über die Freigabe im lokalen Netzwerk (mit HTTPS verschlüsselt, von dir gestartet und beendet) oder über „Ohne Speichern senden“ (eine Kopie, die nach einer Stunde automatisch gelöscht wird).
+Dokumente verlassen dein Telefon nur, wenn du es wählst: über das Android-Teilen-Menü, über die Freigabe im lokalen Netzwerk (von dir gestartet und beendet) oder über „Ohne Speichern senden“ (eine Kopie, die nach einer Stunde automatisch gelöscht wird).
 
 Backups werden mit deinem Passwort verschlüsselt. Das Passwort kann nicht wiederhergestellt werden. Die App ist vom automatischen Android-Backup ausgeschlossen.
 
@@ -263,7 +263,7 @@ Beim Deinstallieren werden die Daten der App von deinem Telefon gelöscht. Du ha
         <item>Neben dem Original wird ein neues Dokument erstellt, das unverändert bleibt. Der Text wird zu einem Bild und lässt sich in der Kopie nicht mehr markieren.</item>
         <item>Die Suche durchsucht Namen, erkannten Text (OCR) und Tags. Tippe auf den Stern, um eine Suche als intelligenten Ordner zu speichern. Der Ordner erscheint auf dem Startbildschirm, ein langer Druck entfernt ihn.</item>
         <item>Wähle unter Mehr die Option Ausweis (beide Seiten). Scanne die Vorderseite und dann die Rückseite. Das Ergebnis ist ein einziges PDF auf einer A4-Seite.</item>
-        <item>Wähle unter Mehr die Option Im Netzwerk teilen und öffne die angezeigte Adresse auf einem anderen Gerät im selben WLAN. Die Adresse beginnt mit https://; der Browser zeigt eventuell eine Zertifikatswarnung, bestätige sie nur auf deinem eigenen Gerät. Der Server stoppt, wenn du das Fenster schließt, und der Zugriff ist nur im lokalen Netzwerk möglich.</item>
+        <item>Wähle unter Mehr die Option Im Netzwerk teilen und öffne die angezeigte Adresse auf einem anderen Gerät im selben WLAN. Der Server stoppt, wenn du das Fenster schließt, und der Zugriff ist nur im lokalen Netzwerk möglich.</item>
         <item>Lege für wichtige Dokumente ein Ablaufdatum fest. Sieben Tage vorher erhältst du eine Benachrichtigung.</item>
         <item>In den Einstellungen kannst du die automatische Umbenennung, die Fingerabdrucksperre und das Design aktivieren. Unter Mehr speichert Backup exportieren deine Dokumente in einer Datei, die mit einem Passwort deiner Wahl verschlüsselt ist; das Passwort kann nicht wiederhergestellt werden, und ohne es lässt sich das Backup nicht wiederherstellen. Backup wiederherstellen bringt die Dokumente zurück und fragt nach dem Passwort.</item>
         <item>Scanne bei diffusem Licht ohne Reflexe. Erstelle regelmäßig ein Backup, denn beim Deinstallieren der App werden die Dokumente gelöscht.</item>

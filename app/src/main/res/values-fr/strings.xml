@@ -220,7 +220,7 @@
 
 Les documents, les miniatures, le texte reconnu (OCR) et les réglages restent sur votre téléphone. Le texte est reconnu sur l\'appareil.
 
-Les documents ne quittent le téléphone que si vous le choisissez : par le menu de partage Android, par le partage sur le réseau local (chiffré en HTTPS, démarré et arrêté par vous) ou par « Envoyer sans conserver » (une copie supprimée automatiquement après une heure).
+Les documents ne quittent le téléphone que si vous le choisissez : par le menu de partage Android, par le partage sur le réseau local (démarré et arrêté par vous) ou par « Envoyer sans conserver » (une copie supprimée automatiquement après une heure).
 
 Les sauvegardes sont chiffrées avec votre mot de passe. Le mot de passe ne peut pas être récupéré. L\'application est exclue de la sauvegarde automatique Android.
 
@@ -263,7 +263,7 @@ La désinstallation supprime les données de l\'application de votre téléphone
         <item>Un nouveau document est créé à côté de l\'original, qui reste inchangé. Le texte devient une image et ne peut plus être sélectionné dans la copie.</item>
         <item>La recherche porte sur les noms, le texte reconnu (OCR) et les étiquettes. Appuyez sur l\'étoile pour enregistrer une recherche comme dossier intelligent. Le dossier apparaît sur l\'écran principal, et un appui long le supprime.</item>
         <item>Depuis Plus, choisissez Carte d\'identité (recto et verso). Scannez le recto, puis le verso, et le résultat est un seul PDF sur une page A4.</item>
-        <item>Depuis Plus, choisissez Partager sur le réseau et ouvrez l\'adresse affichée sur un autre appareil du même Wi‑Fi. L\'adresse commence par https:// et le navigateur peut afficher un avertissement de certificat : continuez seulement si vous êtes sur votre propre appareil. Le serveur s\'arrête quand vous fermez la fenêtre, et l\'accès reste limité au réseau local.</item>
+        <item>Depuis Plus, choisissez Partager sur le réseau et ouvrez l\'adresse affichée sur un autre appareil du même Wi‑Fi. Le serveur s\'arrête quand vous fermez la fenêtre, et l\'accès reste limité au réseau local.</item>
         <item>Définissez une date d\'expiration pour les documents importants. Vous recevez une notification sept jours avant.</item>
         <item>Dans les Réglages, vous pouvez activer le renommage automatique, le verrouillage par empreinte et le thème. Depuis Plus, Exporter la sauvegarde enregistre vos documents dans un fichier chiffré avec un mot de passe de votre choix ; le mot de passe ne peut pas être récupéré, et sans lui la sauvegarde ne peut pas être restaurée. Restaurer la sauvegarde les récupère et demande le mot de passe.</item>
         <item>Scannez en lumière diffuse, sans reflets. Faites régulièrement une sauvegarde, car désinstaller l\'application supprime les documents.</item>

@@ -220,7 +220,7 @@
 
 Documents, thumbnails, recognised text (OCR) and settings stay on your phone. Text is recognised on the device.
 
-Documents leave your phone only when you choose: through the Android sharing menu, through local network sharing (encrypted with HTTPS, started and stopped by you) or through “Send without keeping” (a copy deleted automatically after one hour).
+Documents leave your phone only when you choose: through the Android sharing menu, through local network sharing (started and stopped by you) or through “Send without keeping” (a copy deleted automatically after one hour).
 
 Backups are encrypted with your password. The password cannot be recovered. The app is excluded from Android\'s automatic backup.
 
@@ -263,7 +263,7 @@ Uninstalling deletes the app\'s data from your phone. You have the right to lodg
         <item>A new document is created next to the original, which stays unchanged. The text becomes an image, so it can no longer be selected in the copy.</item>
         <item>Search looks through names, recognised text (OCR) and tags. Tap the star to save a search as a smart folder. The folder appears on the main screen, and a long press removes it.</item>
         <item>From More, choose ID card (both sides). Scan the front, then the back, and the result is a single PDF on one A4 page.</item>
-        <item>From More, choose Share on the network and open the address shown on another device on the same Wi‑Fi. The address starts with https://, and the browser may show a certificate warning: continue only if you are on your own device. The server stops when you close the window, and access is only on the local network.</item>
+        <item>From More, choose Share on the network and open the address shown on another device on the same Wi‑Fi. The server stops when you close the window, and access is only on the local network.</item>
         <item>Set an expiry date for important documents. You get a notification seven days before.</item>
         <item>In Settings you can turn on automatic renaming, fingerprint lock and the theme. From More, Export backup saves your documents to a file encrypted with a password you choose; the password cannot be recovered, and without it the backup cannot be restored. Restore backup brings them back and asks for the password.</item>
         <item>Scan in diffuse light, without glare. Back up regularly, because uninstalling the app deletes the documents.</item>

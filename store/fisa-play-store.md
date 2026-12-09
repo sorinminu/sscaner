@@ -30,7 +30,7 @@ Ce poți face:
 - blocare cu amprenta sau codul telefonului
 - temă luminoasă sau întunecată
 
-Confidențialitate: documentele rămân pe telefonul tău. Aplicația nu cere cont și nu afișează reclame. Partajarea în rețea locală este criptată și pornește doar la cererea ta.
+Confidențialitate: documentele rămân pe telefonul tău. Aplicația nu cere cont și nu afișează reclame. Partajarea în rețea locală pornește doar la cererea ta și nu iese din rețeaua ta Wi‑Fi.
 
 ## Grafică
 - Iconă 512×512: store/icon-512.png
@@ -43,7 +43,7 @@ Ai nevoie de un link public către store/politica-confidentialitate.md (politica
 ## Formularul „Siguranța datelor”
 - Aplicația colectează date? **Nu**
 - Aplicația partajează date cu terți? **Nu**
-- Datele sunt criptate în tranzit? **Da** pentru partajarea în rețeaua locală (HTTPS), care pornește doar la cererea ta și trimite documente către calculatorul tău. Restul aplicației nu trimite date.
+- Datele sunt criptate în tranzit? **Nu**. Partajarea în rețeaua locală pornește doar la cererea ta, folosește HTTP pe Wi‑Fi-ul tău și trimite documente doar către calculatorul tău. Restul aplicației nu trimite date.
 - Utilizatorii pot cere ștergerea datelor? **Da, prin dezinstalare sau ștergerea documentelor din aplicație**
 - Backup-ul automat Android: **dezactivat** (allowBackup=false), documentele nu intră în backup-ul Google.
 

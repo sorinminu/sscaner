@@ -64,7 +64,7 @@ Din meniul **Mai mult** (trei puncte din bara de sus) alege **Carte de identitat
 
 ## 7. Partajare în rețea
 
-Din meniul **Mai mult** alege **Partajează în rețea** și deschide adresa afișată (începe cu `https://`) pe alt dispozitiv din același Wi‑Fi. Browserul poate afișa un avertisment pentru certificat: continuă doar dacă ești pe dispozitivul tău. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.
+Din meniul **Mai mult** alege **Partajează în rețea** și deschide adresa afișată (de tipul `http://192.168.x.x:port/cod/`) pe alt dispozitiv din același Wi‑Fi. Accesul funcționează doar în rețeaua locală, iar codul din adresă îl protejează. Serverul pornește când deschizi fereastra și se oprește când o închizi.
 
 ## 8. Expirare
 

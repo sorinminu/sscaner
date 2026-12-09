@@ -220,7 +220,7 @@
 
 Los documentos, las miniaturas, el texto reconocido (OCR) y los ajustes se quedan en tu teléfono. El texto se reconoce en el dispositivo.
 
-Los documentos salen del teléfono solo si tú lo eliges: mediante el menú de compartir de Android, mediante el uso compartido en la red local (cifrado con HTTPS, iniciado y detenido por ti) o mediante «Enviar sin conservar» (una copia que se borra automáticamente tras una hora).
+Los documentos salen del teléfono solo si tú lo eliges: mediante el menú de compartir de Android, mediante el uso compartido en la red local (iniciado y detenido por ti) o mediante «Enviar sin conservar» (una copia que se borra automáticamente tras una hora).
 
 Las copias de seguridad se cifran con tu contraseña. La contraseña no se puede recuperar. La aplicación está excluida de la copia automática de Android.
 
@@ -263,7 +263,7 @@ Desinstalar la aplicación borra sus datos de tu teléfono. Tienes derecho a pre
         <item>Junto al original se crea un documento nuevo, que queda sin cambios. El texto se convierte en imagen y ya no se puede seleccionar en la copia.</item>
         <item>La búsqueda mira en los nombres, el texto reconocido (OCR) y las etiquetas. Toca la estrella para guardar una búsqueda como carpeta inteligente. La carpeta aparece en la pantalla principal, y una pulsación larga la quita.</item>
         <item>En Más, elige Documento de identidad (ambas caras). Escanea el anverso y luego el reverso, y el resultado es un único PDF en una página A4.</item>
-        <item>En Más, elige Compartir en la red y abre la dirección mostrada en otro dispositivo de la misma Wi‑Fi. La dirección empieza por https:// y el navegador puede mostrar un aviso del certificado: continúa solo si estás en tu propio dispositivo. El servidor se detiene al cerrar la ventana y el acceso es solo en la red local.</item>
+        <item>En Más, elige Compartir en la red y abre la dirección mostrada en otro dispositivo de la misma Wi‑Fi. El servidor se detiene al cerrar la ventana y el acceso es solo en la red local.</item>
         <item>Fija una fecha de caducidad para los documentos importantes. Recibirás una notificación siete días antes.</item>
         <item>En Ajustes puedes activar el cambio de nombre automático, el bloqueo con huella y el tema. En Más, Exportar copia de seguridad guarda tus documentos en un archivo cifrado con una contraseña que tú eliges; la contraseña no se puede recuperar y sin ella la copia no se puede restaurar. Restaurar copia de seguridad los devuelve y pide la contraseña.</item>
         <item>Escanea con luz difusa, sin reflejos. Haz copias de seguridad con regularidad, porque al desinstalar la aplicación se borran los documentos.</item>

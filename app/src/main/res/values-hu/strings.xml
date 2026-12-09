@@ -220,7 +220,7 @@
 
 A dokumentumok, a bélyegképek, a felismert szöveg (OCR) és a beállítások a telefonodon maradnak. A szövegfelismerés az eszközön történik.
 
-A dokumentumok csak akkor hagyják el a telefont, ha te döntesz: az Android megosztási menüvel, a helyi hálózaton történő megosztással (HTTPS-sel titkosítva, te indítod és állítod le), vagy a „Küldés mentés nélkül” funkcióval (egy órán belül automatikusan törölt másolat).
+A dokumentumok csak akkor hagyják el a telefont, ha te döntesz: az Android megosztási menüvel, a helyi hálózaton történő megosztással (te indítod és állítod le), vagy a „Küldés mentés nélkül” funkcióval (egy órán belül automatikusan törölt másolat).
 
 A biztonsági mentések a jelszavaddal vannak titkosítva. A jelszó nem állítható helyre. Az alkalmazás ki van zárva az Android automatikus biztonsági mentéséből.
 
@@ -263,7 +263,7 @@ A törlés eltávolítja az alkalmazás adatait a telefonról. Jogod van panaszt
         <item>Az eredeti mellett új dokumentum készül, az eredeti változatlan marad. A szöveg képpé alakul, ezért a másolatban már nem jelölhető ki.</item>
         <item>A keresés a neveket, a felismert szöveget (OCR) és a címkéket vizsgálja. Koppints a csillagra, hogy a keresést intelligens mappaként mentsd. A mappa megjelenik a főképernyőn, hosszú nyomva tartással pedig törölhető.</item>
         <item>A Továbbiak menüben válaszd a Személyi igazolvány (mindkét oldal) lehetőséget. Olvasd be az elülső, majd a hátoldalt, és az eredmény egyetlen PDF lesz, egy A4-es oldalon.</item>
-        <item>A Továbbiak menüből válaszd a Megosztás a hálózaton lehetőséget, és nyisd meg a megjelenített címet egy másik eszközön ugyanazon a Wi‑Fi-n. A cím https://-sel kezdődik, a böngésző tanúsítványfigyelmeztetést jeleníthet meg: csak a saját eszközödön folytasd. A szerver leáll, amikor bezárod az ablakot, és a hozzáférés csak a helyi hálózaton érhető el.</item>
+        <item>A Továbbiak menüből válaszd a Megosztás a hálózaton lehetőséget, és nyisd meg a megjelenített címet egy másik eszközön ugyanazon a Wi‑Fi-n. A szerver leáll, amikor bezárod az ablakot, és a hozzáférés csak a helyi hálózaton érhető el.</item>
         <item>Fontos dokumentumokhoz állíts be lejárati dátumot. Hét nappal előtte értesítést kapsz.</item>
         <item>A Beállításokban bekapcsolhatod az automatikus átnevezést, az ujjlenyomatos zárolást és a témát. A Továbbiak menüből a Biztonsági mentés exportálása a dokumentumokat egy általad választott jelszóval titkosított fájlba menti; a jelszó nem állítható vissza, és jelszó nélkül a mentés nem állítható vissza. A Biztonsági mentés visszaállítása visszaállítja a dokumentumokat, és kéri a jelszót.</item>
         <item>Szórt fényben, tükröződés nélkül szkennelj. Rendszeresen készíts biztonsági mentést, mert az alkalmazás eltávolításakor a dokumentumok is törlődnek.</item>
