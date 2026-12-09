@@ -25,9 +25,16 @@ class LanShare(private val root: File, private val notFound: String, private val
 
     @Volatile private var running = false
 
+    /** true dacă serverul folosește TLS; altfel rămâne HTTP (doar dacă Keystore nu e disponibil). */
+    var secure: Boolean = false
+        private set
+
     fun start() {
         // Port fix, ca să fie ușor de tastat; dacă e ocupat, luăm unul liber.
-        val socket = runCatching { ServerSocket(PREFERRED_PORT) }.getOrElse { ServerSocket(0) }
+        val factory = runCatching { LanTls.serverSocketFactory() }.getOrNull()
+        secure = factory != null
+        fun bind(p: Int): ServerSocket = factory?.createServerSocket(p) ?: ServerSocket(p)
+        val socket = runCatching { bind(PREFERRED_PORT) }.getOrElse { bind(0) }
         server = socket
         port = socket.localPort
         running = true

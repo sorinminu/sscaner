@@ -1064,7 +1064,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
         onDispose { share.stop() }
     }
     val ip = remember { LanShare.localAddress() }
-    val url = ip?.let { "http://$it:${share.port}/${share.token}/" }
+    val url = ip?.let { "${if (share.secure) "https" else "http"}://$it:${share.port}/${share.token}/" }
     var copied by remember { mutableStateOf(false) }
     val qr = remember(url) { url?.let { qrBitmap(it).asImageBitmap() } }
 
@@ -1083,7 +1083,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        url.removePrefix("http://"),
+                        url.substringAfter("://"),
                         style = MaterialTheme.typography.headlineSmall,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
