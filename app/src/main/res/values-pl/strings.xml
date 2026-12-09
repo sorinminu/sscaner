@@ -179,7 +179,7 @@
     <string name="folder_icon_menu">Ikona</string>
     <string name="accent_title">Kolor akcentu</string>
     <string name="folder_icon_title">Ikona folderu</string>
-    <string name="lan_type_hint">Wpisz ją dokładnie tak w pasku adresu przeglądarki na laptopie, z „http://” na początku.</string>
+    <string name="lan_type_hint">Wpisz ją dokładnie tak w pasku adresu przeglądarki na laptopie, z „%1$s://” na początku.</string>
     <string name="qr_code">Kod QR</string>
     <string name="t_delete_selected">Zaznaczone dokumenty i foldery zostaną trwale usunięte.</string>
     <string name="t_folder_label">FOLDER</string>

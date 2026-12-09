@@ -1091,7 +1091,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        stringResource(R.string.lan_type_hint),
+                        stringResource(R.string.lan_type_hint, if (share.secure) "https" else "http"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -179,7 +179,7 @@
     <string name="folder_icon_menu">Icona</string>
     <string name="accent_title">Colore di accento</string>
     <string name="folder_icon_title">Icona della cartella</string>
-    <string name="lan_type_hint">Scrivila esattamente così nella barra degli indirizzi del browser del portatile, con «http://» davanti.</string>
+    <string name="lan_type_hint">Scrivila esattamente così nella barra degli indirizzi del browser del portatile, con «%1$s://» davanti.</string>
     <string name="qr_code">Codice QR</string>
     <string name="t_delete_selected">I documenti e le cartelle selezionati saranno eliminati definitivamente.</string>
     <string name="t_folder_label">CARTELLA</string>
