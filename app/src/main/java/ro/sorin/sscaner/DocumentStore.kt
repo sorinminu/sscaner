@@ -317,13 +317,13 @@ class DocumentStore(context: Context) {
 
     /** Spune dacă fișierul e backup criptat (are antetul SSCB). */
     fun isEncryptedBackup(file: File): Boolean = runCatching {
-        file.inputStream().use { it.readNBytes(BACKUP_MAGIC.size).contentEquals(BACKUP_MAGIC) }
+        file.inputStream().use { readFully(it, BACKUP_MAGIC.size).contentEquals(BACKUP_MAGIC) }
     }.getOrDefault(false)
 
     /** Decriptează un backup în fișierul dst. Autentificarea GCM verifică parola și integritatea. */
     fun decryptBackup(src: File, dst: File, password: CharArray): Boolean = try {
         src.inputStream().buffered().use { input ->
-            val header = input.readNBytes(BACKUP_MAGIC.size + 16 + 12)
+            val header = readFully(input, BACKUP_MAGIC.size + 16 + 12)
             require(header.size == BACKUP_MAGIC.size + 16 + 12 && header.copyOf(BACKUP_MAGIC.size).contentEquals(BACKUP_MAGIC))
             val salt = header.copyOfRange(4, 20)
             val iv = header.copyOfRange(20, 32)
@@ -336,6 +336,18 @@ class DocumentStore(context: Context) {
     } catch (e: Exception) {
         dst.delete()
         false
+    }
+
+    /** Citește până la n octeți (readNBytes nu există sub API 33). */
+    private fun readFully(input: java.io.InputStream, n: Int): ByteArray {
+        val buf = ByteArray(n)
+        var off = 0
+        while (off < n) {
+            val r = input.read(buf, off, n - off)
+            if (r < 0) break
+            off += r
+        }
+        return buf.copyOf(off)
     }
 
     private fun backupKey(password: CharArray, salt: ByteArray): javax.crypto.spec.SecretKeySpec {
