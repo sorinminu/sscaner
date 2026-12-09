@@ -196,6 +196,11 @@
     <string name="transient_password">Hasło</string>
     <string name="transient_note">Plik tymczasowy zostanie automatycznie usunięty po godzinie.</string>
     <string name="transient_send">Wyślij</string>
+    <string name="backup_password_title">Hasło kopii</string>
+    <string name="backup_password_export_text">Wybierz hasło. Kopia jest szyfrowana i nie da się jej przywrócić bez hasła.</string>
+    <string name="backup_password_restore_text">Wpisz hasło kopii.</string>
+    <string name="backup_confirm">Dalej</string>
+    <string name="backup_wrong_password">Hasło jest błędne lub plik jest uszkodzony</string>
     <string-array name="accent_names">
         <item>Ciepła terakota</item>
         <item>Matowa oliwkowa szałwia</item>

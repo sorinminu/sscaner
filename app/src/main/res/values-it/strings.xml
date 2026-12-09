@@ -196,6 +196,11 @@
     <string name="transient_password">Password</string>
     <string name="transient_note">Il file temporaneo viene eliminato automaticamente dopo un\'ora.</string>
     <string name="transient_send">Invia</string>
+    <string name="backup_password_title">Password del backup</string>
+    <string name="backup_password_export_text">Scegli una password. Il backup è cifrato e non può essere ripristinato senza di essa.</string>
+    <string name="backup_password_restore_text">Inserisci la password del backup.</string>
+    <string name="backup_confirm">Continua</string>
+    <string name="backup_wrong_password">La password è errata o il file è danneggiato</string>
     <string-array name="accent_names">
         <item>Terracotta caldo</item>
         <item>Oliva salvia opaco</item>

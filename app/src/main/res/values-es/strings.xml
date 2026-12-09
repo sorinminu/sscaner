@@ -196,6 +196,11 @@
     <string name="transient_password">Contraseña</string>
     <string name="transient_note">El archivo temporal se elimina automáticamente tras una hora.</string>
     <string name="transient_send">Enviar</string>
+    <string name="backup_password_title">Contraseña de la copia</string>
+    <string name="backup_password_export_text">Elige una contraseña. La copia está cifrada y no se puede restaurar sin ella.</string>
+    <string name="backup_password_restore_text">Introduce la contraseña de la copia.</string>
+    <string name="backup_confirm">Continuar</string>
+    <string name="backup_wrong_password">La contraseña es incorrecta o el archivo está dañado</string>
     <string-array name="accent_names">
         <item>Terracota cálido</item>
         <item>Oliva salvia mate</item>

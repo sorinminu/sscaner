@@ -837,6 +837,7 @@ private fun BrowserScreen(activity: MainActivity) {
     }
 
     activity.postScanPending?.let { PostScanDialog(activity, it) }
+    activity.backupDialog?.let { BackupPasswordDialog(activity, it) }
 
     iconFor?.let { target ->
         val current = activity.store.folderIcon(target.file)
@@ -2406,4 +2407,42 @@ private fun PostScanDialog(activity: MainActivity, doc: StoreItem.Document) {
             },
         )
     }
+}
+
+@Composable
+private fun BackupPasswordDialog(activity: MainActivity, state: BackupDialog) {
+    var password by remember { mutableStateOf("") }
+    val exporting = state is BackupDialog.Export
+    AlertDialog(
+        onDismissRequest = { activity.closeBackupDialog() },
+        title = { Text(stringResource(R.string.backup_password_title)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(
+                        if (exporting) R.string.backup_password_export_text else R.string.backup_password_restore_text
+                    )
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    label = { Text(stringResource(R.string.transient_password)) },
+                    supportingText = { Text(stringResource(R.string.password_min)) },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = password.length >= 4,
+                onClick = { activity.confirmBackupDialog(password) },
+            ) { Text(stringResource(R.string.backup_confirm)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { activity.closeBackupDialog() }) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }

@@ -17,7 +17,7 @@ Imaginile scanate sunt transformate în PDF și salvate în memoria aplicației,
 - **Blocarea cu amprentă sau cod** (opțională) folosește sistemul Android. Aplicația nu primește și nu păstrează datele biometrice.
 - **Partajare în rețea (opțional)**: din meniu poți porni un server temporar pe rețeaua Wi-Fi locală, ca să descarci documente de pe calculator. Conexiunea e criptată (HTTPS) cu un certificat generat pe telefon. Serverul funcționează doar cât e deschisă fereastra de partajare și se oprește când o închizi. Documentele nu ies de pe rețeaua locală.
 - **Trimite fără păstrare (opțional)**: copia trimisă se scrie temporar în memoria aplicației și se șterge automat după o oră. Documentul original se șterge din aplicație.
-- **Export și backup**: exportul în Word, PDF sau backup se face doar când apeși tu butonul, iar fișierul îl trimiți tu prin meniul Android de partajare. Aplicația nu încarcă nimic singură.
+- **Export și backup**: exportul în Word, PDF sau backup se face doar când apeși tu butonul. Backup-ul este criptat cu o parolă pe care o alegi tu (AES-256), iar fișierul îl trimiți tu prin meniul Android de partajare. Aplicația nu încarcă nimic singură.
 
 ## Servicii terțe
 Aplicația nu conține reclame și nu trimite date către servicii terțe. Serviciile Google Play care rulează pe telefon au propriile politici, pe care le găsești la [policies.google.com/privacy](https://policies.google.com/privacy).

@@ -73,6 +73,9 @@ sealed interface StoreItem {
 /** Fișierul ascuns care reține iconița unui folder. */
 const val ICON_FILE = ".icon"
 
+/** Antet pentru backup-urile criptate. */
+private val BACKUP_MAGIC = "SSCB".toByteArray()
+
 class DocumentStore(context: Context) {
 
     private val app = context.applicationContext
@@ -283,13 +286,28 @@ class DocumentStore(context: Context) {
         }
     }
 
-    /** Arhivează tot conținutul (PDF-uri, foldere și indexurile) într-un ZIP. */
-    fun exportBackup(out: File): Boolean = try {
-        ZipOutputStream(out.outputStream().buffered()).use { zip ->
-            root.walkTopDown().filter { it.isFile }.forEach { f ->
-                zip.putNextEntry(ZipEntry(rel(f)))
-                f.inputStream().use { it.copyTo(zip) }
-                zip.closeEntry()
+    /**
+     * Arhivează tot conținutul într-un ZIP criptat cu AES-256-GCM (cheie derivată din parolă prin PBKDF2).
+     * Format: "SSCB" + sare (16) + IV (12) + date criptate.
+     */
+    fun exportBackup(out: File, password: CharArray): Boolean = try {
+        val rnd = java.security.SecureRandom()
+        val salt = ByteArray(16).also { rnd.nextBytes(it) }
+        val iv = ByteArray(12).also { rnd.nextBytes(it) }
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, backupKey(password, salt), javax.crypto.spec.GCMParameterSpec(128, iv))
+        out.outputStream().buffered().use { os ->
+            os.write(BACKUP_MAGIC)
+            os.write(salt)
+            os.write(iv)
+            javax.crypto.CipherOutputStream(os, cipher).use { cos ->
+                ZipOutputStream(cos).use { zip ->
+                    root.walkTopDown().filter { it.isFile }.forEach { f ->
+                        zip.putNextEntry(ZipEntry(rel(f)))
+                        f.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
             }
         }
         true
@@ -297,10 +315,38 @@ class DocumentStore(context: Context) {
         false
     }
 
-    /** Restaurează dintr-un ZIP de backup. Intrările în afara depozitului sunt ignorate. */
-    fun importBackup(source: Uri): Boolean = try {
-        val input = app.contentResolver.openInputStream(source) ?: return false
-        ZipInputStream(input.buffered()).use { zip ->
+    /** Spune dacă fișierul e backup criptat (are antetul SSCB). */
+    fun isEncryptedBackup(file: File): Boolean = runCatching {
+        file.inputStream().use { it.readNBytes(BACKUP_MAGIC.size).contentEquals(BACKUP_MAGIC) }
+    }.getOrDefault(false)
+
+    /** Decriptează un backup în fișierul dst. Autentificarea GCM verifică parola și integritatea. */
+    fun decryptBackup(src: File, dst: File, password: CharArray): Boolean = try {
+        src.inputStream().buffered().use { input ->
+            val header = input.readNBytes(BACKUP_MAGIC.size + 16 + 12)
+            require(header.size == BACKUP_MAGIC.size + 16 + 12 && header.copyOf(BACKUP_MAGIC.size).contentEquals(BACKUP_MAGIC))
+            val salt = header.copyOfRange(4, 20)
+            val iv = header.copyOfRange(20, 32)
+            val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(javax.crypto.Cipher.DECRYPT_MODE, backupKey(password, salt), javax.crypto.spec.GCMParameterSpec(128, iv))
+            // copyTo citește până la capăt, deci tag-ul GCM e verificat înainte de a folosi fișierul
+            javax.crypto.CipherInputStream(input, cipher).use { cis -> dst.outputStream().use { cis.copyTo(it) } }
+        }
+        true
+    } catch (e: Exception) {
+        dst.delete()
+        false
+    }
+
+    private fun backupKey(password: CharArray, salt: ByteArray): javax.crypto.spec.SecretKeySpec {
+        val spec = javax.crypto.spec.PBEKeySpec(password, salt, 200_000, 256)
+        val bytes = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        return javax.crypto.spec.SecretKeySpec(bytes, "AES")
+    }
+
+    /** Restaurează dintr-un ZIP (necriptat, de la versiunile vechi). Intrările în afara depozitului sunt ignorate. */
+    fun importZip(source: File): Boolean = try {
+        ZipInputStream(source.inputStream().buffered()).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
                 if (!entry.isDirectory) {

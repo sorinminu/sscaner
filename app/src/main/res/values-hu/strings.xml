@@ -196,6 +196,11 @@
     <string name="transient_password">Jelszó</string>
     <string name="transient_note">Az ideiglenes fájl egy óra múlva automatikusan törlődik.</string>
     <string name="transient_send">Küldés</string>
+    <string name="backup_password_title">Biztonsági mentés jelszava</string>
+    <string name="backup_password_export_text">Válassz jelszót. A biztonsági mentés titkosított, jelszó nélkül nem állítható vissza.</string>
+    <string name="backup_password_restore_text">Add meg a biztonsági mentés jelszavát.</string>
+    <string name="backup_confirm">Tovább</string>
+    <string name="backup_wrong_password">Hibás jelszó, vagy sérült a fájl</string>
     <string-array name="accent_names">
         <item>Meleg terrakotta</item>
         <item>Matt zsályaolajzöld</item>

@@ -196,6 +196,11 @@
     <string name="transient_password">Parolă</string>
     <string name="transient_note">Fișierul temporar se șterge automat după o oră.</string>
     <string name="transient_send">Trimite</string>
+    <string name="backup_password_title">Parolă backup</string>
+    <string name="backup_password_export_text">Alege o parolă. Backup-ul se criptează și nu poate fi restaurat fără ea.</string>
+    <string name="backup_password_restore_text">Introdu parola backup-ului.</string>
+    <string name="backup_confirm">Continuă</string>
+    <string name="backup_wrong_password">Parola este greșită sau fișierul e deteriorat</string>
     <string-array name="accent_names">
         <item>Terracotta Cald</item>
         <item>Oliv Sage Mat</item>

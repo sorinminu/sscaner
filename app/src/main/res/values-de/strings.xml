@@ -196,6 +196,11 @@
     <string name="transient_password">Passwort</string>
     <string name="transient_note">Die temporäre Datei wird nach einer Stunde automatisch gelöscht.</string>
     <string name="transient_send">Senden</string>
+    <string name="backup_password_title">Backup-Passwort</string>
+    <string name="backup_password_export_text">Wähle ein Passwort. Das Backup wird verschlüsselt und ohne Passwort nicht wiederhergestellt.</string>
+    <string name="backup_password_restore_text">Gib das Backup-Passwort ein.</string>
+    <string name="backup_confirm">Weiter</string>
+    <string name="backup_wrong_password">Das Passwort ist falsch oder die Datei ist beschädigt</string>
     <string-array name="accent_names">
         <item>Warmes Terrakotta</item>
         <item>Mattes Salbeioliv</item>
