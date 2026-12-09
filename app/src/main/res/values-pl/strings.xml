@@ -263,9 +263,9 @@ Odinstalowanie usuwa dane aplikacji z telefonu. Masz prawo złożyć skargę do 
         <item>Obok oryginału powstaje nowy dokument, a oryginał pozostaje bez zmian. Tekst staje się obrazem i w kopii nie da się go już zaznaczyć.</item>
         <item>Wyszukiwanie przeszukuje nazwy, rozpoznany tekst (OCR) i etykiety. Dotknij gwiazdki, aby zapisać wyszukiwanie jako inteligentny folder. Folder pojawia się na ekranie głównym, a długie naciśnięcie go usuwa.</item>
         <item>W menu Więcej wybierz Dowód osobisty (obie strony). Zeskanuj przód, a potem tył. Wynikiem jest jeden PDF na stronie A4.</item>
-        <item>W menu Więcej wybierz Udostępnianie w sieci i otwórz wyświetlony adres na innym urządzeniu w tej samej sieci Wi‑Fi. Serwer zatrzymuje się po zamknięciu okna, a dostęp jest tylko w sieci lokalnej.</item>
+        <item>W menu Więcej wybierz Udostępnij w sieci i otwórz adres pokazany na innym urządzeniu w tej samej sieci Wi‑Fi. Adres zaczyna się od https://, a przeglądarka może pokazać ostrzeżenie o certyfikacie: kontynuuj tylko na własnym urządzeniu. Serwer zatrzymuje się po zamknięciu okna, a dostęp jest tylko w sieci lokalnej.</item>
         <item>Ustaw datę wygaśnięcia dla ważnych dokumentów. Powiadomienie dostaniesz siedem dni wcześniej.</item>
-        <item>W Ustawieniach możesz włączyć automatyczną zmianę nazwy, blokadę odciskiem palca i motyw. W menu Więcej Eksportuj kopię zapasową zapisuje dokumenty do pliku, a Przywróć kopię zapasową je odtwarza.</item>
+        <item>W Ustawieniach możesz włączyć automatyczną zmianę nazwy, blokadę odciskiem palca i motyw. W menu Więcej Eksportuj kopię zapasową zapisuje dokumenty do pliku zaszyfrowanego hasłem, które wybierzesz; hasła nie da się odzyskać i bez niego kopii nie da się przywrócić. Przywróć kopię zapasową odtwarza dokumenty i pyta o hasło.</item>
         <item>Skanuj przy rozproszonym świetle, bez odblasków. Regularnie twórz kopie zapasowe, bo odinstalowanie aplikacji usuwa dokumenty.</item>
     </string-array>
 </resources>

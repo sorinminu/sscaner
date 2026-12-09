@@ -263,9 +263,9 @@ Dezinstalarea șterge datele aplicației de pe telefon. Ai dreptul să depui pl�
         <item>Creează un document nou lângă original, iar originalul rămâne neschimbat. Textul devine imagine, deci nu mai poate fi selectat din copie.</item>
         <item>Lupa caută după nume, text recunoscut (OCR) și etichete. Apasă steaua ca să salvezi căutarea ca folder inteligent. Folderul apare pe ecranul principal, iar apăsarea lungă îl șterge.</item>
         <item>Din Mai mult alege Carte de identitate (ambele fețe). Scanezi fața, apoi spatele, iar rezultatul este un singur PDF pe o pagină A4.</item>
-        <item>Din Mai mult alege Partajează în rețea și deschide adresa afișată pe alt dispozitiv din același Wi‑Fi. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.</item>
+        <item>Din Mai mult alege Partajează în rețea și deschide adresa afișată (începe cu https://) pe alt dispozitiv din același Wi‑Fi. Browserul poate afișa un avertisment pentru certificat: continuă doar dacă ești pe dispozitivul tău. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.</item>
         <item>Setează un termen pentru documentele importante. Cu 7 zile înainte primești o notificare.</item>
-        <item>Din Setări poți activa redenumirea automată, blocarea cu amprentă și tema. Din Mai mult, Exportă backup salvează documentele într-un fișier, iar Restaurează backup le readuce.</item>
+        <item>Din Setări poți activa redenumirea automată, blocarea cu amprentă și tema. Din Mai mult, Exportă backup salvează documentele într-un fișier criptat cu parola pe care o alegi; parola nu poate fi recuperată, iar fără ea backup-ul nu se poate restaura. Restaurează backup le readuce și cere parola.</item>
         <item>Scanează cu lumină difuză, fără reflexii. Fă backup periodic, pentru că dezinstalarea aplicației șterge documentele.</item>
     </string-array>
 </resources>

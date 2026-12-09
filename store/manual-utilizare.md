@@ -64,9 +64,7 @@ Din meniul **Mai mult** (trei puncte din bara de sus) alege **Carte de identitat
 
 ## 7. Partajare în rețea
 
-Din meniul **Mai mult** alege **Partajează în rețea**. Aplicația afișează o adresă de tipul `http://192.168.x.x:port/cod/`. Deschide adresa pe un alt dispozitiv conectat la același Wi‑Fi ca să vezi și să descarci documentele.
-
-Accesul funcționează doar în rețeaua locală. Serverul pornește când deschizi fereastra și se oprește când o închizi.
+Din meniul **Mai mult** alege **Partajează în rețea** și deschide adresa afișată (începe cu `https://`) pe alt dispozitiv din același Wi‑Fi. Browserul poate afișa un avertisment pentru certificat: continuă doar dacă ești pe dispozitivul tău. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.
 
 ## 8. Expirare
 
@@ -83,8 +81,10 @@ Din meniul **Mai mult** alege **Setări**:
 ## 10. Backup
 
 Din meniul **Mai mult**:
-- **Exportă backup** salvează toate documentele într-un fișier pe care îl poți păstra în alt loc.
-- **Restaurează backup** readuce documentele dintr-un fișier de backup.
+- **Exportă backup** salvează toate documentele într-un fișier criptat, pe care îl poți păstra în alt loc. Aplicația îți cere o parolă (minimum 4 caractere), pe care o alegi tu.
+- **Restaurează backup** readuce documentele dintr-un fișier de backup. Pentru un backup criptat, aplicația cere parola.
+
+Parola nu poate fi recuperată. Fără ea, backup-ul nu poate fi restaurat, așa că păstreaz-o într-un loc sigur.
 
 Fă un backup periodic. Dacă dezinstalezi aplicația, documentele se pierd dacă nu ai un backup.
 
