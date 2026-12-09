@@ -1064,7 +1064,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
     DisposableEffect(share) {
         onDispose { share.stop() }
     }
-    val ip = remember { LanShare.localAddress(activity) }
+    val ip = remember { LanShare.localAddress(context) }
     val url = ip?.let { "${if (share.secure) "https" else "http"}://$it:${share.port}/${share.token}/" }
     var copied by remember { mutableStateOf(false) }
     val qr = remember(url) { url?.let { qrBitmap(it).asImageBitmap() } }
