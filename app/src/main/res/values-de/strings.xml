@@ -218,20 +218,20 @@
     </string-array>
     <string name="legal_privacy">SSCANER sammelt, sendet und teilt keine personenbezogenen Daten. Es ist kein Konto nötig und es werden keine Werbeanzeigen angezeigt.
 
-Dokumente, Vorschaubilder, erkannter Text (OCR) und Einstellungen bleiben auf deinem Telefon. Die Texterkennung läuft auf dem Gerät.
+Dokumente, Vorschaubilder, erkannter Text (OCR) und Einstellungen bleiben auf deinem Telefon. Der Text wird auf dem Gerät erkannt.
 
-Export, Teilen und Backup erfolgen nur, wenn du die Taste drückst, und die Datei sendest du selbst über das Android-Menü.
+Dokumente verlassen dein Telefon nur, wenn du es wählst: über das Android-Teilen-Menü, über die Freigabe im lokalen Netzwerk (mit HTTPS verschlüsselt, von dir gestartet und beendet) oder über „Ohne Speichern senden“ (eine Kopie, die nach einer Stunde automatisch gelöscht wird).
 
-Die Fingerabdrucksperre nutzt das Android-System. Die App empfängt und speichert keine biometrischen Daten.
+Backups werden mit deinem Passwort verschlüsselt. Das Passwort kann nicht wiederhergestellt werden. Die App ist vom automatischen Android-Backup ausgeschlossen.
 
-Löschung: Du löschst Dokumente in der App oder deinstallierst die App, wodurch alle ihre Daten gelöscht werden.
+Die Sperre per Fingerabdruck oder Code nutzt das Android-System; die App erhält keine biometrischen Daten. Ablaufbenachrichtigungen sind optional.
 
-Kontakt: minusorin@gmail.com</string>
+Beim Deinstallieren werden die Daten der App von deinem Telefon gelöscht. Du hast das Recht, bei der ANSPDCP (dataprotection.ro) Beschwerde einzulegen.</string>
     <string name="legal_terms">Mit der Nutzung von SSCANER akzeptierst du diese Bedingungen.
 
 1. Die App wird kostenlos und \"wie besehen\" ohne jede Gewährleistung bereitgestellt.
 
-2. Du bist für deine Dokumente und deine Backups verantwortlich. Erstelle regelmäßig ein Backup über das Drei-Punkte-Menü, \"Backup exportieren\".
+2. Du bist für deine Dokumente und deine Backups verantwortlich. Erstelle regelmäßig ein Backup über das Drei-Punkte-Menü, \"Backup exportieren\". Backups sind mit deinem Passwort geschützt, das nicht wiederhergestellt werden kann.
 
 3. Der Entwickler haftet nicht für Datenverlust, fehlerhafte Dokumente oder Schäden, die aus der Nutzung der App entstehen.
 

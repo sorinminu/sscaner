@@ -218,20 +218,20 @@
     </string-array>
     <string name="legal_privacy">SSCANER ne collecte, n\'envoie et ne partage aucune donnée personnelle. Il ne demande pas de compte et n\'affiche pas de publicités.
 
-Les documents, les miniatures, le texte reconnu (OCR) et les réglages restent sur votre téléphone. La reconnaissance du texte se fait sur l\'appareil.
+Les documents, les miniatures, le texte reconnu (OCR) et les réglages restent sur votre téléphone. Le texte est reconnu sur l\'appareil.
 
-L\'export, le partage et la sauvegarde ne se font que lorsque vous appuyez sur le bouton, et c\'est vous qui envoyez le fichier depuis le menu Android.
+Les documents ne quittent le téléphone que si vous le choisissez : par le menu de partage Android, par le partage sur le réseau local (chiffré en HTTPS, démarré et arrêté par vous) ou par « Envoyer sans conserver » (une copie supprimée automatiquement après une heure).
 
-Le verrouillage par empreinte utilise le système Android. L\'application ne reçoit ni ne conserve de données biométriques.
+Les sauvegardes sont chiffrées avec votre mot de passe. Le mot de passe ne peut pas être récupéré. L\'application est exclue de la sauvegarde automatique Android.
 
-Suppression : vous supprimez les documents dans l\'application ou vous désinstallez l\'application, ce qui efface toutes ses données.
+Le verrouillage par empreinte ou code utilise le système Android ; l\'application ne reçoit aucune donnée biométrique. Les notifications d\'expiration sont facultatives.
 
-Contact : minusorin@gmail.com</string>
+La désinstallation supprime les données de l\'application de votre téléphone. Vous avez le droit de déposer une plainte auprès de l\'ANSPDCP (dataprotection.ro).</string>
     <string name="legal_terms">En utilisant SSCANER, vous acceptez ces conditions.
 
 1. L\'application est fournie gratuitement, « telle quelle », sans aucune garantie.
 
-2. Vous êtes responsable de vos documents et de vos sauvegardes. Faites des sauvegardes régulières depuis le menu à trois points, « Exporter la sauvegarde ».
+2. Vous êtes responsable de vos documents et de vos sauvegardes. Faites des sauvegardes régulières depuis le menu à trois points, « Exporter la sauvegarde ». Les sauvegardes sont protégées par votre mot de passe, qui ne peut pas être récupéré.
 
 3. Le développeur n\'est pas responsable de la perte de données, des documents incorrects ou des dommages résultant de l\'utilisation de l\'application.
 

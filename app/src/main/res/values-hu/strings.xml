@@ -220,18 +220,18 @@
 
 A dokumentumok, a bélyegképek, a felismert szöveg (OCR) és a beállítások a telefonodon maradnak. A szövegfelismerés az eszközön történik.
 
-Az exportálás, a megosztás és a biztonsági mentés csak akkor történik, ha megnyomod a gombot, és a fájlt az Android menüből te küldöd el.
+A dokumentumok csak akkor hagyják el a telefont, ha te döntesz: az Android megosztási menüvel, a helyi hálózaton történő megosztással (HTTPS-sel titkosítva, te indítod és állítod le), vagy a „Küldés mentés nélkül” funkcióval (egy órán belül automatikusan törölt másolat).
 
-Az ujjlenyomatos zárolás az Android rendszert használja. Az alkalmazás nem kap és nem tárol biometrikus adatokat.
+A biztonsági mentések a jelszavaddal vannak titkosítva. A jelszó nem állítható helyre. Az alkalmazás ki van zárva az Android automatikus biztonsági mentéséből.
 
-Törlés: a dokumentumokat az alkalmazásban törölheted, vagy eltávolíthatod az alkalmazást, ami törli minden adatát.
+Az ujjlenyomatos vagy kódos zárat az Android rendszer kezeli; az alkalmazás biometrikus adatokat nem kap. A lejárati értesítések opcionálisak.
 
-Kapcsolat: minusorin@gmail.com</string>
+A törlés eltávolítja az alkalmazás adatait a telefonról. Jogod van panaszt tenni az ANSPDCP-nél (dataprotection.ro).</string>
     <string name="legal_terms">Az SSCANER használatával elfogadod ezeket a feltételeket.
 
 1. Az alkalmazás ingyenesen, „ahogy van” áll rendelkezésre, minden garancia nélkül.
 
-2. A dokumentumaidért és a biztonsági mentéseidért te vagy felelős. Rendszeresen készíts mentést a három pontos menü „Biztonsági mentés exportálása” pontjával.
+2. A dokumentumaidért és a biztonsági mentéseidért te vagy felelős. Rendszeresen készíts mentést a három pontos menü „Biztonsági mentés exportálása” pontjával. A mentések a jelszavaddal védettek, amelyet nem lehet visszaállítani.
 
 3. A fejlesztő nem felel az adatvesztésért, a hibás dokumentumokért vagy az alkalmazás használatából eredő károkért.
 

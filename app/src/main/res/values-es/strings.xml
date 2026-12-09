@@ -218,20 +218,20 @@
     </string-array>
     <string name="legal_privacy">SSCANER no recopila, no envía y no comparte datos personales. No pide cuenta y no muestra anuncios.
 
-Los documentos, las miniaturas, el texto reconocido (OCR) y los ajustes se quedan en tu teléfono. El reconocimiento de texto se hace en el dispositivo.
+Los documentos, las miniaturas, el texto reconocido (OCR) y los ajustes se quedan en tu teléfono. El texto se reconoce en el dispositivo.
 
-La exportación, la compartición y la copia de seguridad solo se hacen cuando pulsas el botón, y el archivo lo envías tú desde el menú de Android.
+Los documentos salen del teléfono solo si tú lo eliges: mediante el menú de compartir de Android, mediante el uso compartido en la red local (cifrado con HTTPS, iniciado y detenido por ti) o mediante «Enviar sin conservar» (una copia que se borra automáticamente tras una hora).
 
-El bloqueo con huella usa el sistema Android. La aplicación no recibe ni guarda datos biométricos.
+Las copias de seguridad se cifran con tu contraseña. La contraseña no se puede recuperar. La aplicación está excluida de la copia automática de Android.
 
-Eliminación: borras los documentos desde la aplicación o desinstalas la aplicación, lo que borra todos sus datos.
+El bloqueo con huella o código usa el sistema Android; la aplicación no recibe datos biométricos. Las notificaciones de caducidad son opcionales.
 
-Contacto: minusorin@gmail.com</string>
+Desinstalar la aplicación borra sus datos de tu teléfono. Tienes derecho a presentar una reclamación ante la ANSPDCP (dataprotection.ro).</string>
     <string name="legal_terms">Al usar SSCANER aceptas estas condiciones.
 
 1. La aplicación se ofrece gratis, \"tal cual\", sin ninguna garantía.
 
-2. Eres responsable de tus documentos y de tus copias de seguridad. Haz copias periódicamente desde el menú de tres puntos, \"Exportar copia de seguridad\".
+2. Eres responsable de tus documentos y de tus copias de seguridad. Haz copias periódicamente desde el menú de tres puntos, \"Exportar copia de seguridad\". Las copias están protegidas con tu contraseña, que no se puede recuperar.
 
 3. El desarrollador no responde por pérdidas de datos, documentos incorrectos ni daños derivados del uso de la aplicación.
 

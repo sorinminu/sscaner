@@ -218,20 +218,20 @@
     </string-array>
     <string name="legal_privacy">SSCANER does not collect, send or share personal data. It does not require an account and does not show ads.
 
-Documents, thumbnails, recognised text (OCR) and settings stay on your phone. Text recognition is done on the device.
+Documents, thumbnails, recognised text (OCR) and settings stay on your phone. Text is recognised on the device.
 
-Export, sharing and backup happen only when you press the button, and you send the file yourself through the Android menu.
+Documents leave your phone only when you choose: through the Android sharing menu, through local network sharing (encrypted with HTTPS, started and stopped by you) or through “Send without keeping” (a copy deleted automatically after one hour).
 
-Fingerprint lock uses the Android system. The app does not receive or keep biometric data.
+Backups are encrypted with your password. The password cannot be recovered. The app is excluded from Android\'s automatic backup.
 
-Deletion: you delete documents in the app or uninstall the app, which deletes all its data.
+Fingerprint or passcode lock uses the Android system; the app does not receive biometric data. Expiry notifications are optional.
 
-Contact: minusorin@gmail.com</string>
+Uninstalling deletes the app\'s data from your phone. You have the right to lodge a complaint with ANSPDCP (dataprotection.ro).</string>
     <string name="legal_terms">By using SSCANER you accept these terms.
 
 1. The app is provided free of charge, \"as is\", without any warranty.
 
-2. You are responsible for your documents and your backups. Back up regularly from the three-dot menu, \"Export backup\".
+2. You are responsible for your documents and your backups. Back up regularly from the three-dot menu, \"Export backup\". Backups are protected with your password, which cannot be recovered.
 
 3. The developer is not liable for data loss, incorrect documents or damage resulting from use of the app.
 

@@ -218,20 +218,20 @@
     </string-array>
     <string name="legal_privacy">SSCANER nu colectează, nu trimite și nu partajează date personale. Nu cere cont și nu afișează reclame.
 
-Documentele, miniaturile, textul recunoscut (OCR) și setările rămân pe telefonul tău. Recunoașterea textului se face pe dispozitiv.
+Documentele, miniaturile, textul recunoscut (OCR) și setările rămân pe telefonul tău. Textul se recunoaște pe dispozitiv.
 
-Exportul, partajarea și backup-ul se fac doar când apeși tu butonul, iar fișierul îl trimiți tu prin meniul Android.
+Documentele ies de pe telefon doar când alegi tu: prin meniul Android de partajare, prin partajarea în rețeaua locală (criptată cu HTTPS, pornită și oprită de tine) sau prin „Trimite fără păstrare” (copie ștearsă automat după o oră).
 
-Blocarea cu amprentă folosește sistemul Android. Aplicația nu primește și nu păstrează datele biometrice.
+Backup-ul se criptează cu parola ta. Parola nu poate fi recuperată. Aplicația este exclusă din backup-ul automat Android.
 
-Ștergerea: ștergi documentele din aplicație sau dezinstalezi aplicația, ceea ce șterge toate datele ei.
+Blocarea cu amprentă sau cod folosește sistemul Android; aplicația nu primește date biometrice. Notificările de expirare sunt opționale.
 
-Contact: minusorin@gmail.com</string>
+Dezinstalarea șterge datele aplicației de pe telefon. Ai dreptul să depui plângere la ANSPDCP (dataprotection.ro).</string>
     <string name="legal_terms">Prin folosirea SSCANER accepți aceste condiții.
 
 1. Aplicația este oferită gratuit, „așa cum este”, fără garanții de niciun fel.
 
-2. Ești responsabil pentru documentele tale și pentru copiile de siguranță. Fă backup periodic din meniul cu trei puncte, „Exportă backup”.
+2. Ești responsabil pentru documentele tale și pentru copiile de siguranță. Fă backup periodic din meniul cu trei puncte, „Exportă backup”. Backup-ul e protejat cu parola ta, iar parola nu poate fi recuperată.
 
 3. Dezvoltatorul nu răspunde pentru pierderi de date, documente incorecte sau daune rezultate din folosirea aplicației.
 

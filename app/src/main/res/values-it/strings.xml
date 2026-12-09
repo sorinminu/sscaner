@@ -218,20 +218,20 @@
     </string-array>
     <string name="legal_privacy">SSCANER non raccoglie, non invia e non condivide dati personali. Non richiede un account e non mostra pubblicità.
 
-Documenti, miniature, testo riconosciuto (OCR) e impostazioni restano sul tuo telefono. Il riconoscimento del testo avviene sul dispositivo.
+Documenti, miniature, testo riconosciuto (OCR) e impostazioni restano sul tuo telefono. Il testo viene riconosciuto sul dispositivo.
 
-Esportazione, condivisione e backup avvengono solo quando premi il pulsante, e il file lo invii tu dal menu Android.
+I documenti escono dal telefono solo se lo scegli tu: tramite il menu di condivisione Android, tramite la condivisione in rete locale (cifrata con HTTPS, avviata e fermata da te) oppure tramite «Invia senza conservare» (una copia eliminata automaticamente dopo un\'ora).
 
-Il blocco con impronta usa il sistema Android. L\'app non riceve e non conserva dati biometrici.
+I backup sono cifrati con la tua password. La password non può essere recuperata. L\'app è esclusa dal backup automatico di Android.
 
-Eliminazione: elimini i documenti nell\'app oppure disinstalli l\'app, che cancella tutti i suoi dati.
+Il blocco con impronta o codice usa il sistema Android; l\'app non riceve dati biometrici. Le notifiche di scadenza sono facoltative.
 
-Contatto: minusorin@gmail.com</string>
+La disinstallazione elimina i dati dell\'app dal telefono. Hai il diritto di presentare un reclamo all\'ANSPDCP (dataprotection.ro).</string>
     <string name="legal_terms">Utilizzando SSCANER accetti questi termini.
 
 1. L\'app è offerta gratuitamente, \"così com\'è\", senza alcuna garanzia.
 
-2. Sei responsabile dei tuoi documenti e dei tuoi backup. Fai backup regolarmente dal menu a tre punti, \"Esporta backup\".
+2. Sei responsabile dei tuoi documenti e dei tuoi backup. Fai backup regolarmente dal menu a tre punti, \"Esporta backup\". I backup sono protetti dalla tua password, che non può essere recuperata.
 
 3. Lo sviluppatore non risponde di perdite di dati, documenti errati o danni derivanti dall\'uso dell\'app.
 

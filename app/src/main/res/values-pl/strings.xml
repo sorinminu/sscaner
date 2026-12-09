@@ -218,20 +218,20 @@
     </string-array>
     <string name="legal_privacy">SSCANER nie zbiera, nie wysyła i nie udostępnia danych osobowych. Nie wymaga konta i nie wyświetla reklam.
 
-Dokumenty, miniatury, rozpoznany tekst (OCR) i ustawienia pozostają na Twoim telefonie. Rozpoznawanie tekstu odbywa się na urządzeniu.
+Dokumenty, miniatury, rozpoznany tekst (OCR) i ustawienia pozostają na Twoim telefonie. Tekst jest rozpoznawany na urządzeniu.
 
-Eksport, udostępnianie i kopia zapasowa odbywają się tylko wtedy, gdy naciśniesz przycisk, a plik wysyłasz sam przez menu Androida.
+Dokumenty opuszczają telefon tylko wtedy, gdy wybierzesz: przez menu udostępniania Androida, przez udostępnianie w sieci lokalnej (szyfrowane HTTPS, uruchamiane i zatrzymywane przez Ciebie) albo przez „Wyślij bez zachowywania” (kopia usuwana automatycznie po godzinie).
 
-Blokada odciskiem palca korzysta z systemu Android. Aplikacja nie otrzymuje i nie przechowuje danych biometrycznych.
+Kopie zapasowe są szyfrowane Twoim hasłem. Hasła nie da się odzyskać. Aplikacja jest wykluczona z automatycznej kopii zapasowej Androida.
 
-Usuwanie: usuwasz dokumenty w aplikacji lub odinstalowujesz aplikację, co kasuje wszystkie jej dane.
+Blokada odciskiem palca lub kodem korzysta z systemu Android; aplikacja nie otrzymuje danych biometrycznych. Powiadomienia o wygaśnięciu są opcjonalne.
 
-Kontakt: minusorin@gmail.com</string>
+Odinstalowanie usuwa dane aplikacji z telefonu. Masz prawo złożyć skargę do ANSPDCP (dataprotection.ro).</string>
     <string name="legal_terms">Korzystając z SSCANER, akceptujesz te warunki.
 
 1. Aplikacja jest udostępniana bezpłatnie, „tak jak jest”, bez żadnych gwarancji.
 
-2. Odpowiadasz za swoje dokumenty i kopie zapasowe. Twórz kopie regularnie z menu z trzema kropkami, „Eksportuj kopię zapasową”.
+2. Odpowiadasz za swoje dokumenty i kopie zapasowe. Twórz kopie regularnie z menu z trzema kropkami, „Eksportuj kopię zapasową”. Kopie są chronione Twoim hasłem, którego nie da się odzyskać.
 
 3. Twórca nie odpowiada za utratę danych, nieprawidłowe dokumenty ani szkody wynikające z korzystania z aplikacji.
 
