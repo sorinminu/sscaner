@@ -136,8 +136,19 @@ class LanShare(private val root: File, private val notFound: String, private val
         const val PREFERRED_PORT = 8765
         const val TOKEN_LENGTH = 6
 
+        /** IP-ul rețelei Wi‑Fi active (nu al datelor mobile sau al altei interfețe). */
+        private fun wifiAddress(context: android.content.Context): String? = runCatching {
+            val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+            cm.allNetworks.asSequence()
+                .filter { cm.getNetworkCapabilities(it)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true }
+                .flatMap { cm.getLinkProperties(it)?.linkAddresses?.asSequence() ?: emptySequence() }
+                .map { it.address }
+                .firstOrNull { it is java.net.Inet4Address && it.isSiteLocalAddress }
+                ?.hostAddress
+        }.getOrNull()
+
         /** Adresa IP din rețeaua Wi‑Fi locală. Ignorăm adresele publice, ca să nu expunem nimic pe internet. */
-        fun localAddress(): String? = runCatching {
+        fun localAddress(context: android.content.Context): String? = wifiAddress(context) ?: runCatching {
             Collections.list(NetworkInterface.getNetworkInterfaces())
                 .filter { it.isUp && !it.isLoopback }
                 .flatMap { Collections.list(it.inetAddresses) }
