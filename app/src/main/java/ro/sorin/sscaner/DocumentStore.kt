@@ -73,15 +73,24 @@ sealed interface StoreItem {
 /** Fișierul ascuns care reține iconița unui folder. */
 const val ICON_FILE = ".icon"
 
-/** Antet pentru backup-urile criptate. */
+/** Antet pentru backup-urile criptate vechi: un singur bloc AES-GCM, ținut întreg în memorie. */
 private val BACKUP_MAGIC = "SSCB".toByteArray()
+
+/** Antet pentru backup-urile criptate pe bucăți: memoria folosită nu depinde de mărimea backup-ului. */
+private val BACKUP_MAGIC_V2 = "SSC2".toByteArray()
+
+/** Mărimea unei bucăți necriptate din backup. */
+private const val BACKUP_CHUNK = 1 shl 20
+
+private const val GCM_IV = 12
+private const val GCM_TAG_BYTES = 16
 
 class DocumentStore(context: Context) {
 
     private val app = context.applicationContext
     val root: File = File(app.filesDir, "documents").apply { mkdirs() }
-    private val ocr = PathIndex(File(root, ".index/ocr.json"))
-    private val meta = PathIndex(File(root, ".index/meta.json"))
+    private val ocr = PathIndex(File(root, OCR_INDEX))
+    private val meta = PathIndex(File(root, META_INDEX))
     private val nameFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
 
     fun rel(file: File): String = file.relativeTo(root).invariantSeparatorsPath
@@ -96,12 +105,15 @@ class DocumentStore(context: Context) {
         val docs = children
             .filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) }
             .map { StoreItem.Document(it) }
+        // Metadatele se citesc o singură dată pe document, nu la fiecare comparație din sortare.
+        val favorites = docs.filter { getMeta(it).favorite }.toSet()
+        val sorted = docs
             .sortedWith(
-                compareByDescending<StoreItem.Document> { getMeta(it).favorite }
+                compareByDescending<StoreItem.Document> { it in favorites }
                     .thenBy { if (sort == SortMode.NAME) it.name.lowercase() else "" }
                     .thenByDescending { if (sort == SortMode.DATE) it.modifiedAt else 0L }
             )
-        return folders + docs
+        return folders + sorted
     }
 
     /** Drumul de la rădăcină până la folderul curent, pentru breadcrumb. */
@@ -118,14 +130,19 @@ class DocumentStore(context: Context) {
         return result
     }
 
+    /** Fișierele și folderele ascunse (orice segment care începe cu punct) nu apar nicăieri în aplicație. */
+    private fun isHidden(file: File): Boolean = rel(file).split('/').any { it.startsWith(".") }
+
     fun allFolders(): List<File> =
         root.walkTopDown()
-            .filter { it.isDirectory && it != root && !rel(it).startsWith(".") }
+            .onEnter { it == root || !it.name.startsWith(".") }
+            .filter { it.isDirectory && it != root && !isHidden(it) }
             .toList()
 
     fun allDocuments(): List<StoreItem.Document> =
         root.walkTopDown()
-            .filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) && !rel(it).startsWith(".") }
+            .onEnter { it == root || !it.name.startsWith(".") }
+            .filter { it.isFile && it.extension.equals("pdf", ignoreCase = true) && !isHidden(it) }
             .map { StoreItem.Document(it) }
             .toList()
 
@@ -191,26 +208,31 @@ class DocumentStore(context: Context) {
 
     /** Adaugă paginile din PDF-ul nou la sfârșitul documentului existent. */
     fun appendPages(doc: StoreItem.Document, source: Uri): Boolean {
-        val temp = File(app.cacheDir, "append_${System.currentTimeMillis()}.pdf")
-        val out = File(doc.file.parentFile, ".merge_tmp.pdf")
+        val temp = runCatching { File.createTempFile("append_", ".pdf", app.cacheDir) }.getOrNull() ?: return false
         return try {
             app.contentResolver.openInputStream(source)?.use { input ->
                 temp.outputStream().use { input.copyTo(it) }
             } ?: return false
 
-            val merger = PDFMergerUtility()
-            merger.destinationFileName = out.absolutePath
-            merger.addSource(doc.file)
-            merger.addSource(temp)
-            merger.mergeDocuments(MemoryUsageSetting.setupTempFileOnly())
-
-            Files.move(out.toPath(), doc.file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            // Lacătul pe document împiedică o altă editare a lui în același timp.
+            FileLocks.withLock(doc.file) {
+                val out = PdfOps.tempFileFor(doc.file)
+                try {
+                    val merger = PDFMergerUtility()
+                    merger.destinationFileName = out.absolutePath
+                    merger.addSource(doc.file)
+                    merger.addSource(temp)
+                    merger.mergeDocuments(MemoryUsageSetting.setupTempFileOnly())
+                    Files.move(out.toPath(), doc.file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                } finally {
+                    out.delete()
+                }
+            }
             true
         } catch (e: Exception) {
             false
         } finally {
             temp.delete()
-            out.delete()
         }
     }
 
@@ -288,54 +310,100 @@ class DocumentStore(context: Context) {
 
     /**
      * Arhivează tot conținutul într-un ZIP criptat cu AES-256-GCM (cheie derivată din parolă prin PBKDF2).
-     * Format: "SSCB" + sare (16) + IV (12) + date criptate.
+     * Format: "SSC2" + sare (16), apoi bucăți de cel mult 1 MiB, fiecare criptată separat:
+     * marcaj de final (1) + IV (12) + lungime (4) + date criptate cu tag.
+     * Indexul bucății și marcajul de final intră în autentificare, deci bucățile nu pot fi
+     * reordonate, iar un backup trunchiat e refuzat.
      */
     fun exportBackup(out: File, password: CharArray): Boolean = try {
-        val rnd = java.security.SecureRandom()
-        val salt = ByteArray(16).also { rnd.nextBytes(it) }
-        val iv = ByteArray(12).also { rnd.nextBytes(it) }
-        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, backupKey(password, salt), javax.crypto.spec.GCMParameterSpec(128, iv))
-        out.outputStream().buffered().use { os ->
-            os.write(BACKUP_MAGIC)
+        val salt = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        val key = backupKey(password, salt)
+        val os = out.outputStream().buffered()
+        try {
+            os.write(BACKUP_MAGIC_V2)
             os.write(salt)
-            os.write(iv)
-            javax.crypto.CipherOutputStream(os, cipher).use { cos ->
-                ZipOutputStream(cos).use { zip ->
-                    root.walkTopDown().filter { it.isFile }.forEach { f ->
-                        zip.putNextEntry(ZipEntry(rel(f)))
-                        f.inputStream().use { it.copyTo(zip) }
-                        zip.closeEntry()
-                    }
+        } catch (e: Exception) {
+            os.close()
+            throw e
+        }
+        ZipOutputStream(ChunkedEncryptStream(os, key)).use { zip ->
+            // Din .index intră doar indexurile, nu și fișierele de lucru ale AtomicFile (.bak, .new).
+            val indexDir = File(root, ".index")
+            root.walkTopDown()
+                .filter { it.isFile && (it.parentFile != indexDir || rel(it) in setOf(OCR_INDEX, META_INDEX)) }
+                .forEach { f ->
+                    zip.putNextEntry(ZipEntry(rel(f)))
+                    f.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
                 }
-            }
         }
         true
     } catch (e: Exception) {
+        out.delete()
         false
     }
 
-    /** Spune dacă fișierul e backup criptat (are antetul SSCB). */
+    /** Spune dacă fișierul e backup criptat (are antetul SSCB sau SSC2). */
     fun isEncryptedBackup(file: File): Boolean = runCatching {
-        file.inputStream().use { readFully(it, BACKUP_MAGIC.size).contentEquals(BACKUP_MAGIC) }
+        val head = file.inputStream().use { readFully(it, BACKUP_MAGIC.size) }
+        head.contentEquals(BACKUP_MAGIC) || head.contentEquals(BACKUP_MAGIC_V2)
     }.getOrDefault(false)
 
     /** Decriptează un backup în fișierul dst. Autentificarea GCM verifică parola și integritatea. */
     fun decryptBackup(src: File, dst: File, password: CharArray): Boolean = try {
         src.inputStream().buffered().use { input ->
-            val header = readFully(input, BACKUP_MAGIC.size + 16 + 12)
-            require(header.size == BACKUP_MAGIC.size + 16 + 12 && header.copyOf(BACKUP_MAGIC.size).contentEquals(BACKUP_MAGIC))
-            val salt = header.copyOfRange(4, 20)
-            val iv = header.copyOfRange(20, 32)
-            val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(javax.crypto.Cipher.DECRYPT_MODE, backupKey(password, salt), javax.crypto.spec.GCMParameterSpec(128, iv))
-            // copyTo citește până la capăt, deci tag-ul GCM e verificat înainte de a folosi fișierul
-            javax.crypto.CipherInputStream(input, cipher).use { cis -> dst.outputStream().use { cis.copyTo(it) } }
+            val magic = readFully(input, BACKUP_MAGIC.size)
+            when {
+                magic.contentEquals(BACKUP_MAGIC_V2) -> decryptChunked(input, dst, password)
+                magic.contentEquals(BACKUP_MAGIC) -> decryptLegacy(input, dst, password)
+                else -> throw IllegalArgumentException("not a backup")
+            }
         }
         true
     } catch (e: Exception) {
         dst.delete()
         false
+    }
+
+    private fun decryptChunked(input: java.io.InputStream, dst: File, password: CharArray) {
+        val salt = readFully(input, 16)
+        require(salt.size == 16)
+        val key = backupKey(password, salt)
+        dst.outputStream().buffered().use { os ->
+            var index = 0L
+            while (true) {
+                val flag = input.read()
+                require(flag == 0 || flag == 1)
+                val iv = readFully(input, GCM_IV)
+                require(iv.size == GCM_IV)
+                val lenBytes = readFully(input, 4)
+                require(lenBytes.size == 4)
+                val len = java.nio.ByteBuffer.wrap(lenBytes).int
+                require(len in GCM_TAG_BYTES..BACKUP_CHUNK + GCM_TAG_BYTES)
+                val ct = readFully(input, len)
+                require(ct.size == len)
+                val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(javax.crypto.Cipher.DECRYPT_MODE, key, javax.crypto.spec.GCMParameterSpec(128, iv))
+                cipher.updateAAD(chunkAad(index, flag == 1))
+                os.write(cipher.doFinal(ct))
+                index++
+                if (flag == 1) break
+            }
+            // După bucata finală nu mai poate urma nimic.
+            require(input.read() < 0)
+        }
+    }
+
+    /** Formatul vechi (SSCB): un singur bloc GCM. Păstrat ca să se poată restaura backup-urile existente. */
+    private fun decryptLegacy(input: java.io.InputStream, dst: File, password: CharArray) {
+        val header = readFully(input, 16 + GCM_IV)
+        require(header.size == 16 + GCM_IV)
+        val salt = header.copyOfRange(0, 16)
+        val iv = header.copyOfRange(16, 16 + GCM_IV)
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(javax.crypto.Cipher.DECRYPT_MODE, backupKey(password, salt), javax.crypto.spec.GCMParameterSpec(128, iv))
+        // copyTo citește până la capăt, deci tag-ul GCM e verificat înainte de a folosi fișierul
+        javax.crypto.CipherInputStream(input, cipher).use { cis -> dst.outputStream().use { cis.copyTo(it) } }
     }
 
     /** Citește până la n octeți (readNBytes nu există sub API 33). */
@@ -356,12 +424,23 @@ class DocumentStore(context: Context) {
         return javax.crypto.spec.SecretKeySpec(bytes, "AES")
     }
 
-    /** Restaurează dintr-un ZIP (necriptat, de la versiunile vechi). Intrările în afara depozitului sunt ignorate. */
+    /**
+     * Restaurează dintr-un ZIP. Intrările în afara depozitului sunt ignorate.
+     * Indexurile (text OCR, metadate) nu se scriu peste cele existente: se combină cu cele din
+     * memorie, altfel următoarea salvare ar suprascrie ce s-a restaurat.
+     */
     fun importZip(source: File): Boolean = try {
         ZipInputStream(source.inputStream().buffered()).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
-                if (!entry.isDirectory) {
+                val indexed = when (entry.name) {
+                    OCR_INDEX -> ocr
+                    META_INDEX -> meta
+                    else -> null
+                }
+                if (indexed != null) {
+                    indexed.merge(zip.readBytes().toString(Charsets.UTF_8))
+                } else if (!entry.isDirectory) {
                     val target = File(root, entry.name)
                     if (target.canonicalPath.startsWith(root.canonicalPath + File.separator)) {
                         target.parentFile?.mkdirs()
@@ -377,21 +456,116 @@ class DocumentStore(context: Context) {
         false
     }
 
+    /** Un nume care începe cu punct ar face elementul invizibil în listă, deci punctele de la început cad. */
     private fun sanitize(name: String): String =
-        name.trim().replace(Regex("[/\\\\:*?\"<>|]"), "_")
+        name.trim().replace(Regex("[/\\\\:*?\"<>|]"), "_").trimStart('.').trim()
+
+    /** Șterge fișierele temporare rămase de la editări întrerupte (de exemplu de un crash). */
+    fun cleanupTempFiles() {
+        val limit = System.currentTimeMillis() - 60 * 60 * 1000L
+        root.walkTopDown()
+            .filter { it.isFile && it.name.startsWith(".tmp_") && it.name.endsWith(".part") && it.lastModified() < limit }
+            .forEach { it.delete() }
+    }
 
     private fun newDocName(): String = "Scan_${nameFormat.format(Date())}.pdf"
+
+    companion object {
+        private const val OCR_INDEX = ".index/ocr.json"
+        private const val META_INDEX = ".index/meta.json"
+    }
+}
+
+/** Datele asociate autentificate ale unei bucăți din backup: indexul ei și dacă e ultima. */
+private fun chunkAad(index: Long, last: Boolean): ByteArray =
+    java.nio.ByteBuffer.allocate(9).putLong(index).put(if (last) 1 else 0).array()
+
+/**
+ * Criptează pe bucăți de [BACKUP_CHUNK] octeți, ca memoria folosită să nu depindă de mărimea backup-ului
+ * (AES-GCM pe Android ține tot textul în memorie până la doFinal).
+ */
+private class ChunkedEncryptStream(
+    private val out: java.io.OutputStream,
+    private val key: javax.crypto.spec.SecretKeySpec,
+) : java.io.OutputStream() {
+    private val buf = ByteArray(BACKUP_CHUNK)
+    private var count = 0
+    private var index = 0L
+    private var closed = false
+    private val random = java.security.SecureRandom()
+
+    override fun write(b: Int) {
+        if (count == buf.size) writeChunk(last = false)
+        buf[count++] = b.toByte()
+    }
+
+    override fun write(b: ByteArray, off: Int, len: Int) {
+        var o = off
+        var remaining = len
+        while (remaining > 0) {
+            if (count == buf.size) writeChunk(last = false)
+            val n = minOf(remaining, buf.size - count)
+            System.arraycopy(b, o, buf, count, n)
+            count += n
+            o += n
+            remaining -= n
+        }
+    }
+
+    private fun writeChunk(last: Boolean) {
+        val iv = ByteArray(GCM_IV).also { random.nextBytes(it) }
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, key, javax.crypto.spec.GCMParameterSpec(128, iv))
+        cipher.updateAAD(chunkAad(index, last))
+        val ct = cipher.doFinal(buf, 0, count)
+        out.write(if (last) 1 else 0)
+        out.write(iv)
+        out.write(java.nio.ByteBuffer.allocate(4).putInt(ct.size).array())
+        out.write(ct)
+        index++
+        count = 0
+    }
+
+    override fun flush() = out.flush()
+
+    /** Bucata finală se scrie mereu, chiar goală, ca trunchierea să poată fi detectată. */
+    override fun close() {
+        if (closed) return
+        closed = true
+        try {
+            writeChunk(last = true)
+            out.flush()
+        } finally {
+            out.close()
+        }
+    }
 }
 
 /** Index JSON: calea relativă a documentului -> o valoare de tip text. */
 private class PathIndex(private val file: File) {
 
+    // Trebuie inițializat înaintea lui map, pe care load() îl citește la construcție.
+    private val atomic = android.util.AtomicFile(file)
+
     private val map: MutableMap<String, String> = load()
 
     private fun load(): MutableMap<String, String> = runCatching {
-        val json = JSONObject(file.readText())
-        json.keys().asSequence().associateWith { json.getString(it) }.toMutableMap()
+        parse(String(atomic.readFully(), Charsets.UTF_8))
     }.getOrDefault(mutableMapOf())
+
+    private fun parse(raw: String): MutableMap<String, String> {
+        val json = JSONObject(raw)
+        return json.keys().asSequence().associateWith { json.getString(it) }.toMutableMap()
+    }
+
+    /** Adaugă intrările dintr-un index restaurat; cele din backup au prioritate. */
+    @Synchronized
+    fun merge(raw: String) {
+        val incoming = runCatching { parse(raw) }.getOrNull() ?: return
+        if (incoming.isEmpty()) return
+        map.putAll(incoming)
+        save()
+    }
 
     @Synchronized
     fun get(key: String): String = map[key].orEmpty()
@@ -419,10 +593,18 @@ private class PathIndex(private val file: File) {
         if (removed) save()
     }
 
+    /** Scriere atomică: un crash în timpul salvării nu lasă un index corupt (care s-ar citi ca gol). */
     private fun save() {
         file.parentFile?.mkdirs()
         val json = JSONObject()
         map.forEach { (k, v) -> json.put(k, v) }
-        file.writeText(json.toString())
+        val stream = atomic.startWrite()
+        try {
+            stream.write(json.toString().toByteArray(Charsets.UTF_8))
+            atomic.finishWrite(stream)
+        } catch (e: java.io.IOException) {
+            atomic.failWrite(stream)
+            throw e
+        }
     }
 }

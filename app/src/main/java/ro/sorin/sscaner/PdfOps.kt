@@ -26,6 +26,17 @@ import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+/**
+ * Un lacăt pentru fiecare document: două operații pe același fișier (de exemplu două atingeri
+ * rapide pe „rotește”) rulează una după alta, nu peste olaltă.
+ */
+object FileLocks {
+    private val locks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
+    fun <T> withLock(file: File, block: () -> T): T =
+        synchronized(locks.computeIfAbsent(file.absolutePath) { Any() }) { block() }
+}
+
 /** Cât de mare e lățimea paginilor la compresie. */
 enum class CompressLevel(val width: Int) { HIGH(1240), MEDIUM(1000), LOW(760) }
 
@@ -35,6 +46,13 @@ enum class PdfFilter { GRAY, BLACK_WHITE, CONTRAST }
 object PdfOps {
 
     private const val RENDER_FILTER_WIDTH_PX = 1240
+
+    /**
+     * Fișier temporar unic, ascuns, lângă document (ca mutarea peste original să fie atomică).
+     * Un nume fix ar face ca două documente editate în același timp în același folder să-și
+     * suprascrie unul altuia rezultatul.
+     */
+    fun tempFileFor(file: File): File = File.createTempFile(".tmp_", ".part", file.parentFile)
 
     fun pageCount(file: File): Int =
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
@@ -188,8 +206,12 @@ object PdfOps {
      * Redactează zone din pagina [index]: dreptunghiuri negre peste imagine, cu [rects] în
      * coordonate normalizate (0..1). Pagina e rasterizată, deci textul de sub negru dispare.
      */
-    fun redactPage(file: File, index: Int, rects: List<FloatArray>): Boolean {
-        val tmp = File(file.parentFile, ".redact_tmp.pdf")
+    fun redactPage(file: File, index: Int, rects: List<FloatArray>): Boolean = FileLocks.withLock(file) {
+        redactPageLocked(file, index, rects)
+    }
+
+    private fun redactPageLocked(file: File, index: Int, rects: List<FloatArray>): Boolean {
+        val tmp = runCatching { tempFileFor(file) }.getOrNull() ?: return false
         val black = Paint().apply { color = Color.BLACK }
         val ok = rasterize(file, tmp, RENDER_FILTER_WIDTH_PX) { i, canvas, w, h ->
             if (i == index) {
@@ -198,12 +220,13 @@ object PdfOps {
                 }
             }
         }
-        return if (ok) {
-            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            true
-        } else {
-            tmp.delete()
+        return try {
+            if (ok) Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            ok
+        } catch (e: Exception) {
             false
+        } finally {
+            tmp.delete()
         }
     }
 
@@ -268,8 +291,12 @@ object PdfOps {
      * Aplică un filtru pe toate paginile. Paginile devin imagini filtrate, iar textul
      * din PDF nu mai e selectabil; OCR-ul rămâne în index.
      */
-    fun applyFilter(file: File, filter: PdfFilter): Boolean {
-        val tmp = File(file.parentFile, ".filter_tmp.pdf")
+    fun applyFilter(file: File, filter: PdfFilter): Boolean = FileLocks.withLock(file) {
+        applyFilterLocked(file, filter)
+    }
+
+    private fun applyFilterLocked(file: File, filter: PdfFilter): Boolean {
+        val tmp = runCatching { tempFileFor(file) }.getOrNull() ?: return false
         val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
             colorFilter = ColorMatrixColorFilter(filterMatrix(filter))
         }
@@ -327,8 +354,12 @@ object PdfOps {
     }
 
     /** Deschide PDF-ul, aplică modificarea, salvează într-un fișier temporar și îl pune la loc. */
-    private fun editPdf(file: File, block: (PDDocument) -> Boolean): Boolean {
-        val tmp = File(file.parentFile, ".edit_tmp.pdf")
+    private fun editPdf(file: File, block: (PDDocument) -> Boolean): Boolean = FileLocks.withLock(file) {
+        editPdfLocked(file, block)
+    }
+
+    private fun editPdfLocked(file: File, block: (PDDocument) -> Boolean): Boolean {
+        val tmp = runCatching { tempFileFor(file) }.getOrNull() ?: return false
         return try {
             val saved = PDDocument.load(file).use { doc ->
                 if (!block(doc)) return@use false
@@ -351,19 +382,27 @@ object PdfOps {
         val top = renderPage(front, 0, 1240) ?: return@runCatching false
         val bottom = renderPage(back, 0, 1240) ?: return@runCatching false
         val pdf = PdfDocument()
-        val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
-        page.canvas.drawColor(Color.WHITE)
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-        val slotW = 480f
-        val slotH = 300f
-        val left = (595 - slotW) / 2
-        drawFit(page.canvas, top, RectF(left, 90f, left + slotW, 90f + slotH), paint)
-        drawFit(page.canvas, bottom, RectF(left, 90f + slotH + 60f, left + slotW, 90f + 2 * slotH + 60f), paint)
-        pdf.finishPage(page)
-        FileOutputStream(dst).use { pdf.writeTo(it) }
-        pdf.close()
+        try {
+            val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
+            page.canvas.drawColor(Color.WHITE)
+            val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+            val slotW = 480f
+            val slotH = 300f
+            val left = (595 - slotW) / 2
+            drawFit(page.canvas, top, RectF(left, 90f, left + slotW, 90f + slotH), paint)
+            drawFit(page.canvas, bottom, RectF(left, 90f + slotH + 60f, left + slotW, 90f + 2 * slotH + 60f), paint)
+            pdf.finishPage(page)
+            FileOutputStream(dst).use { pdf.writeTo(it) }
+        } finally {
+            pdf.close()
+            top.recycle()
+            bottom.recycle()
+        }
         true
-    }.getOrDefault(false)
+    }.getOrElse {
+        dst.delete()
+        false
+    }
 
     private fun drawFit(canvas: Canvas, bitmap: Bitmap, slot: RectF, paint: Paint) {
         val scale = minOf(slot.width() / bitmap.width, slot.height() / bitmap.height)

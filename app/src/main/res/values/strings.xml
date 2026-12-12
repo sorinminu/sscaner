@@ -268,4 +268,7 @@ Uninstalling deletes the app\'s data from your phone. You have the right to lodg
         <item>In Settings you can turn on automatic renaming, fingerprint lock and the theme. From More, Export backup saves your documents to a file encrypted with a password you choose; the password cannot be recovered, and without it the backup cannot be restored. Restore backup brings them back and asks for the password.</item>
         <item>Scan in diffuse light, without glare. Back up regularly, because uninstalling the app deletes the documents.</item>
     </string-array>
+    <string name="share_doc_chooser">Send the document</string>
+    <string name="share_protected_chooser">Send the protected document</string>
+    <string name="open_with">Open with</string>
 </resources>

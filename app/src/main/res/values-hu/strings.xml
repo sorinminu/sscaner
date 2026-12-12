@@ -268,4 +268,7 @@ A törlés eltávolítja az alkalmazás adatait a telefonról. Jogod van panaszt
         <item>A Beállításokban bekapcsolhatod az automatikus átnevezést, az ujjlenyomatos zárolást és a témát. A Továbbiak menüből a Biztonsági mentés exportálása a dokumentumokat egy általad választott jelszóval titkosított fájlba menti; a jelszó nem állítható vissza, és jelszó nélkül a mentés nem állítható vissza. A Biztonsági mentés visszaállítása visszaállítja a dokumentumokat, és kéri a jelszót.</item>
         <item>Szórt fényben, tükröződés nélkül szkennelj. Rendszeresen készíts biztonsági mentést, mert az alkalmazás eltávolításakor a dokumentumok is törlődnek.</item>
     </string-array>
+    <string name="share_doc_chooser">Dokumentum küldése</string>
+    <string name="share_protected_chooser">Védett dokumentum küldése</string>
+    <string name="open_with">Megnyitás ezzel</string>
 </resources>

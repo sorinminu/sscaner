@@ -268,4 +268,7 @@ La disinstallazione elimina i dati dell\'app dal telefono. Hai il diritto di pre
         <item>Nelle Impostazioni puoi attivare la rinomina automatica, il blocco con impronta e il tema. Da Altro, Esporta backup salva i documenti in un file cifrato con una password a tua scelta; la password non può essere recuperata e senza di essa il backup non può essere ripristinato. Ripristina backup li riporta e chiede la password.</item>
         <item>Scansiona con luce diffusa, senza riflessi. Fai regolarmente un backup, perché disinstallare l\'app elimina i documenti.</item>
     </string-array>
+    <string name="share_doc_chooser">Invia il documento</string>
+    <string name="share_protected_chooser">Invia il documento protetto</string>
+    <string name="open_with">Apri con</string>
 </resources>

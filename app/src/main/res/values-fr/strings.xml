@@ -268,4 +268,7 @@ La désinstallation supprime les données de l\'application de votre téléphone
         <item>Dans les Réglages, vous pouvez activer le renommage automatique, le verrouillage par empreinte et le thème. Depuis Plus, Exporter la sauvegarde enregistre vos documents dans un fichier chiffré avec un mot de passe de votre choix ; le mot de passe ne peut pas être récupéré, et sans lui la sauvegarde ne peut pas être restaurée. Restaurer la sauvegarde les récupère et demande le mot de passe.</item>
         <item>Scannez en lumière diffuse, sans reflets. Faites régulièrement une sauvegarde, car désinstaller l\'application supprime les documents.</item>
     </string-array>
+    <string name="share_doc_chooser">Envoyer le document</string>
+    <string name="share_protected_chooser">Envoyer le document protégé</string>
+    <string name="open_with">Ouvrir avec</string>
 </resources>

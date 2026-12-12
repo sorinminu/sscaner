@@ -268,4 +268,7 @@ Desinstalar la aplicación borra sus datos de tu teléfono. Tienes derecho a pre
         <item>En Ajustes puedes activar el cambio de nombre automático, el bloqueo con huella y el tema. En Más, Exportar copia de seguridad guarda tus documentos en un archivo cifrado con una contraseña que tú eliges; la contraseña no se puede recuperar y sin ella la copia no se puede restaurar. Restaurar copia de seguridad los devuelve y pide la contraseña.</item>
         <item>Escanea con luz difusa, sin reflejos. Haz copias de seguridad con regularidad, porque al desinstalar la aplicación se borran los documentos.</item>
     </string-array>
+    <string name="share_doc_chooser">Enviar el documento</string>
+    <string name="share_protected_chooser">Enviar el documento protegido</string>
+    <string name="open_with">Abrir con</string>
 </resources>

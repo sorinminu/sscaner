@@ -42,6 +42,21 @@ class MainActivity : FragmentActivity() {
     companion object {
         /** Acțiunea scurtăturii „Scanează” de pe ecranul principal. */
         const val ACTION_SCAN = "ro.sorin.sscaner.ACTION_SCAN"
+
+        /**
+         * Cât poate sta utilizatorul în altă aplicație deschisă din SSCANER (partajare, vizualizator PDF,
+         * browser) fără să i se ceară din nou amprenta. Peste acest timp aplicația se blochează,
+         * altfel ar rămâne deblocată dacă de acolo se trece direct în altă parte.
+         */
+        private const val EXTERNAL_GRACE_MS = 2 * 60 * 1000L
+
+        /** Copiile temporare (partajări, Word, backup) mai vechi de atât sunt șterse din cache. */
+        private const val CACHE_MAX_AGE_MS = 60 * 60 * 1000L
+
+        private const val STATE_SCAN_FOLDER = "scan_folder"
+        private const val STATE_SCAN_TARGET = "scan_target"
+        private const val STATE_ID_PHASE = "id_phase"
+        private const val STATE_ID_FRONT = "id_front"
     }
 
     lateinit var store: DocumentStore
@@ -93,8 +108,15 @@ class MainActivity : FragmentActivity() {
     var showSettings by mutableStateOf(false)
     var showGuide by mutableStateOf(false)
 
-    // Când deschidem alte aplicații (scanner, partajare), nu blocăm la întoarcere.
-    private var skipLockOnce = false
+    /** Am deschis o altă aplicație (scanner, partajare): la întoarcere nu blocăm, dacă revenim repede. */
+    private var externalActive = false
+
+    /** Momentul (elapsedRealtime) în care am plecat spre altă aplicație. */
+    private var externalSince = 0L
+
+    /** Câte editări de pagini rulează; cât timp e > 0, butoanele editorului sunt dezactivate. */
+    var editsRunning by mutableStateOf(0)
+        private set
 
     private val scanner: GmsDocumentScanner by lazy {
         val options = GmsDocumentScannerOptions.Builder()
@@ -152,6 +174,9 @@ class MainActivity : FragmentActivity() {
             lifecycleScope.launch(Dispatchers.IO) {
                 val dst = store.uniqueDocFile(folderForCard, getString(R.string.id_file_name))
                 val ok = PdfOps.idCardSheet(front, back, dst)
+                front.delete()
+                back.delete()
+                idFront = null
                 withContext(Dispatchers.Main) {
                     refresh()
                     toast(if (ok) getString(R.string.id_saved) else getString(R.string.err_save_id))
@@ -162,14 +187,20 @@ class MainActivity : FragmentActivity() {
         }
 
         val target = scanTarget
-        val doc = if (target != null) {
-            target.takeIf { store.appendPages(it, uri) }
-        } else {
-            store.importFromUri(uri, scanFolder ?: store.root)
+        val destination = scanFolder ?: store.root
+        // Copierea și unirea PDF-urilor pot dura câteva secunde: nu pe firul principal.
+        lifecycleScope.launch(Dispatchers.IO) {
+            val doc = if (target != null) {
+                target.takeIf { store.appendPages(it, uri) }
+            } else {
+                store.importFromUri(uri, destination)
+            }
+            withContext(Dispatchers.Main) {
+                toast(if (doc != null) getString(R.string.doc_saved) else getString(R.string.err_save_doc))
+                refresh()
+                if (target == null && doc != null) postScanPending = doc else doc?.let { onScanned(it) }
+            }
         }
-        toast(if (doc != null) getString(R.string.doc_saved) else getString(R.string.err_save_doc))
-        refresh()
-        if (target == null && doc != null) postScanPending = doc else doc?.let { onScanned(it) }
     }
 
     private val pdfPicker = registerForActivityResult(
@@ -234,10 +265,15 @@ class MainActivity : FragmentActivity() {
         lockEnabled = prefs.getBoolean("lock", false)
         smartFolders.addAll(loadSmartFolders())
         unlocked = !lockEnabled
+        applySecureFlag()
 
         store = DocumentStore(this)
         folder = store.root
-        lifecycleScope.launch(Dispatchers.IO) { cleanupTransient() }
+        savedInstanceState?.let { restoreScanState(it) }
+        lifecycleScope.launch(Dispatchers.IO) {
+            cleanupTransient()
+            store.cleanupTempFiles()
+        }
         if (!prefs.getBoolean("defaults_created", false)) {
             // Dosarele implicite primesc iconițele Personal și Serviciu din set.
             store.createFolder(store.root, getString(R.string.folder_default_personal))?.let { store.setFolderIcon(it, 3) }
@@ -266,18 +302,57 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
-        skipLockOnce = false
+        if (externalActive) {
+            externalActive = false
+            // Dacă utilizatorul a stat prea mult în cealaltă aplicație, poate a lăsat telefonul.
+            if (lockEnabled && android.os.SystemClock.elapsedRealtime() - externalSince > EXTERNAL_GRACE_MS) {
+                unlocked = false
+            }
+        }
         if (lockEnabled && !unlocked) authenticate()
     }
 
     override fun onStop() {
         super.onStop()
-        if (lockEnabled && !skipLockOnce) unlocked = false
+        if (lockEnabled && !externalActive) unlocked = false
     }
 
     private fun externalLaunch(block: () -> Unit) {
-        skipLockOnce = true
-        block()
+        externalActive = true
+        externalSince = android.os.SystemClock.elapsedRealtime()
+        try {
+            block()
+        } catch (e: Exception) {
+            // Nu s-a deschis nimic: aplicația trebuie să se blocheze normal la plecare.
+            externalActive = false
+            throw e
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Scannerul rulează în altă aplicație; dacă sistemul închide SSCANER între timp,
+        // fără aceste valori rezultatul ar fi tratat ca o scanare nouă obișnuită.
+        scanFolder?.let { outState.putString(STATE_SCAN_FOLDER, it.absolutePath) }
+        scanTarget?.let { outState.putString(STATE_SCAN_TARGET, it.file.absolutePath) }
+        outState.putInt(STATE_ID_PHASE, idPhase)
+        idFront?.let { outState.putString(STATE_ID_FRONT, it.absolutePath) }
+    }
+
+    private fun restoreScanState(state: Bundle) {
+        scanFolder = state.getString(STATE_SCAN_FOLDER)?.let(::File)
+        scanTarget = state.getString(STATE_SCAN_TARGET)?.let { StoreItem.Document(File(it)) }
+        idPhase = state.getInt(STATE_ID_PHASE, 0)
+        idFront = state.getString(STATE_ID_FRONT)?.let(::File)
+    }
+
+    /** Cât timp blocarea e activă, conținutul nu apare în capturi de ecran și în lista aplicațiilor recente. */
+    private fun applySecureFlag() {
+        if (lockEnabled) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     // --- Setări ---
@@ -319,6 +394,7 @@ class MainActivity : FragmentActivity() {
         }
         lockEnabled = enabled
         prefs.edit().putBoolean("lock", enabled).apply()
+        applySecureFlag()
         if (!enabled) unlocked = true
     }
 
@@ -530,7 +606,7 @@ class MainActivity : FragmentActivity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul")) }
+        externalLaunch { startActivity(Intent.createChooser(send, getString(R.string.share_doc_chooser))) }
     }
 
     /** Creează o copie comprimată lângă document. Originalul rămâne neschimbat. */
@@ -611,11 +687,21 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /** Șterge copiile temporare rămase de la sesiuni anterioare (mai vechi de o oră). */
+    /**
+     * Șterge copiile temporare mai vechi de o oră: cele trimise (cu sau fără parolă), exporturile Word,
+     * backup-ul exportat și resturile de la cartea de identitate. Sunt copii ale documentelor, deci nu
+     * trebuie să rămână în cache la nesfârșit.
+     */
     private fun cleanupTransient() {
-        val limit = System.currentTimeMillis() - 60 * 60 * 1000L
-        File(cacheDir, "shared").listFiles { f -> f.name.startsWith("transient_") && f.lastModified() < limit }
+        val limit = System.currentTimeMillis() - CACHE_MAX_AGE_MS
+        File(cacheDir, "shared").listFiles { f -> f.isFile && f.lastModified() < limit }
             ?.forEach { it.delete() }
+        cacheDir.listFiles { f ->
+            f.isFile && f.lastModified() < limit && (
+                f.name.endsWith(".docx") || f.name.endsWith(".sscbak") ||
+                    f.name in setOf("id_front.pdf", "id_back.pdf", "restore_src.bin", "restore_plain.zip")
+                )
+        }?.forEach { it.delete() }
     }
 
     fun shareDocSecure(doc: StoreItem.Document, password: String) {
@@ -631,7 +717,7 @@ class MainActivity : FragmentActivity() {
                         putExtra(Intent.EXTRA_STREAM, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    externalLaunch { startActivity(Intent.createChooser(send, "Trimite documentul protejat")) }
+                    externalLaunch { startActivity(Intent.createChooser(send, getString(R.string.share_protected_chooser))) }
                 } else {
                     toast(getString(R.string.err_protect))
                 }
@@ -651,12 +737,10 @@ class MainActivity : FragmentActivity() {
             setDataAndType(uri, "application/pdf")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        externalLaunch {
-            try {
-                startActivity(Intent.createChooser(view, "Deschide cu"))
-            } catch (e: android.content.ActivityNotFoundException) {
-                toast(getString(R.string.no_pdf_app))
-            }
+        try {
+            externalLaunch { startActivity(Intent.createChooser(view, getString(R.string.open_with))) }
+        } catch (e: android.content.ActivityNotFoundException) {
+            toast(getString(R.string.no_pdf_app))
         }
     }
 
@@ -664,8 +748,13 @@ class MainActivity : FragmentActivity() {
 
     /** Rulează o operație pe PDF în fundal, apoi reîmprospătează și reindexează textul. */
     fun runPageEdit(doc: StoreItem.Document, block: () -> Boolean) {
+        editsRunning++
         lifecycleScope.launch(Dispatchers.IO) {
-            val ok = block()
+            val ok = try {
+                runCatching { block() }.getOrDefault(false)
+            } finally {
+                withContext(Dispatchers.Main) { editsRunning-- }
+            }
             withContext(Dispatchers.Main) {
                 if (!ok) toast(getString(R.string.op_failed))
                 refresh()
@@ -750,7 +839,8 @@ class MainActivity : FragmentActivity() {
         toast(getString(R.string.creating_word))
         lifecycleScope.launch(Dispatchers.IO) {
             val out = File(cacheDir, "${doc.name}.docx")
-            val ok = DocxExport.export(doc.file, out)
+            // Un PDF protejat cu parolă sau corupt nu trebuie să închidă aplicația.
+            val ok = runCatching { DocxExport.export(doc.file, out) }.getOrDefault(false)
             withContext(Dispatchers.Main) {
                 if (!ok) {
                     toast(getString(R.string.word_fail))
