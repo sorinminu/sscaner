@@ -270,5 +270,4 @@ La disinstallazione elimina i dati dell\'app dal telefono. Hai il diritto di pre
     </string-array>
     <string name="share_doc_chooser">Invia il documento</string>
     <string name="share_protected_chooser">Invia il documento protetto</string>
-    <string name="open_with">Apri con</string>
 </resources>

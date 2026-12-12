@@ -270,5 +270,4 @@ Uninstalling deletes the app\'s data from your phone. You have the right to lodg
     </string-array>
     <string name="share_doc_chooser">Send the document</string>
     <string name="share_protected_chooser">Send the protected document</string>
-    <string name="open_with">Open with</string>
 </resources>

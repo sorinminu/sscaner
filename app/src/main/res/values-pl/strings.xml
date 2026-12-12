@@ -270,5 +270,4 @@ Odinstalowanie usuwa dane aplikacji z telefonu. Masz prawo złożyć skargę do 
     </string-array>
     <string name="share_doc_chooser">Wyślij dokument</string>
     <string name="share_protected_chooser">Wyślij chroniony dokument</string>
-    <string name="open_with">Otwórz za pomocą</string>
 </resources>

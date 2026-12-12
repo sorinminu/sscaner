@@ -270,5 +270,4 @@ Desinstalar la aplicación borra sus datos de tu teléfono. Tienes derecho a pre
     </string-array>
     <string name="share_doc_chooser">Enviar el documento</string>
     <string name="share_protected_chooser">Enviar el documento protegido</string>
-    <string name="open_with">Abrir con</string>
 </resources>

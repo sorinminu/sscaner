@@ -270,5 +270,4 @@ Dezinstalarea șterge datele aplicației de pe telefon. Ai dreptul să depui pl�
     </string-array>
     <string name="share_doc_chooser">Trimite documentul</string>
     <string name="share_protected_chooser">Trimite documentul protejat</string>
-    <string name="open_with">Deschide cu</string>
 </resources>

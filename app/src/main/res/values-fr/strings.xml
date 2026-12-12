@@ -270,5 +270,4 @@ La désinstallation supprime les données de l\'application de votre téléphone
     </string-array>
     <string name="share_doc_chooser">Envoyer le document</string>
     <string name="share_protected_chooser">Envoyer le document protégé</string>
-    <string name="open_with">Ouvrir avec</string>
 </resources>

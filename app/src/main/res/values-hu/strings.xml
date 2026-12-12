@@ -270,5 +270,4 @@ A törlés eltávolítja az alkalmazás adatait a telefonról. Jogod van panaszt
     </string-array>
     <string name="share_doc_chooser">Dokumentum küldése</string>
     <string name="share_protected_chooser">Védett dokumentum küldése</string>
-    <string name="open_with">Megnyitás ezzel</string>
 </resources>

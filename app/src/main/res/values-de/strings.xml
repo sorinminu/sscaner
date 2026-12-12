@@ -270,5 +270,4 @@ Beim Deinstallieren werden die Daten der App von deinem Telefon gelöscht. Du ha
     </string-array>
     <string name="share_doc_chooser">Dokument senden</string>
     <string name="share_protected_chooser">Geschütztes Dokument senden</string>
-    <string name="open_with">Öffnen mit</string>
 </resources>
