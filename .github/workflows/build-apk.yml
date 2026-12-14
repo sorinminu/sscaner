@@ -1,9 +1,18 @@
 name: Build APK
 
+# Push pe main: APK-ul semnat. AAB-ul pentru Google Play doar la cerere (Actions → Build APK → Run workflow),
+# ca să nu consume minute la fiecare push. Commit-urile doar cu documentație nu pornesc build.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
+# Un push nou anulează build-ul încă în lucru pe același branch: contează doar ultimul.
+concurrency:
+  group: build-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -33,12 +42,13 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/sscaner-release.jks"
           echo "SSCANER_KEYSTORE_PATH=$RUNNER_TEMP/sscaner-release.jks" >> "$GITHUB_ENV"
 
-      - name: Construiește APK-ul de release
+      - name: Construiește APK-ul de release (și AAB-ul, doar la cerere)
         env:
+          TASKS: ${{ github.event_name == 'workflow_dispatch' && ':app:assembleRelease :app:bundleRelease' || ':app:assembleRelease' }}
           SSCANER_KEYSTORE_PASSWORD: ${{ secrets.SSCANER_KEYSTORE_PASSWORD }}
           SSCANER_KEY_ALIAS: ${{ secrets.SSCANER_KEY_ALIAS }}
           SSCANER_KEY_PASSWORD: ${{ secrets.SSCANER_KEY_PASSWORD }}
-        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon -PversionCode=${{ github.run_number }}
+        run: gradle $TASKS --no-daemon -PversionCode=${{ github.run_number }}
 
       - name: Afișează permisiunile din manifestul final
         run: |
@@ -51,9 +61,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" \
-            app/build/outputs/apk/release/app-release.apk \
-            app/build/outputs/bundle/release/app-release.aab \
+          FILES=(app/build/outputs/apk/release/app-release.apk)
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          [ -f "$AAB" ] && FILES+=("$AAB")
+          gh release create "$TAG" "${FILES[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
