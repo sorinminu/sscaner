@@ -268,4 +268,6 @@ Odinstalowanie usuwa dane aplikacji z telefonu. Masz prawo złożyć skargę do 
         <item>W Ustawieniach możesz włączyć automatyczną zmianę nazwy, blokadę odciskiem palca i motyw. W menu Więcej Eksportuj kopię zapasową zapisuje dokumenty do pliku zaszyfrowanego hasłem, które wybierzesz; hasła nie da się odzyskać i bez niego kopii nie da się przywrócić. Przywróć kopię zapasową odtwarza dokumenty i pyta o hasło.</item>
         <item>Skanuj przy rozproszonym świetle, bez odblasków. Regularnie twórz kopie zapasowe, bo odinstalowanie aplikacji usuwa dokumenty.</item>
     </string-array>
+    <string name="share_doc_chooser">Wyślij dokument</string>
+    <string name="share_protected_chooser">Wyślij chroniony dokument</string>
 </resources>

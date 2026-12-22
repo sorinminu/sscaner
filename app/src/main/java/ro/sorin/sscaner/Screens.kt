@@ -456,8 +456,13 @@ private fun BrowserScreen(activity: MainActivity) {
     }
 
     val folderItems = remember(current, version, sort) { store.list(current, sort) }
-    val results = remember(query, version) { store.search(query) }
-    val recents = remember(version, isRoot) { if (isRoot) store.recents(6) else emptyList() }
+    // Căutarea și documentele recente parcurg tot depozitul: în fundal, nu la fiecare tastă pe firul principal.
+    val results by produceState(emptyList<StoreItem.Document>(), query, version) {
+        value = withContext(Dispatchers.IO) { store.search(query) }
+    }
+    val recents by produceState(emptyList<StoreItem.Document>(), version, isRoot) {
+        value = if (isRoot) withContext(Dispatchers.IO) { store.recents(6) } else emptyList()
+    }
     val crumbs = remember(current, version) { store.crumbs(current) }
     val selectedItems = folderItems.filter { it.file.absolutePath in selected }
     val selectedDocs = selectedItems.filterIsInstance<StoreItem.Document>()
@@ -2240,16 +2245,19 @@ private fun PageRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
+                // Cât rulează o editare, indexurile paginilor din ecran pot fi deja depășite.
+                val idle = activity.editsRunning == 0
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.movePage(doc.file, index, index - 1) } },
-                    enabled = index > 0,
+                    enabled = idle && index > 0,
                 ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.up)) }
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.movePage(doc.file, index, index + 1) } },
-                    enabled = index < count - 1,
+                    enabled = idle && index < count - 1,
                 ) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.down)) }
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.rotatePage(doc.file, index) } },
+                    enabled = idle,
                 ) { Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.rotate)) }
                 IconButton(onClick = onSign) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.sign)) }
                 IconButton(onClick = { activity.extractPage(doc, index) }) {
@@ -2257,7 +2265,7 @@ private fun PageRow(
                 }
                 IconButton(
                     onClick = { activity.runPageEdit(doc) { PdfOps.deletePage(doc.file, index) } },
-                    enabled = count > 1,
+                    enabled = idle && count > 1,
                 ) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete)) }
             }
         }

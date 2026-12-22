@@ -4,7 +4,9 @@ Aplicație Android pentru scanarea documentelor în PDF. Detectează automat mar
 
 ## Stare
 
-Versiunea 0.1.0: scanare cu ML Kit Document Scanner, listă de documente, partajare și ștergere. Fără OCR și fără sincronizare în cloud.
+Versiunea 1.0.0: scanare cu ML Kit Document Scanner, foldere, OCR și căutare după conținut, editarea paginilor
+(rotire, ordine, filtre, redactare, semnătură, ștampilă), export Word, partajare (inclusiv cu parolă și în rețeaua
+locală), termene de expirare cu memento, blocare cu amprentă și backup criptat. Fără sincronizare în cloud.
 
 ## Cerințe
 
@@ -21,8 +23,16 @@ Versiunea 0.1.0: scanare cu ML Kit Document Scanner, listă de documente, partaj
 ## Structură
 
 - `app/src/main/java/ro/sorin/sscaner/MainActivity.kt`: interfața Compose și fluxul de scanare.
-- `app/src/main/java/ro/sorin/sscaner/DocumentStore.kt`: salvarea, listarea și ștergerea PDF-urilor în memoria aplicației.
+- `app/src/main/java/ro/sorin/sscaner/Screens.kt`: ecranele aplicației.
+- `app/src/main/java/ro/sorin/sscaner/DocumentStore.kt`: documentele, folderele, indexurile (OCR, metadate) și backup-ul.
+- `app/src/main/java/ro/sorin/sscaner/PdfOps.kt`: operațiile pe PDF (randare, editare, filtre, OCR).
 - `app/src/main/res/xml/file_paths.xml`: permite partajarea fișierelor prin FileProvider.
+
+## Backup
+
+Backup-ul e un ZIP criptat cu AES-256-GCM, cu cheia derivată din parolă (PBKDF2, 200.000 de iterații).
+Formatul curent (`SSC2`) criptează pe bucăți de 1 MiB, deci merge și pentru depozite mari.
+Backup-urile vechi (`SSCB`) se pot restaura în continuare.
 
 ## Fonturi
 

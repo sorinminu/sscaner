@@ -268,4 +268,6 @@ Beim Deinstallieren werden die Daten der App von deinem Telefon gelöscht. Du ha
         <item>In den Einstellungen kannst du die automatische Umbenennung, die Fingerabdrucksperre und das Design aktivieren. Unter Mehr speichert Backup exportieren deine Dokumente in einer Datei, die mit einem Passwort deiner Wahl verschlüsselt ist; das Passwort kann nicht wiederhergestellt werden, und ohne es lässt sich das Backup nicht wiederherstellen. Backup wiederherstellen bringt die Dokumente zurück und fragt nach dem Passwort.</item>
         <item>Scanne bei diffusem Licht ohne Reflexe. Erstelle regelmäßig ein Backup, denn beim Deinstallieren der App werden die Dokumente gelöscht.</item>
     </string-array>
+    <string name="share_doc_chooser">Dokument senden</string>
+    <string name="share_protected_chooser">Geschütztes Dokument senden</string>
 </resources>

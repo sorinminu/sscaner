@@ -30,9 +30,10 @@ object DocxExport {
     private const val REL_OFFICE_DOC = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"
 
     fun export(pdf: File, out: File): Boolean {
-        val pages = PdfOps.pageCount(pdf)
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         return try {
+            // În try: un PDF protejat cu parolă face PdfRenderer să arunce o excepție.
+            val pages = PdfOps.pageCount(pdf)
             val body = StringBuilder()
             val media = mutableListOf<Pair<String, ByteArray>>()
             val docRels = StringBuilder()

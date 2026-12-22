@@ -268,4 +268,6 @@ Dezinstalarea șterge datele aplicației de pe telefon. Ai dreptul să depui pl�
         <item>Din Setări poți activa redenumirea automată, blocarea cu amprentă și tema. Din Mai mult, Exportă backup salvează documentele într-un fișier criptat cu parola pe care o alegi; parola nu poate fi recuperată, iar fără ea backup-ul nu se poate restaura. Restaurează backup le readuce și cere parola.</item>
         <item>Scanează cu lumină difuză, fără reflexii. Fă backup periodic, pentru că dezinstalarea aplicației șterge documentele.</item>
     </string-array>
+    <string name="share_doc_chooser">Trimite documentul</string>
+    <string name="share_protected_chooser">Trimite documentul protejat</string>
 </resources>
