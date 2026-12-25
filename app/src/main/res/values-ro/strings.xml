@@ -170,7 +170,6 @@
     <string name="expiry_soon_count">%1$d document(e) expiră în curând</string>
     <string name="expiry_channel">Termene de expirare</string>
     <string name="expires_on">Expiră %1$s</string>
-    <string name="pages_count">%1$d pagini · </string>
     <string name="settings_footer">SSCANER %1$s · Dezvoltat de Minu Sorin</string>
     <string name="lan_not_found">Nu există.</string>
     <string name="lan_no_docs">Nu există documente.</string>
@@ -270,4 +269,17 @@ Dezinstalarea șterge datele aplicației de pe telefon. Ai dreptul să depui pl�
     </string-array>
     <string name="share_doc_chooser">Trimite documentul</string>
     <string name="share_protected_chooser">Trimite documentul protejat</string>
+    <string name="password_confirm">Confirmă parola</string>
+    <string name="password_mismatch">Parolele nu coincid</string>
+    <string name="password_min8">Minim 8 caractere</string>
+    <string name="filter_confirm_title">Aplici filtrul?</string>
+    <string name="filter_confirm_text">Toate paginile devin imagini, iar textul nu mai poate fi selectat. Operația nu se poate anula.</string>
+    <string name="delete_page_confirm">Ștergi pagina %1$d?</string>
+    <string name="undo_warning">Operația nu se poate anula.</string>
+    <string name="smart_remove_confirm">Ștergi folderul inteligent „%1$s”?</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d pagină · </item>
+        <item quantity="few">%d pagini · </item>
+        <item quantity="other">%d de pagini · </item>
+    </plurals>
 </resources>

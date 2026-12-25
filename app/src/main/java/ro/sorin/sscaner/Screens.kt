@@ -4,6 +4,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.window.DialogProperties
@@ -147,7 +150,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun AppRoot(activity: MainActivity) {
@@ -241,15 +243,19 @@ private fun SettingsScreen(activity: MainActivity) {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = {
-                    TextButton(onClick = { activity.showSettings = false }) { Text(stringResource(R.string.back)) }
+                    IconButton(onClick = { activity.showSettings = false }) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                 },
             )
         },
     ) { padding ->
+        // Derulabil: pe ecrane mici sau cu fontul mărit, linkurile de jos (confidențialitate, termeni) rămân accesibile.
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -293,20 +299,31 @@ private fun SettingsScreen(activity: MainActivity) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val accentNames = stringArrayResource(R.array.accent_names)
                 FolderAccents.forEachIndexed { index, color ->
+                    val isSelected = activity.accentIndex == index
+                    // Zona de atingere are 48 dp, cercul desenat rămâne de 36 dp.
                     Box(
                         modifier = Modifier
-                            .padding(end = 10.dp)
-                            .size(36.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .background(color)
-                            .border(
-                                width = if (activity.accentIndex == index) 3.dp else 0.dp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                shape = CircleShape,
-                            )
                             .clickable { activity.setAccent(index) }
-                            .semantics { contentDescription = accentNames[index] },
-                    )
+                            .semantics {
+                                contentDescription = accentNames[index]
+                                selected = isSelected
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(color)
+                                .border(
+                                    width = if (isSelected) 3.dp else 0.dp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    shape = CircleShape,
+                                ),
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -314,7 +331,7 @@ private fun SettingsScreen(activity: MainActivity) {
                 Text(stringResource(R.string.guide))
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -369,7 +386,9 @@ private fun GuideScreen(activity: MainActivity) {
             TopAppBar(
                 title = { Text(stringResource(R.string.guide)) },
                 navigationIcon = {
-                    TextButton(onClick = { activity.showGuide = false }) { Text(stringResource(R.string.back)) }
+                    IconButton(onClick = { activity.showGuide = false }) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                 },
             )
         },
@@ -416,7 +435,7 @@ private fun SettingSwitch(title: String, subtitle: String?, checked: Boolean, on
 
 @Composable
 private fun ChoiceButton(label: String, selected: Boolean, onClick: () -> Unit) {
-    TextButton(onClick = onClick) {
+    TextButton(onClick = onClick, modifier = Modifier.semantics { this.selected = selected }) {
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
@@ -450,6 +469,10 @@ private fun BrowserScreen(activity: MainActivity) {
     var moving by remember { mutableStateOf<List<StoreItem>>(emptyList()) }
     var tagging by remember { mutableStateOf<StoreItem.Document?>(null) }
     var lanOpen by rememberSaveable { mutableStateOf(false) }
+    var smartRemove by remember { mutableStateOf<String?>(null) }
+
+    // Selecția ține de folderul în care a fost făcută: la schimbarea folderului se golește.
+    LaunchedEffect(current) { selected = emptySet() }
 
     if (lanOpen) {
         LanShareDialog(root = store.root, onDismiss = { lanOpen = false })
@@ -522,7 +545,7 @@ private fun BrowserScreen(activity: MainActivity) {
                                 if (selectedDocs.isNotEmpty()) {
                                     val allFavorite = selectedDocs.all { store.getMeta(it).favorite }
                                     DropdownMenuItem(
-                                        text = { Text(if (allFavorite) stringResource(R.string.unfavorite) else "Favorit") },
+                                        text = { Text(stringResource(if (allFavorite) R.string.unfavorite else R.string.favorite)) },
                                         onClick = {
                                             selMenuOpen = false
                                             activity.setFavoriteFor(selectedDocs, !allFavorite)
@@ -736,41 +759,48 @@ private fun BrowserScreen(activity: MainActivity) {
                         .padding(16.dp),
                 )
             }
-            if (!searching && activity.smartFolders.isNotEmpty()) {
+            val list: List<StoreItem> = if (searching) results else folderItems
+            val folderRows = if (searching) emptyList<StoreItem.Folder>() else list.filterIsInstance<StoreItem.Folder>()
+            val docRows = if (searching) list else list.filterIsInstance<StoreItem.Document>()
+            val showSmart = !searching && activity.smartFolders.isNotEmpty()
+            val showRecents = !searching && recents.isNotEmpty()
+            val listPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp)
+            val smartRow: @Composable () -> Unit = {
                 SmartFolderRow(
                     names = activity.smartFolders.toList(),
                     onOpen = {
                         query = it
                         searching = true
                     },
-                    onRemove = { activity.removeSmartFolder(it) },
+                    onRemove = { smartRemove = it },
                 )
             }
-            if (!searching && recents.isNotEmpty()) {
+            val recentsRow: @Composable () -> Unit = {
                 RecentsRow(recents = recents, onOpen = { activity.preview = it })
             }
-
-            val list: List<StoreItem> = if (searching) results else folderItems
-            val folderRows = if (searching) emptyList<StoreItem.Folder>() else list.filterIsInstance<StoreItem.Folder>()
-            val docRows = if (searching) list else list.filterIsInstance<StoreItem.Document>()
-            if (list.isEmpty()) {
+            val emptyBox: @Composable () -> Unit = {
                 Box(
                     modifier = Modifier
-                        .weight(1f)
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(vertical = 48.dp, horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     EmptyState(searching = searching, hasQuery = query.isNotBlank())
                 }
-            } else if (activity.gridView && !searching) {
+            }
+            // Folderele inteligente și documentele recente se derulează odată cu lista,
+            // ca pe ecrane mici sau în modul peisaj să rămână loc pentru documente.
+            if (activity.gridView && !searching) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                    contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (showSmart) item(span = { GridItemSpan(maxLineSpan) }) { smartRow() }
+                    if (showRecents) item(span = { GridItemSpan(maxLineSpan) }) { recentsRow() }
+                    if (list.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { emptyBox() }
                     if (folderRows.isNotEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.folders_title)) }
                         gridItems(folderRows, key = { it.file.absolutePath }, span = { GridItemSpan(maxLineSpan) }) { folder ->
@@ -800,9 +830,12 @@ private fun BrowserScreen(activity: MainActivity) {
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
+                    contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (showSmart) item { smartRow() }
+                    if (showRecents) item { recentsRow() }
+                    if (list.isEmpty()) item { emptyBox() }
                     if (folderRows.isNotEmpty()) {
                         item { SectionTitle(stringResource(R.string.folders_title)) }
                         items(folderRows, key = { it.file.absolutePath }) { folder ->
@@ -941,6 +974,19 @@ private fun BrowserScreen(activity: MainActivity) {
         )
     }
 
+    smartRemove?.let { name ->
+        ConfirmDialog(
+            title = stringResource(R.string.smart_remove_confirm, name),
+            text = "",
+            confirmLabel = stringResource(R.string.delete),
+            onDismiss = { smartRemove = null },
+            onConfirm = {
+                activity.removeSmartFolder(name)
+                smartRemove = null
+            },
+        )
+    }
+
     tagging?.let { doc ->
         TagsDialog(
             initial = store.getMeta(doc).tags,
@@ -1010,14 +1056,12 @@ private fun OcrStatus() {
     }
 }
 
-/** Căutările salvate: atingi ca să deschizi, apăsare lungă ca să le ștergi. */
+/** Căutările salvate: atingi ca să deschizi, apăsare lungă ca să le ștergi (cu confirmare). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SmartFolderRow(names: List<String>, onOpen: (String) -> Unit, onRemove: (String) -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
             stringResource(R.string.smart_folders_title),
@@ -1133,9 +1177,7 @@ private fun LanShareDialog(root: File, onDismiss: () -> Unit) {
 @Composable
 private fun RecentsRow(recents: List<StoreItem.Document>, onOpen: (StoreItem.Document) -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
             stringResource(R.string.recent_title),
@@ -1191,13 +1233,15 @@ private fun FolderRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val count = remember(folder.file.absolutePath, activity.version) {
-        activity.store.list(folder.file, activity.sortMode).size
+    // Listarea folderului citește și metadatele: în fundal, nu pe firul principal la fiecare reîmprospătare.
+    val count by produceState<Int?>(null, folder.file.absolutePath, activity.version) {
+        value = withContext(Dispatchers.IO) { runCatching { activity.store.list(folder.file, activity.sortMode).size }.getOrNull() }
     }
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { this.selected = selected }
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                 .padding(horizontal = 4.dp, vertical = 14.dp),
@@ -1216,7 +1260,7 @@ private fun FolderRow(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                count.toString(),
+                count?.toString().orEmpty(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -1251,10 +1295,13 @@ private fun ItemCard(
     }
 
     val cardShape = RoundedCornerShape(12.dp)
+    // Metadatele se citesc o singură dată pe card.
+    val meta = (item as? StoreItem.Document)?.let { activity.store.getMeta(it) }
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(2.dp, cardShape)
+            .semantics { this.selected = selected }
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = cardShape,
         colors = cardColors,
@@ -1281,8 +1328,8 @@ private fun ItemCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (item is StoreItem.Document) {
-                        DocInfo(activity = activity, doc = item)
+                    if (item is StoreItem.Document && meta != null) {
+                        DocInfo(activity = activity, doc = item, meta = meta)
                     }
                     if (subtitle != null) {
                         Text(
@@ -1292,8 +1339,8 @@ private fun ItemCard(
                         )
                     }
                 }
-                if (item is StoreItem.Document && activity.store.getMeta(item).favorite) {
-                    Text("★", style = MaterialTheme.typography.titleMedium)
+                if (meta?.favorite == true) {
+                    FavoriteMark(style = MaterialTheme.typography.titleMedium)
                 }
             }
             if (item is StoreItem.Document && !selected) {
@@ -1337,6 +1384,7 @@ private fun ItemTile(
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics { this.selected = selected }
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         colors = cardColors,
     ) {
@@ -1353,11 +1401,18 @@ private fun ItemTile(
                     modifier = Modifier.weight(1f),
                 )
                 if (item is StoreItem.Document && activity.store.getMeta(item).favorite) {
-                    Text("★", style = MaterialTheme.typography.titleSmall)
+                    FavoriteMark(style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
     }
+}
+
+/** Steluța de favorit, citită de TalkBack ca „Favorit”, nu ca „stea neagră”. */
+@Composable
+private fun FavoriteMark(style: androidx.compose.ui.text.TextStyle) {
+    val label = stringResource(R.string.favorite)
+    Text("★", style = style, modifier = Modifier.semantics { contentDescription = label })
 }
 
 @Composable
@@ -1406,23 +1461,26 @@ private fun DocThumb(file: File, modifier: Modifier) {
     }
 }
 
+// pluralStringResource a fost experimentală în versiunile mai vechi de Compose; opt-in-ul nu strică în cele noi.
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-private fun DocInfo(activity: MainActivity, doc: StoreItem.Document) {
+private fun DocInfo(activity: MainActivity, doc: StoreItem.Document, meta: DocMeta) {
     val version = activity.version
     val pages by produceState<Int?>(null, doc.file.absolutePath, version) {
         value = withContext(Dispatchers.IO) {
             runCatching { PdfOps.pageCount(doc.file) }.getOrNull()
         }
     }
-    val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale("ro"))
+    // Data în formatul limbii telefonului, nu fix în română.
+    val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
         .format(Date(doc.modifiedAt))
-    val pageText = pages?.let { stringResource(R.string.pages_count, it) }.orEmpty()
+    val pageText = pages?.let { pluralStringResource(R.plurals.pages_count, it, it) }.orEmpty()
     Text(
         "$pageText$date",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    activity.store.getMeta(doc).expires?.let { raw ->
+    meta.expires?.let { raw ->
         runCatching { LocalDate.parse(raw) }.getOrNull()?.let { date ->
             val soon = !date.isAfter(LocalDate.now().plusDays(7))
             Text(
@@ -1432,7 +1490,7 @@ private fun DocInfo(activity: MainActivity, doc: StoreItem.Document) {
             )
         }
     }
-    val tags = activity.store.getMeta(doc).tags
+    val tags = meta.tags
     if (tags.isNotEmpty()) {
         Text(
             tags.joinToString("  ") { "#$it" },
@@ -1479,7 +1537,13 @@ private fun ExpiryDialog(current: String?, onDismiss: () -> Unit, onPick: (Strin
             }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.expiry_remove)) }
+            Row {
+                // „Șterge termenul” apare doar dacă documentul are un termen; „Anulează” doar închide.
+                if (current != null) {
+                    TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.expiry_remove)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
         },
     ) {
         DatePicker(state = state)
@@ -1904,7 +1968,11 @@ private fun ConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(text) },
+        text = if (text.isNotEmpty()) {
+            { Text(text) }
+        } else {
+            null
+        },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirmLabel) }
         },
@@ -1957,7 +2025,9 @@ private fun MoveDialog(
     val targets = listOf(store.root) + store.allFolders()
     val valid = targets.filter { target ->
         val path = target.canonicalPath
-        blocked.none { path == it || path.startsWith(it + File.separator) }
+        // Nici folderul în care se află deja toate elementele: mutarea acolo n-ar schimba nimic.
+        blocked.none { path == it || path.startsWith(it + File.separator) } &&
+            !moving.all { it.file.parentFile?.canonicalPath == path }
     }
 
     AlertDialog(
@@ -2001,6 +2071,7 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
     var compressOpen by remember { mutableStateOf(false) }
     var redactOpen by remember { mutableStateOf(false) }
     var placeRequest by remember { mutableStateOf<PlacementRequest?>(null) }
+    var pendingFilter by remember { mutableStateOf<PdfFilter?>(null) }
 
     BackHandler { activity.preview = null }
 
@@ -2014,8 +2085,11 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                     }
                 },
                 actions = {
-                    TextButton(onClick = { activity.toggleFavorite(doc) }) {
-                        Text(if (favorite) "★" else "☆")
+                    IconButton(onClick = { activity.toggleFavorite(doc) }) {
+                        Icon(
+                            if (favorite) Icons.Filled.Star else StarOutlineIcon,
+                            contentDescription = stringResource(if (favorite) R.string.unfavorite else R.string.favorite),
+                        )
                     }
                     IconButton(onClick = { activity.openDoc(doc) }) {
                         Icon(EyeIcon, contentDescription = stringResource(R.string.open))
@@ -2071,21 +2145,21 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
                                 text = { Text(stringResource(R.string.filter_gray)) },
                                 onClick = {
                                     menuOpen = false
-                                    activity.applyFilter(doc, PdfFilter.GRAY)
+                                    pendingFilter = PdfFilter.GRAY
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.filter_bw)) },
                                 onClick = {
                                     menuOpen = false
-                                    activity.applyFilter(doc, PdfFilter.BLACK_WHITE)
+                                    pendingFilter = PdfFilter.BLACK_WHITE
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.filter_contrast)) },
                                 onClick = {
                                     menuOpen = false
-                                    activity.applyFilter(doc, PdfFilter.CONTRAST)
+                                    pendingFilter = PdfFilter.CONTRAST
                                 },
                             )
                             DropdownMenuItem(
@@ -2156,6 +2230,19 @@ private fun PageEditorScreen(activity: MainActivity, doc: StoreItem.Document) {
             },
         )
     }
+    // Filtrul transformă paginile în imagini și nu se poate anula: cere confirmare.
+    pendingFilter?.let { filter ->
+        ConfirmDialog(
+            title = stringResource(R.string.filter_confirm_title),
+            text = stringResource(R.string.filter_confirm_text),
+            confirmLabel = stringResource(R.string.apply),
+            onDismiss = { pendingFilter = null },
+            onConfirm = {
+                pendingFilter = null
+                activity.applyFilter(doc, filter)
+            },
+        )
+    }
     if (compressOpen) {
         CompressDialog(
             onDismiss = { compressOpen = false },
@@ -2213,6 +2300,20 @@ private fun PageRow(
     onSign: () -> Unit,
 ) {
     val version = activity.version
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (confirmDelete) {
+        // Ștergerea unei pagini nu se poate anula.
+        ConfirmDialog(
+            title = stringResource(R.string.delete_page_confirm, index + 1),
+            text = stringResource(R.string.undo_warning),
+            confirmLabel = stringResource(R.string.delete),
+            onDismiss = { confirmDelete = false },
+            onConfirm = {
+                confirmDelete = false
+                activity.runPageEdit(doc) { PdfOps.deletePage(doc.file, index) }
+            },
+        )
+    }
     val bitmap by produceState<Bitmap?>(null, doc.file.absolutePath, index, version) {
         value = withContext(Dispatchers.IO) {
             runCatching { PdfOps.renderPage(doc.file, index, 480) }.getOrNull()
@@ -2264,7 +2365,7 @@ private fun PageRow(
                     Icon(ExtractIcon, contentDescription = stringResource(R.string.extract))
                 }
                 IconButton(
-                    onClick = { activity.runPageEdit(doc) { PdfOps.deletePage(doc.file, index) } },
+                    onClick = { confirmDelete = true },
                     enabled = idle && count > 1,
                 ) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete)) }
             }
@@ -2285,10 +2386,13 @@ private fun SignatureDialog(onDismiss: () -> Unit, onSave: (ByteArray) -> Unit) 
         title = { Text(stringResource(R.string.signature)) },
         text = {
             Column {
+                // Fundal alb ca hârtia: în tema întunecată, liniile negre n-ar fi vizibile pe fundalul dialogului.
                 Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
+                        .background(Color.White)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .onSizeChanged { boxSize = it }
                         .pointerInput(Unit) {
                             detectDragGestures(
@@ -2365,6 +2469,7 @@ private fun PostScanDialog(activity: MainActivity, doc: StoreItem.Document) {
     var askSend by remember { mutableStateOf(false) }
     var withPassword by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
     if (!askSend) {
         AlertDialog(
             onDismissRequest = { activity.finishPostScan(doc) },
@@ -2394,6 +2499,13 @@ private fun PostScanDialog(activity: MainActivity, doc: StoreItem.Document) {
                             singleLine = true,
                             label = { Text(stringResource(R.string.transient_password)) },
                             supportingText = { Text(stringResource(R.string.password_min)) },
+                            visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            trailingIcon = {
+                                TextButton(onClick = { visible = !visible }) {
+                                    Text(stringResource(if (visible) R.string.t_hide else R.string.t_show))
+                                }
+                            },
                         )
                     }
                     Spacer(Modifier.height(8.dp))
@@ -2417,10 +2529,20 @@ private fun PostScanDialog(activity: MainActivity, doc: StoreItem.Document) {
     }
 }
 
+/**
+ * Parola backup-ului. La export se cere de două ori și are minim 8 caractere: o greșeală de tastare
+ * ar face backup-ul imposibil de restaurat, iar fișierul poate ajunge oriunde (email, cloud).
+ * La restaurare se acceptă orice lungime, pentru backup-urile vechi făcute cu minim 4 caractere.
+ */
 @Composable
 private fun BackupPasswordDialog(activity: MainActivity, state: BackupDialog) {
     var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
     val exporting = state is BackupDialog.Export
+    val mismatch = exporting && confirm.isNotEmpty() && confirm != password
+    val canConfirm = if (exporting) password.length >= 8 && confirm == password else password.isNotEmpty()
+    val transformation = if (visible) VisualTransformation.None else PasswordVisualTransformation()
     AlertDialog(
         onDismissRequest = { activity.closeBackupDialog() },
         title = { Text(stringResource(R.string.backup_password_title)) },
@@ -2436,16 +2558,41 @@ private fun BackupPasswordDialog(activity: MainActivity, state: BackupDialog) {
                     value = password,
                     onValueChange = { password = it },
                     singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = transformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     label = { Text(stringResource(R.string.transient_password)) },
-                    supportingText = { Text(stringResource(R.string.password_min)) },
+                    supportingText = if (exporting) {
+                        { Text(stringResource(R.string.password_min8)) }
+                    } else {
+                        null
+                    },
+                    trailingIcon = {
+                        TextButton(onClick = { visible = !visible }) {
+                            Text(stringResource(if (visible) R.string.t_hide else R.string.t_show))
+                        }
+                    },
                 )
+                if (exporting) {
+                    OutlinedTextField(
+                        value = confirm,
+                        onValueChange = { confirm = it },
+                        singleLine = true,
+                        visualTransformation = transformation,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        label = { Text(stringResource(R.string.password_confirm)) },
+                        isError = mismatch,
+                        supportingText = if (mismatch) {
+                            { Text(stringResource(R.string.password_mismatch)) }
+                        } else {
+                            null
+                        },
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
-                enabled = password.length >= 4,
+                enabled = canConfirm,
                 onClick = { activity.confirmBackupDialog(password) },
             ) { Text(stringResource(R.string.backup_confirm)) }
         },

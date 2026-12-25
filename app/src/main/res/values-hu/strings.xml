@@ -170,7 +170,6 @@
     <string name="expiry_soon_count">%1$d dokumentum hamarosan lejár</string>
     <string name="expiry_channel">Lejárati dátumok</string>
     <string name="expires_on">Lejár: %1$s</string>
-    <string name="pages_count">%1$d oldal · </string>
     <string name="settings_footer">SSCANER %1$s · Fejlesztette: Minu Sorin</string>
     <string name="lan_not_found">Nem található.</string>
     <string name="lan_no_docs">Nincsenek dokumentumok.</string>
@@ -270,4 +269,16 @@ A törlés eltávolítja az alkalmazás adatait a telefonról. Jogod van panaszt
     </string-array>
     <string name="share_doc_chooser">Dokumentum küldése</string>
     <string name="share_protected_chooser">Védett dokumentum küldése</string>
+    <string name="password_confirm">Jelszó megerősítése</string>
+    <string name="password_mismatch">A jelszavak nem egyeznek</string>
+    <string name="password_min8">Legalább 8 karakter</string>
+    <string name="filter_confirm_title">Alkalmazod a szűrőt?</string>
+    <string name="filter_confirm_text">Minden oldal képpé válik, a szöveg többé nem jelölhető ki. Nem vonható vissza.</string>
+    <string name="delete_page_confirm">Törlöd a(z) %1$d. oldalt?</string>
+    <string name="undo_warning">Nem vonható vissza.</string>
+    <string name="smart_remove_confirm">Törlöd a(z) „%1$s” intelligens mappát?</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d oldal · </item>
+        <item quantity="other">%d oldal · </item>
+    </plurals>
 </resources>

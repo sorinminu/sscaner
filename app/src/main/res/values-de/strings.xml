@@ -170,7 +170,6 @@
     <string name="expiry_soon_count">%1$d Dokument(e) laufen bald ab</string>
     <string name="expiry_channel">Ablauftermine</string>
     <string name="expires_on">Läuft ab am %1$s</string>
-    <string name="pages_count">%1$d Seiten · </string>
     <string name="settings_footer">SSCANER %1$s · Entwickelt von Minu Sorin</string>
     <string name="lan_not_found">Nicht gefunden.</string>
     <string name="lan_no_docs">Keine Dokumente.</string>
@@ -270,4 +269,16 @@ Beim Deinstallieren werden die Daten der App von deinem Telefon gelöscht. Du ha
     </string-array>
     <string name="share_doc_chooser">Dokument senden</string>
     <string name="share_protected_chooser">Geschütztes Dokument senden</string>
+    <string name="password_confirm">Passwort bestätigen</string>
+    <string name="password_mismatch">Die Passwörter stimmen nicht überein</string>
+    <string name="password_min8">Mindestens 8 Zeichen</string>
+    <string name="filter_confirm_title">Filter anwenden?</string>
+    <string name="filter_confirm_text">Alle Seiten werden zu Bildern, der Text lässt sich nicht mehr markieren. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_page_confirm">Seite %1$d löschen?</string>
+    <string name="undo_warning">Das kann nicht rückgängig gemacht werden.</string>
+    <string name="smart_remove_confirm">Intelligenten Ordner „%1$s“ entfernen?</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d Seite · </item>
+        <item quantity="other">%d Seiten · </item>
+    </plurals>
 </resources>
