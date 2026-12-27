@@ -170,7 +170,6 @@
     <string name="expiry_soon_count">%1$d documento/i in scadenza</string>
     <string name="expiry_channel">Date di scadenza</string>
     <string name="expires_on">Scade il %1$s</string>
-    <string name="pages_count">%1$d pagine · </string>
     <string name="settings_footer">SSCANER %1$s · Sviluppato da Minu Sorin</string>
     <string name="lan_not_found">Non trovato.</string>
     <string name="lan_no_docs">Nessun documento.</string>
@@ -270,4 +269,16 @@ La disinstallazione elimina i dati dell\'app dal telefono. Hai il diritto di pre
     </string-array>
     <string name="share_doc_chooser">Invia il documento</string>
     <string name="share_protected_chooser">Invia il documento protetto</string>
+    <string name="password_confirm">Conferma password</string>
+    <string name="password_mismatch">Le password non coincidono</string>
+    <string name="password_min8">Almeno 8 caratteri</string>
+    <string name="filter_confirm_title">Applicare il filtro?</string>
+    <string name="filter_confirm_text">Tutte le pagine diventano immagini e il testo non si può più selezionare. L\'operazione non si può annullare.</string>
+    <string name="delete_page_confirm">Eliminare la pagina %1$d?</string>
+    <string name="undo_warning">L\'operazione non si può annullare.</string>
+    <string name="smart_remove_confirm">Rimuovere la cartella intelligente «%1$s»?</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d pagina · </item>
+        <item quantity="other">%d pagine · </item>
+    </plurals>
 </resources>

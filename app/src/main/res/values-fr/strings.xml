@@ -170,7 +170,6 @@
     <string name="expiry_soon_count">%1$d document(s) bientôt expiré(s)</string>
     <string name="expiry_channel">Dates d\'expiration</string>
     <string name="expires_on">Expire le %1$s</string>
-    <string name="pages_count">%1$d pages · </string>
     <string name="settings_footer">SSCANER %1$s · Développé par Minu Sorin</string>
     <string name="lan_not_found">Introuvable.</string>
     <string name="lan_no_docs">Aucun document.</string>
@@ -270,4 +269,16 @@ La désinstallation supprime les données de l\'application de votre téléphone
     </string-array>
     <string name="share_doc_chooser">Envoyer le document</string>
     <string name="share_protected_chooser">Envoyer le document protégé</string>
+    <string name="password_confirm">Confirmer le mot de passe</string>
+    <string name="password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="password_min8">Au moins 8 caractères</string>
+    <string name="filter_confirm_title">Appliquer le filtre ?</string>
+    <string name="filter_confirm_text">Toutes les pages deviennent des images et le texte ne peut plus être sélectionné. Action irréversible.</string>
+    <string name="delete_page_confirm">Supprimer la page %1$d ?</string>
+    <string name="undo_warning">Action irréversible.</string>
+    <string name="smart_remove_confirm">Supprimer le dossier intelligent « %1$s » ?</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d page · </item>
+        <item quantity="other">%d pages · </item>
+    </plurals>
 </resources>

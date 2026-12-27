@@ -170,7 +170,6 @@
     <string name="expiry_soon_count">%1$d documento(s) caduca(n) pronto</string>
     <string name="expiry_channel">Fechas de caducidad</string>
     <string name="expires_on">Caduca el %1$s</string>
-    <string name="pages_count">%1$d páginas · </string>
     <string name="settings_footer">SSCANER %1$s · Desarrollado por Minu Sorin</string>
     <string name="lan_not_found">No encontrado.</string>
     <string name="lan_no_docs">No hay documentos.</string>
@@ -270,4 +269,16 @@ Desinstalar la aplicación borra sus datos de tu teléfono. Tienes derecho a pre
     </string-array>
     <string name="share_doc_chooser">Enviar el documento</string>
     <string name="share_protected_chooser">Enviar el documento protegido</string>
+    <string name="password_confirm">Confirmar contraseña</string>
+    <string name="password_mismatch">Las contraseñas no coinciden</string>
+    <string name="password_min8">Al menos 8 caracteres</string>
+    <string name="filter_confirm_title">¿Aplicar el filtro?</string>
+    <string name="filter_confirm_text">Todas las páginas se convierten en imágenes y el texto ya no se puede seleccionar. No se puede deshacer.</string>
+    <string name="delete_page_confirm">¿Eliminar la página %1$d?</string>
+    <string name="undo_warning">No se puede deshacer.</string>
+    <string name="smart_remove_confirm">¿Eliminar la carpeta inteligente «%1$s»?</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d página · </item>
+        <item quantity="other">%d páginas · </item>
+    </plurals>
 </resources>

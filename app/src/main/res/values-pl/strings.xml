@@ -170,7 +170,6 @@
     <string name="expiry_soon_count">%1$d dokument(y) wkrótce traci ważność</string>
     <string name="expiry_channel">Daty wygaśnięcia</string>
     <string name="expires_on">Wygasa %1$s</string>
-    <string name="pages_count">%1$d stron · </string>
     <string name="settings_footer">SSCANER %1$s · Stworzone przez Minu Sorin</string>
     <string name="lan_not_found">Nie znaleziono.</string>
     <string name="lan_no_docs">Brak dokumentów.</string>
@@ -270,4 +269,18 @@ Odinstalowanie usuwa dane aplikacji z telefonu. Masz prawo złożyć skargę do 
     </string-array>
     <string name="share_doc_chooser">Wyślij dokument</string>
     <string name="share_protected_chooser">Wyślij chroniony dokument</string>
+    <string name="password_confirm">Potwierdź hasło</string>
+    <string name="password_mismatch">Hasła nie są takie same</string>
+    <string name="password_min8">Co najmniej 8 znaków</string>
+    <string name="filter_confirm_title">Zastosować filtr?</string>
+    <string name="filter_confirm_text">Wszystkie strony staną się obrazami i tekstu nie będzie można zaznaczyć. Tej operacji nie można cofnąć.</string>
+    <string name="delete_page_confirm">Usunąć stronę %1$d?</string>
+    <string name="undo_warning">Tej operacji nie można cofnąć.</string>
+    <string name="smart_remove_confirm">Usunąć inteligentny folder „%1$s”?</string>
+    <plurals name="pages_count">
+        <item quantity="one">%d strona · </item>
+        <item quantity="few">%d strony · </item>
+        <item quantity="many">%d stron · </item>
+        <item quantity="other">%d strony · </item>
+    </plurals>
 </resources>
