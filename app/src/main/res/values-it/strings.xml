@@ -136,7 +136,7 @@
     <string name="unlock">Sblocca</string>
     <string name="docs_locked">I documenti sono bloccati.</string>
     <string name="expiring_title">Documenti in scadenza</string>
-    <string name="reminder_set">Promemoria impostato una settimana prima</string>
+    <string name="reminder_set">Promemoria 30, 7 e 1 giorno prima</string>
     <string name="address_copied">Indirizzo copiato</string>
     <string name="copy_address">Copia indirizzo</string>
     <string name="stop_close">Ferma e chiudi</string>
@@ -263,7 +263,7 @@ La disinstallazione elimina i dati dell\'app dal telefono. Hai il diritto di pre
         <item>La ricerca cerca tra nomi, testo riconosciuto (OCR) ed etichette. Tocca la stella per salvare una ricerca come cartella intelligente. La cartella compare nella schermata principale, e la pressione prolungata la rimuove.</item>
         <item>Da Altro scegli Carta d\'identità (fronte e retro). Scansiona il fronte, poi il retro, e il risultato è un unico PDF su una pagina A4.</item>
         <item>Da Altro scegli Condividi in rete e apri l\'indirizzo mostrato su un altro dispositivo della stessa Wi‑Fi. Il server si ferma quando chiudi la finestra e l\'accesso è solo sulla rete locale.</item>
-        <item>Imposta una data di scadenza per i documenti importanti. Riceverai una notifica sette giorni prima.</item>
+        <item>Imposta una data di scadenza per i documenti importanti, anche subito dopo la scansione. Riceverai un promemoria 30, 7 e 1 giorno prima, e le scadenze vicine compaiono nella schermata principale.</item>
         <item>Nelle Impostazioni puoi attivare la rinomina automatica, il blocco con impronta e il tema. Da Altro, Esporta backup salva i documenti in un file cifrato con una password a tua scelta; la password non può essere recuperata e senza di essa il backup non può essere ripristinato. Ripristina backup li riporta e chiede la password.</item>
         <item>Scansiona con luce diffusa, senza riflessi. Fai regolarmente un backup, perché disinstallare l\'app elimina i documenti.</item>
     </string-array>
@@ -280,5 +280,21 @@ La disinstallazione elimina i dati dell\'app dal telefono. Hai il diritto di pre
     <plurals name="pages_count">
         <item quantity="one">%d pagina · </item>
         <item quantity="other">%d pagine · </item>
+    </plurals>
+    <string name="expiry_today">scade oggi</string>
+    <string name="expiry_overdue">scaduto</string>
+    <string name="expiry_presets_hint">Assicurazione auto: 1 anno · Garanzia: 2 anni · Carta d\'identità, passaporto: 5–10 anni</string>
+    <string name="post_scan_expiry">Salva con data di scadenza</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">tra %d giorno</item>
+        <item quantity="other">tra %d giorni</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d mese</item>
+        <item quantity="other">%d mesi</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d anno</item>
+        <item quantity="other">%d anni</item>
     </plurals>
 </resources>

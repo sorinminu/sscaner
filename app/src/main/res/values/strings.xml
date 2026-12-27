@@ -136,7 +136,7 @@
     <string name="unlock">Unlock</string>
     <string name="docs_locked">Documents are locked.</string>
     <string name="expiring_title">Documents expiring soon</string>
-    <string name="reminder_set">Reminder set one week ahead</string>
+    <string name="reminder_set">Reminders 30, 7 and 1 day before</string>
     <string name="address_copied">Address copied</string>
     <string name="copy_address">Copy address</string>
     <string name="stop_close">Stop and close</string>
@@ -263,7 +263,7 @@ Uninstalling deletes the app\'s data from your phone. You have the right to lodg
         <item>Search looks through names, recognised text (OCR) and tags. Tap the star to save a search as a smart folder. The folder appears on the main screen, and a long press removes it.</item>
         <item>From More, choose ID card (both sides). Scan the front, then the back, and the result is a single PDF on one A4 page.</item>
         <item>From More, choose Share on the network and open the address shown on another device on the same Wi‑Fi. The server stops when you close the window, and access is only on the local network.</item>
-        <item>Set an expiry date for important documents. You get a notification seven days before.</item>
+        <item>Set an expiry date for important documents, or add one right after scanning. You get a reminder 30, 7 and 1 day before, and the dates show up under Expiring soon on the main screen.</item>
         <item>In Settings you can turn on automatic renaming, fingerprint lock and the theme. From More, Export backup saves your documents to a file encrypted with a password you choose; the password cannot be recovered, and without it the backup cannot be restored. Restore backup brings them back and asks for the password.</item>
         <item>Scan in diffuse light, without glare. Back up regularly, because uninstalling the app deletes the documents.</item>
     </string-array>
@@ -280,5 +280,21 @@ Uninstalling deletes the app\'s data from your phone. You have the right to lodg
     <plurals name="pages_count">
         <item quantity="one">%d page · </item>
         <item quantity="other">%d pages · </item>
+    </plurals>
+    <string name="expiry_today">expires today</string>
+    <string name="expiry_overdue">expired</string>
+    <string name="expiry_presets_hint">Car insurance: 1 year · Warranty: 2 years · ID card, passport: 5–10 years</string>
+    <string name="post_scan_expiry">Save with an expiry date</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
     </plurals>
 </resources>

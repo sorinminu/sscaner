@@ -136,7 +136,7 @@
     <string name="unlock">Feloldás</string>
     <string name="docs_locked">A dokumentumok zárolva vannak.</string>
     <string name="expiring_title">Hamarosan lejáró dokumentumok</string>
-    <string name="reminder_set">Emlékeztető beállítva egy héttel korábbra</string>
+    <string name="reminder_set">Emlékeztető 30, 7 és 1 nappal előtte</string>
     <string name="address_copied">Cím másolva</string>
     <string name="copy_address">Cím másolása</string>
     <string name="stop_close">Leállítás és bezárás</string>
@@ -263,7 +263,7 @@ A törlés eltávolítja az alkalmazás adatait a telefonról. Jogod van panaszt
         <item>A keresés a neveket, a felismert szöveget (OCR) és a címkéket vizsgálja. Koppints a csillagra, hogy a keresést intelligens mappaként mentsd. A mappa megjelenik a főképernyőn, hosszú nyomva tartással pedig törölhető.</item>
         <item>A Továbbiak menüben válaszd a Személyi igazolvány (mindkét oldal) lehetőséget. Olvasd be az elülső, majd a hátoldalt, és az eredmény egyetlen PDF lesz, egy A4-es oldalon.</item>
         <item>A Továbbiak menüből válaszd a Megosztás a hálózaton lehetőséget, és nyisd meg a megjelenített címet egy másik eszközön ugyanazon a Wi‑Fi-n. A szerver leáll, amikor bezárod az ablakot, és a hozzáférés csak a helyi hálózaton érhető el.</item>
-        <item>Fontos dokumentumokhoz állíts be lejárati dátumot. Hét nappal előtte értesítést kapsz.</item>
+        <item>Fontos dokumentumokhoz állíts be lejárati dátumot, akár rögtön a beolvasás után. 30, 7 és 1 nappal előtte emlékeztetőt kapsz, a közelgő lejáratok a főképernyőn is megjelennek.</item>
         <item>A Beállításokban bekapcsolhatod az automatikus átnevezést, az ujjlenyomatos zárolást és a témát. A Továbbiak menüből a Biztonsági mentés exportálása a dokumentumokat egy általad választott jelszóval titkosított fájlba menti; a jelszó nem állítható vissza, és jelszó nélkül a mentés nem állítható vissza. A Biztonsági mentés visszaállítása visszaállítja a dokumentumokat, és kéri a jelszót.</item>
         <item>Szórt fényben, tükröződés nélkül szkennelj. Rendszeresen készíts biztonsági mentést, mert az alkalmazás eltávolításakor a dokumentumok is törlődnek.</item>
     </string-array>
@@ -280,5 +280,21 @@ A törlés eltávolítja az alkalmazás adatait a telefonról. Jogod van panaszt
     <plurals name="pages_count">
         <item quantity="one">%d oldal · </item>
         <item quantity="other">%d oldal · </item>
+    </plurals>
+    <string name="expiry_today">ma lejár</string>
+    <string name="expiry_overdue">lejárt</string>
+    <string name="expiry_presets_hint">Kötelező biztosítás: 1 év · Garancia: 2 év · Személyi, útlevél: 5–10 év</string>
+    <string name="post_scan_expiry">Mentés lejárati dátummal</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">%d nap múlva</item>
+        <item quantity="other">%d nap múlva</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d hónap</item>
+        <item quantity="other">%d hónap</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d év</item>
+        <item quantity="other">%d év</item>
     </plurals>
 </resources>

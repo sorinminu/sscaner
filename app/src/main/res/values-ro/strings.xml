@@ -136,7 +136,7 @@
     <string name="unlock">Deblochează</string>
     <string name="docs_locked">Documentele sunt blocate.</string>
     <string name="expiring_title">Documente cu termen apropiat</string>
-    <string name="reminder_set">Memento setat cu o săptămână înainte</string>
+    <string name="reminder_set">Memento cu 30, 7 și 1 zi înainte</string>
     <string name="address_copied">Adresa a fost copiată</string>
     <string name="copy_address">Copiază adresa</string>
     <string name="stop_close">Oprește și închide</string>
@@ -263,7 +263,7 @@ Dezinstalarea șterge datele aplicației de pe telefon. Ai dreptul să depui pl�
         <item>Lupa caută după nume, text recunoscut (OCR) și etichete. Apasă steaua ca să salvezi căutarea ca folder inteligent. Folderul apare pe ecranul principal, iar apăsarea lungă îl șterge.</item>
         <item>Din Mai mult alege Carte de identitate (ambele fețe). Scanezi fața, apoi spatele, iar rezultatul este un singur PDF pe o pagină A4.</item>
         <item>Din Mai mult alege Partajează în rețea și deschide adresa afișată pe alt dispozitiv din același Wi‑Fi. Serverul se oprește când închizi fereastra, iar accesul este doar în rețeaua locală.</item>
-        <item>Setează un termen pentru documentele importante. Cu 7 zile înainte primești o notificare.</item>
+        <item>Setează un termen pentru documentele importante sau adaugă-l direct după scanare. Primești un memento cu 30, 7 și 1 zi înainte, iar termenele apropiate apar pe ecranul principal.</item>
         <item>Din Setări poți activa redenumirea automată, blocarea cu amprentă și tema. Din Mai mult, Exportă backup salvează documentele într-un fișier criptat cu parola pe care o alegi; parola nu poate fi recuperată, iar fără ea backup-ul nu se poate restaura. Restaurează backup le readuce și cere parola.</item>
         <item>Scanează cu lumină difuză, fără reflexii. Fă backup periodic, pentru că dezinstalarea aplicației șterge documentele.</item>
     </string-array>
@@ -281,5 +281,24 @@ Dezinstalarea șterge datele aplicației de pe telefon. Ai dreptul să depui pl�
         <item quantity="one">%d pagină · </item>
         <item quantity="few">%d pagini · </item>
         <item quantity="other">%d de pagini · </item>
+    </plurals>
+    <string name="expiry_today">expiră azi</string>
+    <string name="expiry_overdue">a expirat</string>
+    <string name="expiry_presets_hint">RCA, rovinietă: 1 an · Garanție: 2 ani · Buletin, pașaport: 5–10 ani</string>
+    <string name="post_scan_expiry">Salvează cu termen de expirare</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">peste %d zi</item>
+        <item quantity="few">peste %d zile</item>
+        <item quantity="other">peste %d de zile</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d lună</item>
+        <item quantity="few">%d luni</item>
+        <item quantity="other">%d de luni</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d an</item>
+        <item quantity="few">%d ani</item>
+        <item quantity="other">%d de ani</item>
     </plurals>
 </resources>

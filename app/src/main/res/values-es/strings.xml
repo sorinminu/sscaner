@@ -136,7 +136,7 @@
     <string name="unlock">Desbloquear</string>
     <string name="docs_locked">Los documentos están bloqueados.</string>
     <string name="expiring_title">Documentos que caducan pronto</string>
-    <string name="reminder_set">Recordatorio fijado con una semana de antelación</string>
+    <string name="reminder_set">Avisos 30, 7 y 1 día antes</string>
     <string name="address_copied">Dirección copiada</string>
     <string name="copy_address">Copiar dirección</string>
     <string name="stop_close">Detener y cerrar</string>
@@ -263,7 +263,7 @@ Desinstalar la aplicación borra sus datos de tu teléfono. Tienes derecho a pre
         <item>La búsqueda mira en los nombres, el texto reconocido (OCR) y las etiquetas. Toca la estrella para guardar una búsqueda como carpeta inteligente. La carpeta aparece en la pantalla principal, y una pulsación larga la quita.</item>
         <item>En Más, elige Documento de identidad (ambas caras). Escanea el anverso y luego el reverso, y el resultado es un único PDF en una página A4.</item>
         <item>En Más, elige Compartir en la red y abre la dirección mostrada en otro dispositivo de la misma Wi‑Fi. El servidor se detiene al cerrar la ventana y el acceso es solo en la red local.</item>
-        <item>Fija una fecha de caducidad para los documentos importantes. Recibirás una notificación siete días antes.</item>
+        <item>Fija una fecha de caducidad para los documentos importantes, también justo después de escanear. Recibirás avisos 30, 7 y 1 día antes, y los que caducan pronto aparecen en la pantalla principal.</item>
         <item>En Ajustes puedes activar el cambio de nombre automático, el bloqueo con huella y el tema. En Más, Exportar copia de seguridad guarda tus documentos en un archivo cifrado con una contraseña que tú eliges; la contraseña no se puede recuperar y sin ella la copia no se puede restaurar. Restaurar copia de seguridad los devuelve y pide la contraseña.</item>
         <item>Escanea con luz difusa, sin reflejos. Haz copias de seguridad con regularidad, porque al desinstalar la aplicación se borran los documentos.</item>
     </string-array>
@@ -280,5 +280,21 @@ Desinstalar la aplicación borra sus datos de tu teléfono. Tienes derecho a pre
     <plurals name="pages_count">
         <item quantity="one">%d página · </item>
         <item quantity="other">%d páginas · </item>
+    </plurals>
+    <string name="expiry_today">caduca hoy</string>
+    <string name="expiry_overdue">caducado</string>
+    <string name="expiry_presets_hint">Seguro del coche: 1 año · Garantía: 2 años · DNI, pasaporte: 5–10 años</string>
+    <string name="post_scan_expiry">Guardar con fecha de caducidad</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">en %d día</item>
+        <item quantity="other">en %d días</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d mes</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d año</item>
+        <item quantity="other">%d años</item>
     </plurals>
 </resources>

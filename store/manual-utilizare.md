@@ -68,7 +68,7 @@ Din meniul **Mai mult** alege **Partajează în rețea** și deschide adresa afi
 
 ## 8. Expirare
 
-Pentru documente cu termen (un act de identitate, un abonament, o asigurare), setează **Termen de expirare**. Cu 7 zile înainte, aplicația îți trimite o notificare. Data apare în detaliile documentului, iar cu puțin timp înainte devine roșie.
+Pentru documente cu termen (un act de identitate, un abonament, o asigurare), setează **Termen de expirare**. Îl poți adăuga și direct după scanare, cu **Salvează cu termen de expirare**, iar scurtăturile (+1 an, +2 ani etc.) aleg data dintr-o atingere. Aplicația îți trimite un memento cu 30, 7 și 1 zi înainte și în ziua expirării. Documentele care expiră în următoarele 30 de zile apar sus pe ecranul principal, la **Documente cu termen apropiat**; cele cu 7 zile sau mai puțin sunt marcate cu roșu.
 
 ## 9. Setări
 
