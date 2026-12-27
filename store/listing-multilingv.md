@@ -19,7 +19,7 @@ Funcții principale:
 - copie criptată cu parolă (AES-256);
 - carte de identitate pe o singură pagină A4, cu ambele fețe;
 - partajare în rețeaua locală, din browser, pe același Wi‑Fi;
-- memorarea termenelor de expirare, cu notificare cu 7 zile înainte;
+- termene de expirare, cu memento cu 30, 7 și 1 zi înainte;
 - backup și restaurare.
 
 Documentele rămân pe telefon. Aplicația nu cere cont și nu afișează reclame.

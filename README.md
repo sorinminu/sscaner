@@ -6,7 +6,7 @@ Aplicație Android pentru scanarea documentelor în PDF. Detectează automat mar
 
 Versiunea 1.0.0: scanare cu ML Kit Document Scanner, foldere, OCR și căutare după conținut, editarea paginilor
 (rotire, ordine, filtre, redactare, semnătură, ștampilă), export Word, partajare (inclusiv cu parolă și în rețeaua
-locală), termene de expirare cu memento, blocare cu amprentă și backup criptat. Fără sincronizare în cloud.
+locală), termene de expirare cu memento la 30, 7 și 1 zi și ecranul „Documente cu termen apropiat”, blocare cu amprentă și backup criptat. Fără sincronizare în cloud.
 
 ## Cerințe
 
@@ -37,3 +37,18 @@ Backup-urile vechi (`SSCB`) se pot restaura în continuare.
 ## Fonturi
 
 Newsreader și Inter, licențiate sub SIL Open Font License 1.1 (vezi `licenses/`).
+
+## Confidențialitate
+
+- Documentele se salvează doar în memoria internă a aplicației; nu există cont, server sau sincronizare.
+- Aplicația cere permisiunea INTERNET doar pentru partajarea în rețeaua locală (server HTTP pornit la cerere,
+  protejat cu un cod de acces, necriptat) și pentru bibliotecile Google ML Kit, care rulează pe telefon.
+  ML Kit poate trimite către Google date tehnice de diagnostic și de utilizare a API-urilor, nu documentele.
+- Recunoașterea textului (OCR) și scanarea rulează pe telefon.
+
+## Licență
+
+Codul sursă este publicat sub [licența Apache 2.0](LICENSE). Numele și iconița SSCANER nu sunt incluse în licență
+(secțiunea 6): o copie modificată trebuie publicată sub alt nume.
+Fonturile Inter și Newsreader au licența SIL Open Font License (vezi `licenses/`).
+

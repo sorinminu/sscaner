@@ -1,13 +1,14 @@
 # Politica de confidențialitate — SSCANER
 
-Ultima actualizare: 9 decembrie 2026
+Ultima actualizare: 27 decembrie 2026
 
 SSCANER („aplicația”) este dezvoltată de Minu Sorin. Această politică explică ce date sunt prelucrate când folosești aplicația și ce drepturi ai.
 
 ## Pe scurt
 - Aplicația nu colectează și nu primește date personale. Documentele, miniaturile, indexul de text și setările rămân pe telefonul tău.
-- Documentele ies de pe telefon doar când alegi tu: prin partajare în rețeaua locală (criptat) sau prin meniul Android de partajare.
-- Nu cere cont și nu folosește analize, reclame sau urmărire.
+- Componentele Google ML Kit folosite pentru scanare și recunoașterea textului trimit către Google date tehnice de diagnostic (de exemplu modelul telefonului și performanța), nu documentele. Detalii la „Servicii terțe”.
+- Documentele ies de pe telefon doar când alegi tu: prin partajare în rețeaua locală (necriptat, doar pe Wi‑Fi-ul tău) sau prin meniul Android de partajare.
+- Nu cere cont și nu conține reclame sau urmărire.
 
 ## Ce face aplicația cu documentele
 Imaginile scanate sunt transformate în PDF și salvate în memoria aplicației. Textul recunoscut (OCR) se face pe dispozitiv. Codul aplicației nu trimite documente pe internet.
@@ -26,7 +27,9 @@ Imaginile scanate sunt transformate în PDF și salvate în memoria aplicației.
 Aplicația este exclusă din backup-ul automat Android. Documentele nu ajung în backup-ul Google al contului tău.
 
 ## Servicii terțe
-Aplicația nu conține reclame și nu include SDK-uri de analiză sau de raportare a erorilor. Serviciile Google Play care rulează pe telefon au propriile politici, pe care le găsești la [policies.google.com/privacy](https://policies.google.com/privacy).
+Aplicația nu conține reclame și nu include SDK-uri de reclamă sau de raportare a erorilor.
+
+Scanarea și recunoașterea textului folosesc Google ML Kit. Prelucrarea imaginilor se face pe telefon, iar imaginile și textul nu sunt trimise către Google. ML Kit trimite către Google, prin HTTPS, date tehnice pentru diagnosticare și statistici de utilizare a funcțiilor: informații despre dispozitiv (producător, model, versiunea Android), numele și versiunea aplicației, identificatori pe instalare care nu sunt destinați identificării unei persoane, performanța și codurile de eroare. Google nu transferă aceste date către terți (sursa: developers.google.com/ml-kit/android-data-disclosure). Serviciile Google Play care rulează pe telefon au propriile politici, pe care le găsești la [policies.google.com/privacy](https://policies.google.com/privacy).
 
 ## Drepturile tale (GDPR)
 Datele rămân pe telefonul tău, iar dezvoltatorul nu le primește, deci nu prelucrează date personale prin aplicație. Poți șterge oricând documentele din aplicație sau poți dezinstala aplicația. Dacă ai întrebări legate de date, scrie-ne la adresa de mai jos. Ai dreptul să depui plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP), [dataprotection.ro](https://www.dataprotection.ro).

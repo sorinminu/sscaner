@@ -72,6 +72,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -486,6 +487,16 @@ private fun BrowserScreen(activity: MainActivity) {
     val recents by produceState(emptyList<StoreItem.Document>(), version, isRoot) {
         value = if (isRoot) withContext(Dispatchers.IO) { store.recents(6) } else emptyList()
     }
+    // Documentele care expiră în cel mult 30 de zile (și cele deja expirate), afișate primele pe ecranul principal.
+    val expiring by produceState(emptyList<Pair<StoreItem.Document, LocalDate>>(), version, isRoot) {
+        value = if (isRoot) {
+            withContext(Dispatchers.IO) {
+                runCatching { store.expiringWithin(ExpiryReminders.MILESTONES.first().toLong()) }.getOrDefault(emptyList())
+            }
+        } else {
+            emptyList()
+        }
+    }
     val crumbs = remember(current, version) { store.crumbs(current) }
     val selectedItems = folderItems.filter { it.file.absolutePath in selected }
     val selectedDocs = selectedItems.filterIsInstance<StoreItem.Document>()
@@ -764,6 +775,7 @@ private fun BrowserScreen(activity: MainActivity) {
             val docRows = if (searching) list else list.filterIsInstance<StoreItem.Document>()
             val showSmart = !searching && activity.smartFolders.isNotEmpty()
             val showRecents = !searching && recents.isNotEmpty()
+            val showExpiring = !searching && expiring.isNotEmpty()
             val listPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp)
             val smartRow: @Composable () -> Unit = {
                 SmartFolderRow(
@@ -774,6 +786,9 @@ private fun BrowserScreen(activity: MainActivity) {
                     },
                     onRemove = { smartRemove = it },
                 )
+            }
+            val expiringRow: @Composable () -> Unit = {
+                ExpiringRow(items = expiring, onOpen = { activity.preview = it })
             }
             val recentsRow: @Composable () -> Unit = {
                 RecentsRow(recents = recents, onOpen = { activity.preview = it })
@@ -798,6 +813,7 @@ private fun BrowserScreen(activity: MainActivity) {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (showExpiring) item(span = { GridItemSpan(maxLineSpan) }) { expiringRow() }
                     if (showSmart) item(span = { GridItemSpan(maxLineSpan) }) { smartRow() }
                     if (showRecents) item(span = { GridItemSpan(maxLineSpan) }) { recentsRow() }
                     if (list.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { emptyBox() }
@@ -833,6 +849,7 @@ private fun BrowserScreen(activity: MainActivity) {
                     contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (showExpiring) item { expiringRow() }
                     if (showSmart) item { smartRow() }
                     if (showRecents) item { recentsRow() }
                     if (list.isEmpty()) item { emptyBox() }
@@ -1214,6 +1231,69 @@ private fun RecentsRow(recents: List<StoreItem.Document>, onOpen: (StoreItem.Doc
     }
 }
 
+/** „Expiră curând”: termenele din următoarele 30 de zile, cele mai apropiate primele. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun ExpiringRow(items: List<Pair<StoreItem.Document, LocalDate>>, onOpen: (StoreItem.Document) -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.expiring_title),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(vertical = 8.dp),
+        ) {
+            items(items, key = { it.first.file.absolutePath }) { (doc, date) ->
+                val left = ExpiryReminders.daysLeft(date)
+                val urgent = left <= 7
+                OutlinedCard(
+                    modifier = Modifier
+                        .width(168.dp)
+                        .clickable { onOpen(doc) },
+                    colors = if (urgent) {
+                        CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                    } else {
+                        CardDefaults.outlinedCardColors()
+                    },
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            doc.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            color = if (urgent) MaterialTheme.colorScheme.onErrorContainer else Color.Unspecified,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            expiryStatus(left),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (urgent) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (urgent) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** „expiră azi”, „a expirat” sau „în N zile”. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun expiryStatus(daysLeft: Long): String = when {
+    daysLeft < 0 -> stringResource(R.string.expiry_overdue)
+    daysLeft == 0L -> stringResource(R.string.expiry_today)
+    else -> pluralStringResource(R.plurals.expiry_in_days, daysLeft.toInt(), daysLeft.toInt())
+}
+
 @Composable
 private fun SectionTitle(title: String) {
     Text(
@@ -1519,7 +1599,7 @@ private fun EmptyState(searching: Boolean, hasQuery: Boolean) {
 }
 
 /** Alegi data de expirare. Termenul e păstrat în UTC ca să nu se mute cu un zi din cauza fusului orar. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun ExpiryDialog(current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
     val initial = current?.let { raw ->
@@ -1546,6 +1626,37 @@ private fun ExpiryDialog(current: String?, onDismiss: () -> Unit, onPick: (Strin
             }
         },
     ) {
+        // Scurtături de la data de azi; data rămâne de ajustat în calendar.
+        val today = LocalDate.now()
+        val presets = listOf(
+            pluralStringResource(R.plurals.months_n, 1, 1) to today.plusMonths(1),
+            pluralStringResource(R.plurals.months_n, 6, 6) to today.plusMonths(6),
+            pluralStringResource(R.plurals.years_n, 1, 1) to today.plusYears(1),
+            pluralStringResource(R.plurals.years_n, 2, 2) to today.plusYears(2),
+            pluralStringResource(R.plurals.years_n, 5, 5) to today.plusYears(5),
+            pluralStringResource(R.plurals.years_n, 10, 10) to today.plusYears(10),
+        )
+        Text(
+            stringResource(R.string.expiry_presets_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
+        )
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+        ) {
+            items(presets) { (label, date) ->
+                AssistChip(
+                    onClick = {
+                        val ms = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                        state.selectedDateMillis = ms
+                        state.displayedMonthMillis = ms
+                    },
+                    label = { Text("+$label") },
+                )
+            }
+        }
         DatePicker(state = state)
     }
 }
@@ -2470,11 +2581,28 @@ private fun PostScanDialog(activity: MainActivity, doc: StoreItem.Document) {
     var withPassword by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
-    if (!askSend) {
+    var askExpiry by remember { mutableStateOf(false) }
+    if (askExpiry) {
+        // Termenul se salvează înainte de OCR și de redenumirea automată, care mută și metadatele.
+        ExpiryDialog(
+            current = null,
+            onDismiss = { askExpiry = false },
+            onPick = { date ->
+                if (date != null) activity.setExpiry(doc, date)
+                activity.finishPostScan(doc)
+            },
+        )
+    } else if (!askSend) {
         AlertDialog(
             onDismissRequest = { activity.finishPostScan(doc) },
             title = { Text(stringResource(R.string.post_scan_title)) },
-            text = { Text(stringResource(R.string.post_scan_text)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.post_scan_text))
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(onClick = { askExpiry = true }) { Text(stringResource(R.string.post_scan_expiry)) }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = { activity.finishPostScan(doc) }) { Text(stringResource(R.string.post_scan_save)) }
             },

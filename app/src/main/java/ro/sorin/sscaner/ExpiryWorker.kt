@@ -11,11 +11,17 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import java.time.format.DateTimeFormatter
 
-/** Verifică zilnic documentele cu termen apropiat și trimite un memento local. Nu folosește internetul. */
+/**
+ * Verifică zilnic termenele și trimite un memento local cu 30, 7 și 1 zi înainte și în ziua expirării
+ * (vezi [ExpiryReminders]). Nu folosește internetul.
+ */
 class ExpiryWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val due = DocumentStore(applicationContext).expiringWithin(7)
+        val store = DocumentStore(applicationContext)
+        val upcoming = store.expiringWithin(ExpiryReminders.MILESTONES.first().toLong())
+            .map { (doc, date) -> Triple(store.rel(doc.file), doc.name, date) }
+        val due = ExpiryReminders.due(applicationContext, upcoming)
         if (due.isEmpty()) return Result.success()
 
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
@@ -23,7 +29,16 @@ class ExpiryWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             NotificationChannel(CHANNEL_ID, applicationContext.getString(R.string.expiry_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val fmt = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-        val lines = due.joinToString("\n") { (doc, date) -> "${doc.name} · ${date.format(fmt)}" }
+        val res = applicationContext.resources
+        val lines = due.joinToString("\n") { (_, name, date) ->
+            val left = ExpiryReminders.daysLeft(date)
+            val status = when {
+                left < 0 -> res.getString(R.string.expiry_overdue)
+                left == 0L -> res.getString(R.string.expiry_today)
+                else -> res.getQuantityString(R.plurals.expiry_in_days, left.toInt(), left.toInt())
+            }
+            "$name · $status (${date.format(fmt)})"
+        }
         val open = PendingIntent.getActivity(
             applicationContext,
             0,

@@ -136,7 +136,7 @@
     <string name="unlock">Entsperren</string>
     <string name="docs_locked">Die Dokumente sind gesperrt.</string>
     <string name="expiring_title">Dokumente laufen bald ab</string>
-    <string name="reminder_set">Erinnerung eine Woche vorher gesetzt</string>
+    <string name="reminder_set">Erinnerung 30, 7 und 1 Tag vorher</string>
     <string name="address_copied">Adresse kopiert</string>
     <string name="copy_address">Adresse kopieren</string>
     <string name="stop_close">Beenden und schließen</string>
@@ -215,9 +215,11 @@
         <item>Klammerverschluss</item>
         <item>Büroklammer</item>
     </string-array>
-    <string name="legal_privacy">SSCANER sammelt, sendet und teilt keine personenbezogenen Daten. Es ist kein Konto nötig und es werden keine Werbeanzeigen angezeigt.
+    <string name="legal_privacy">Der Entwickler von SSCANER erhält keine Daten von dir, und die App teilt deine Dokumente mit niemandem. Es ist kein Konto nötig und es werden keine Werbeanzeigen angezeigt.
 
 Dokumente, Vorschaubilder, erkannter Text (OCR) und Einstellungen bleiben auf deinem Telefon. Der Text wird auf dem Gerät erkannt.
+
+Scannen und Texterkennung nutzen Google ML Kit. Es sendet technische Diagnosedaten an Google (etwa Gerätemodell, App-Version und Leistung), niemals deine Dokumente oder deren Text.
 
 Dokumente verlassen dein Telefon nur, wenn du es wählst: über das Android-Teilen-Menü, über die Freigabe im lokalen Netzwerk (von dir gestartet und beendet) oder über „Ohne Speichern senden“ (eine Kopie, die nach einer Stunde automatisch gelöscht wird).
 
@@ -263,7 +265,7 @@ Beim Deinstallieren werden die Daten der App von deinem Telefon gelöscht. Du ha
         <item>Die Suche durchsucht Namen, erkannten Text (OCR) und Tags. Tippe auf den Stern, um eine Suche als intelligenten Ordner zu speichern. Der Ordner erscheint auf dem Startbildschirm, ein langer Druck entfernt ihn.</item>
         <item>Wähle unter Mehr die Option Ausweis (beide Seiten). Scanne die Vorderseite und dann die Rückseite. Das Ergebnis ist ein einziges PDF auf einer A4-Seite.</item>
         <item>Wähle unter Mehr die Option Im Netzwerk teilen und öffne die angezeigte Adresse auf einem anderen Gerät im selben WLAN. Der Server stoppt, wenn du das Fenster schließt, und der Zugriff ist nur im lokalen Netzwerk möglich.</item>
-        <item>Lege für wichtige Dokumente ein Ablaufdatum fest. Sieben Tage vorher erhältst du eine Benachrichtigung.</item>
+        <item>Lege für wichtige Dokumente ein Ablaufdatum fest, auch direkt nach dem Scannen. Du wirst 30, 7 und 1 Tag vorher erinnert, und bald ablaufende Dokumente erscheinen auf dem Startbildschirm.</item>
         <item>In den Einstellungen kannst du die automatische Umbenennung, die Fingerabdrucksperre und das Design aktivieren. Unter Mehr speichert Backup exportieren deine Dokumente in einer Datei, die mit einem Passwort deiner Wahl verschlüsselt ist; das Passwort kann nicht wiederhergestellt werden, und ohne es lässt sich das Backup nicht wiederherstellen. Backup wiederherstellen bringt die Dokumente zurück und fragt nach dem Passwort.</item>
         <item>Scanne bei diffusem Licht ohne Reflexe. Erstelle regelmäßig ein Backup, denn beim Deinstallieren der App werden die Dokumente gelöscht.</item>
     </string-array>
@@ -280,5 +282,21 @@ Beim Deinstallieren werden die Daten der App von deinem Telefon gelöscht. Du ha
     <plurals name="pages_count">
         <item quantity="one">%d Seite · </item>
         <item quantity="other">%d Seiten · </item>
+    </plurals>
+    <string name="expiry_today">läuft heute ab</string>
+    <string name="expiry_overdue">abgelaufen</string>
+    <string name="expiry_presets_hint">Kfz-Versicherung: 1 Jahr · Garantie: 2 Jahre · Ausweis, Reisepass: 5–10 Jahre</string>
+    <string name="post_scan_expiry">Mit Ablaufdatum speichern</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">in %d Tag</item>
+        <item quantity="other">in %d Tagen</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d Monat</item>
+        <item quantity="other">%d Monate</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d Jahr</item>
+        <item quantity="other">%d Jahre</item>
     </plurals>
 </resources>

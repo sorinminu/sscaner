@@ -25,7 +25,7 @@ Ce poți face:
 - export în Word (cu textul recunoscut) și trimitere prin orice aplicație
 - backup criptat cu parolă și restaurare
 - trimitere fără păstrare: copie temporară, ștearsă automat după o oră
-- partajare în rețeaua locală, criptată, din browser
+- partajare în rețeaua locală, din browser, cu cod de acces
 - import PDF din meniu
 - blocare cu amprenta sau codul telefonului
 - temă luminoasă sau întunecată
@@ -38,12 +38,21 @@ Confidențialitate: documentele rămân pe telefonul tău. Aplicația nu cere co
 - Capturi de ecran: minim 2, de pe telefon (făcute de tine: scanare, listă cu foldere, editor de pagini, setări)
 
 ## Politica de confidențialitate
-Ai nevoie de un link public către store/politica-confidentialitate.md (politica e completată cu nume, dată și email). Repo-ul e privat, deci linkul nu poate fi din GitHub Pages fără plan plătit. Varianta gratuită: un gist public cu textul politicii.
+Ai nevoie de un link public către store/politica-confidentialitate.md (politica e completată cu nume, dată și email). După ce repo-ul devine public, poți folosi direct linkul spre fișier din GitHub sau GitHub Pages (gratuit pentru repo-uri publice). Dacă politica e deja publicată în altă parte (de exemplu un gist), actualizează și acea copie.
 
 ## Formularul „Siguranța datelor”
-- Aplicația colectează date? **Nu**
-- Aplicația partajează date cu terți? **Nu**
-- Datele sunt criptate în tranzit? **Nu**. Partajarea în rețeaua locală pornește doar la cererea ta, folosește HTTP pe Wi‑Fi-ul tău și trimite documente doar către calculatorul tău. Restul aplicației nu trimite date.
+Documentele nu sunt colectate. Bibliotecile Google ML Kit (scanare și recunoașterea textului) trimit însă către Google
+date tehnice de diagnostic, iar Google cere ca datele colectate de SDK-uri să fie declarate
+(sursa: developers.google.com/ml-kit/android-data-disclosure). Răspunsurile recomandate:
+
+- Aplicația colectează sau partajează date? **Da** (doar prin ML Kit, nu de către aplicație)
+- Tipuri de date colectate:
+  - **Informații și performanța aplicației → Diagnosticare** (performanță, coduri de eroare, versiunea aplicației)
+  - **Dispozitiv sau alte ID-uri** (identificatori pe instalare, folosiți pentru diagnosticare)
+- Scop: **Statistici (analytics)**. Nu e necesar pentru funcționarea aplicației? Se colectează automat, deci **colectare obligatorie**.
+- Partajare cu terți: **Nu** (ML Kit nu transferă datele către terți).
+- Datele sunt criptate în tranzit? **Da** (ML Kit folosește HTTPS). Partajarea în rețeaua locală nu e colectare:
+  documentele merg doar spre calculatorul tău, pe Wi‑Fi-ul tău, prin HTTP necriptat.
 - Utilizatorii pot cere ștergerea datelor? **Da, prin dezinstalare sau ștergerea documentelor din aplicație**
 - Backup-ul automat Android: **dezactivat** (allowBackup=false), documentele nu intră în backup-ul Google.
 

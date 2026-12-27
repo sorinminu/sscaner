@@ -136,7 +136,7 @@
     <string name="unlock">Odblokuj</string>
     <string name="docs_locked">Dokumenty są zablokowane.</string>
     <string name="expiring_title">Dokumenty wkrótce tracą ważność</string>
-    <string name="reminder_set">Przypomnienie ustawione tydzień wcześniej</string>
+    <string name="reminder_set">Przypomnienia 30, 7 i 1 dzień wcześniej</string>
     <string name="address_copied">Adres skopiowany</string>
     <string name="copy_address">Kopiuj adres</string>
     <string name="stop_close">Zatrzymaj i zamknij</string>
@@ -215,9 +215,11 @@
         <item>Zapięcie na spinacz</item>
         <item>Spinacz biurowy</item>
     </string-array>
-    <string name="legal_privacy">SSCANER nie zbiera, nie wysyła i nie udostępnia danych osobowych. Nie wymaga konta i nie wyświetla reklam.
+    <string name="legal_privacy">Twórca SSCANER nie otrzymuje żadnych twoich danych, a aplikacja nikomu nie udostępnia twoich dokumentów. Nie wymaga konta i nie wyświetla reklam.
 
 Dokumenty, miniatury, rozpoznany tekst (OCR) i ustawienia pozostają na Twoim telefonie. Tekst jest rozpoznawany na urządzeniu.
+
+Skanowanie i rozpoznawanie tekstu korzystają z Google ML Kit, który wysyła do Google techniczne dane diagnostyczne (np. model telefonu, wersję aplikacji i wydajność), nigdy dokumenty ani ich treść.
 
 Dokumenty opuszczają telefon tylko wtedy, gdy wybierzesz: przez menu udostępniania Androida, przez udostępnianie w sieci lokalnej (uruchamiane i zatrzymywane przez Ciebie) albo przez „Wyślij bez zachowywania” (kopia usuwana automatycznie po godzinie).
 
@@ -263,7 +265,7 @@ Odinstalowanie usuwa dane aplikacji z telefonu. Masz prawo złożyć skargę do 
         <item>Wyszukiwanie przeszukuje nazwy, rozpoznany tekst (OCR) i etykiety. Dotknij gwiazdki, aby zapisać wyszukiwanie jako inteligentny folder. Folder pojawia się na ekranie głównym, a długie naciśnięcie go usuwa.</item>
         <item>W menu Więcej wybierz Dowód osobisty (obie strony). Zeskanuj przód, a potem tył. Wynikiem jest jeden PDF na stronie A4.</item>
         <item>W menu Więcej wybierz Udostępnij w sieci i otwórz adres pokazany na innym urządzeniu w tej samej sieci Wi‑Fi. Serwer zatrzymuje się po zamknięciu okna, a dostęp jest tylko w sieci lokalnej.</item>
-        <item>Ustaw datę wygaśnięcia dla ważnych dokumentów. Powiadomienie dostaniesz siedem dni wcześniej.</item>
+        <item>Ustaw datę ważności dla ważnych dokumentów, także zaraz po skanowaniu. Przypomnienia dostaniesz 30, 7 i 1 dzień wcześniej, a zbliżające się terminy widać na ekranie głównym.</item>
         <item>W Ustawieniach możesz włączyć automatyczną zmianę nazwy, blokadę odciskiem palca i motyw. W menu Więcej Eksportuj kopię zapasową zapisuje dokumenty do pliku zaszyfrowanego hasłem, które wybierzesz; hasła nie da się odzyskać i bez niego kopii nie da się przywrócić. Przywróć kopię zapasową odtwarza dokumenty i pyta o hasło.</item>
         <item>Skanuj przy rozproszonym świetle, bez odblasków. Regularnie twórz kopie zapasowe, bo odinstalowanie aplikacji usuwa dokumenty.</item>
     </string-array>
@@ -282,5 +284,27 @@ Odinstalowanie usuwa dane aplikacji z telefonu. Masz prawo złożyć skargę do 
         <item quantity="few">%d strony · </item>
         <item quantity="many">%d stron · </item>
         <item quantity="other">%d strony · </item>
+    </plurals>
+    <string name="expiry_today">wygasa dziś</string>
+    <string name="expiry_overdue">wygasł</string>
+    <string name="expiry_presets_hint">OC: 1 rok · Gwarancja: 2 lata · Dowód osobisty, paszport: 5–10 lat</string>
+    <string name="post_scan_expiry">Zapisz z datą ważności</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">za %d dzień</item>
+        <item quantity="few">za %d dni</item>
+        <item quantity="many">za %d dni</item>
+        <item quantity="other">za %d dnia</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d miesiąc</item>
+        <item quantity="few">%d miesiące</item>
+        <item quantity="many">%d miesięcy</item>
+        <item quantity="other">%d miesiąca</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d rok</item>
+        <item quantity="few">%d lata</item>
+        <item quantity="many">%d lat</item>
+        <item quantity="other">%d roku</item>
     </plurals>
 </resources>

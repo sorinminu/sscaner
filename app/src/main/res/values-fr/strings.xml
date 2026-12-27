@@ -136,7 +136,7 @@
     <string name="unlock">Déverrouiller</string>
     <string name="docs_locked">Les documents sont verrouillés.</string>
     <string name="expiring_title">Documents bientôt expirés</string>
-    <string name="reminder_set">Rappel réglé une semaine à l\'avance</string>
+    <string name="reminder_set">Rappels 30, 7 et 1 jour avant</string>
     <string name="address_copied">Adresse copiée</string>
     <string name="copy_address">Copier l\'adresse</string>
     <string name="stop_close">Arrêter et fermer</string>
@@ -215,9 +215,11 @@
         <item>Fermeture à agrafe</item>
         <item>Pince de bureau</item>
     </string-array>
-    <string name="legal_privacy">SSCANER ne collecte, n\'envoie et ne partage aucune donnée personnelle. Il ne demande pas de compte et n\'affiche pas de publicités.
+    <string name="legal_privacy">Le développeur de SSCANER ne reçoit aucune donnée vous concernant, et l\'application ne partage vos documents avec personne. Il ne demande pas de compte et n\'affiche pas de publicités.
 
 Les documents, les miniatures, le texte reconnu (OCR) et les réglages restent sur votre téléphone. Le texte est reconnu sur l\'appareil.
+
+La numérisation et la reconnaissance de texte utilisent Google ML Kit, qui envoie à Google des données techniques de diagnostic (modèle du téléphone, version de l\'application, performances), jamais vos documents ni leur texte.
 
 Les documents ne quittent le téléphone que si vous le choisissez : par le menu de partage Android, par le partage sur le réseau local (démarré et arrêté par vous) ou par « Envoyer sans conserver » (une copie supprimée automatiquement après une heure).
 
@@ -263,7 +265,7 @@ La désinstallation supprime les données de l\'application de votre téléphone
         <item>La recherche porte sur les noms, le texte reconnu (OCR) et les étiquettes. Appuyez sur l\'étoile pour enregistrer une recherche comme dossier intelligent. Le dossier apparaît sur l\'écran principal, et un appui long le supprime.</item>
         <item>Depuis Plus, choisissez Carte d\'identité (recto et verso). Scannez le recto, puis le verso, et le résultat est un seul PDF sur une page A4.</item>
         <item>Depuis Plus, choisissez Partager sur le réseau et ouvrez l\'adresse affichée sur un autre appareil du même Wi‑Fi. Le serveur s\'arrête quand vous fermez la fenêtre, et l\'accès reste limité au réseau local.</item>
-        <item>Définissez une date d\'expiration pour les documents importants. Vous recevez une notification sept jours avant.</item>
+        <item>Définissez une date d\'expiration pour les documents importants, aussi juste après le scan. Vous recevez un rappel 30, 7 et 1 jour avant, et les échéances proches apparaissent sur l\'écran principal.</item>
         <item>Dans les Réglages, vous pouvez activer le renommage automatique, le verrouillage par empreinte et le thème. Depuis Plus, Exporter la sauvegarde enregistre vos documents dans un fichier chiffré avec un mot de passe de votre choix ; le mot de passe ne peut pas être récupéré, et sans lui la sauvegarde ne peut pas être restaurée. Restaurer la sauvegarde les récupère et demande le mot de passe.</item>
         <item>Scannez en lumière diffuse, sans reflets. Faites régulièrement une sauvegarde, car désinstaller l\'application supprime les documents.</item>
     </string-array>
@@ -280,5 +282,21 @@ La désinstallation supprime les données de l\'application de votre téléphone
     <plurals name="pages_count">
         <item quantity="one">%d page · </item>
         <item quantity="other">%d pages · </item>
+    </plurals>
+    <string name="expiry_today">expire aujourd\'hui</string>
+    <string name="expiry_overdue">expiré</string>
+    <string name="expiry_presets_hint">Assurance auto : 1 an · Garantie : 2 ans · Carte d\'identité, passeport : 5–10 ans</string>
+    <string name="post_scan_expiry">Enregistrer avec une date d\'expiration</string>
+    <plurals name="expiry_in_days">
+        <item quantity="one">dans %d jour</item>
+        <item quantity="other">dans %d jours</item>
+    </plurals>
+    <plurals name="months_n">
+        <item quantity="one">%d mois</item>
+        <item quantity="other">%d mois</item>
+    </plurals>
+    <plurals name="years_n">
+        <item quantity="one">%d an</item>
+        <item quantity="other">%d ans</item>
     </plurals>
 </resources>
