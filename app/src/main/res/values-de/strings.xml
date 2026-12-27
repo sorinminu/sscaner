@@ -215,9 +215,11 @@
         <item>Klammerverschluss</item>
         <item>Büroklammer</item>
     </string-array>
-    <string name="legal_privacy">SSCANER sammelt, sendet und teilt keine personenbezogenen Daten. Es ist kein Konto nötig und es werden keine Werbeanzeigen angezeigt.
+    <string name="legal_privacy">Der Entwickler von SSCANER erhält keine Daten von dir, und die App teilt deine Dokumente mit niemandem. Es ist kein Konto nötig und es werden keine Werbeanzeigen angezeigt.
 
 Dokumente, Vorschaubilder, erkannter Text (OCR) und Einstellungen bleiben auf deinem Telefon. Der Text wird auf dem Gerät erkannt.
+
+Scannen und Texterkennung nutzen Google ML Kit. Es sendet technische Diagnosedaten an Google (etwa Gerätemodell, App-Version und Leistung), niemals deine Dokumente oder deren Text.
 
 Dokumente verlassen dein Telefon nur, wenn du es wählst: über das Android-Teilen-Menü, über die Freigabe im lokalen Netzwerk (von dir gestartet und beendet) oder über „Ohne Speichern senden“ (eine Kopie, die nach einer Stunde automatisch gelöscht wird).
 

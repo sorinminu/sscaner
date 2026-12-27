@@ -215,9 +215,11 @@
         <item>Fermeture à agrafe</item>
         <item>Pince de bureau</item>
     </string-array>
-    <string name="legal_privacy">SSCANER ne collecte, n\'envoie et ne partage aucune donnée personnelle. Il ne demande pas de compte et n\'affiche pas de publicités.
+    <string name="legal_privacy">Le développeur de SSCANER ne reçoit aucune donnée vous concernant, et l\'application ne partage vos documents avec personne. Il ne demande pas de compte et n\'affiche pas de publicités.
 
 Les documents, les miniatures, le texte reconnu (OCR) et les réglages restent sur votre téléphone. Le texte est reconnu sur l\'appareil.
+
+La numérisation et la reconnaissance de texte utilisent Google ML Kit, qui envoie à Google des données techniques de diagnostic (modèle du téléphone, version de l\'application, performances), jamais vos documents ni leur texte.
 
 Les documents ne quittent le téléphone que si vous le choisissez : par le menu de partage Android, par le partage sur le réseau local (démarré et arrêté par vous) ou par « Envoyer sans conserver » (une copie supprimée automatiquement après une heure).
 

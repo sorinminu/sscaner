@@ -1,0 +1,226 @@
+{
+ "ro": {
+  "name": "Română",
+  "title": "SSCANER: scaner acte și PDF",
+  "short": "Scanează acte în PDF și află din timp când expiră. Fără cont, fără reclame.",
+  "full": "Scanează actele importante și nu mai rata niciun termen. Documentele rămân pe telefonul tău.\n\nSSCANER este dosarul de acte al familiei, ținut doar pe telefon. Scanezi buletinul, permisul, polița RCA, ITP-ul sau o garanție, setezi data de expirare, iar aplicația îți amintește la timp: cu 30 de zile, cu 7 zile și cu o zi înainte.\n\nDE CE SSCANER\n• Fără cont și fără reclame.\n• Documentele nu sunt încărcate pe niciun server: rămân în memoria aplicației, pe telefon.\n• Codul sursă este public, deci oricine poate verifica ce face aplicația.\n\nTERMENE DE EXPIRARE\n• Ecranul „Documente cu termen apropiat” arată ce expiră în următoarele 30 de zile.\n• Memento-uri cu 30, 7 și 1 zi înainte și în ziua expirării.\n• Scurtături pentru termenele uzuale: +1 an pentru RCA sau rovinietă, +2 ani pentru o garanție, +10 ani pentru buletin.\n• Poți adăuga termenul direct după scanare.\n\nSCANARE\n• Decupare automată și corecție de perspectivă.\n• Mai multe pagini într-un singur PDF.\n• Carte de identitate cu ambele fețe pe o singură pagină A4.\n• Recunoașterea textului (OCR) direct pe telefon și căutare după conținut.\n\nORGANIZARE ȘI EDITARE\n• Foldere, favorite, etichete și foldere inteligente.\n• Reordonare, rotire, ștergere și extragere de pagini.\n• Semnătură, ștampilă, numerotare și redactare permanentă a datelor sensibile.\n• Export în Word și copie comprimată.\n\nPROTECȚIE\n• Blocare cu amprentă sau cu codul telefonului.\n• Copie cu parolă pentru trimitere.\n• Backup criptat cu parolă (AES-256), salvat unde alegi tu.\n• Trimitere fără păstrare: copia temporară se șterge automat după o oră.\n\nAplicația este gratuită. Întrebări și sugestii: [adresa de e-mail de contact].",
+  "shots": [
+   [
+    "Scanezi în câteva secunde",
+    "Decupare și corecție automată"
+   ],
+   [
+    "Afli din timp când expiră un act",
+    "Memento cu 30, 7 și 1 zi înainte"
+   ],
+   [
+    "Actele rămân pe telefon",
+    "Fără cont și fără reclame"
+   ],
+   [
+    "Găsești orice după text",
+    "Recunoașterea textului, direct pe telefon"
+   ],
+   [
+    "Semnezi, ascunzi, trimiți",
+    "Semnătură, redactare și copie cu parolă"
+   ]
+  ]
+ },
+ "en": {
+  "name": "English",
+  "title": "SSCANER: Document Scanner PDF",
+  "short": "Scan documents to PDF and get reminded before they expire. No account, no ads.",
+  "full": "Scan your important documents and never miss an expiry date again. Your documents stay on your phone.\n\nSSCANER is your family's document folder, kept only on your phone. Scan your ID card, driving licence, car insurance or a warranty, set the expiry date, and the app reminds you in time: 30 days, 7 days and 1 day before.\n\nWHY SSCANER\n• No account and no ads.\n• Documents are not uploaded to any server: they stay in the app's storage on your phone.\n• The source code is public, so anyone can check what the app does.\n\nEXPIRY DATES\n• The \"Documents expiring soon\" section shows what expires in the next 30 days.\n• Reminders 30, 7 and 1 day before, and on the day itself.\n• Shortcuts for common terms: +1 year for car insurance, +2 years for a warranty, +10 years for an ID card.\n• Add the date right after scanning.\n\nSCANNING\n• Automatic cropping and perspective correction.\n• Several pages in one PDF.\n• Both sides of an ID card on a single A4 page.\n• Text recognition (OCR) on the phone and search by content.\n\nORGANISE AND EDIT\n• Folders, favourites, tags and smart folders.\n• Reorder, rotate, delete and extract pages.\n• Signature, stamp, page numbers and permanent redaction of sensitive data.\n• Word export and compressed copies.\n\nPROTECTION\n• Lock with your fingerprint or phone PIN.\n• Password-protected copies for sharing.\n• Password-encrypted backup (AES-256), saved wherever you choose.\n• Send without keeping: the temporary copy is deleted automatically after one hour.\n\nThe app is free. Questions and suggestions: [contact e-mail address].",
+  "shots": [
+   [
+    "Scan in seconds",
+    "Automatic cropping and correction"
+   ],
+   [
+    "Know before it expires",
+    "Reminders 30, 7 and 1 day before"
+   ],
+   [
+    "Your documents stay on your phone",
+    "No account, no ads"
+   ],
+   [
+    "Find anything by its text",
+    "Text recognition on your phone"
+   ],
+   [
+    "Sign, redact, share",
+    "Signature, redaction, password copies"
+   ]
+  ]
+ },
+ "de": {
+  "name": "Deutsch",
+  "title": "SSCANER: Dokumente scannen",
+  "short": "Dokumente als PDF scannen und vor dem Ablauf erinnert werden. Ohne Konto.",
+  "full": "Scanne deine wichtigen Dokumente und verpasse keine Frist mehr. Deine Dokumente bleiben auf deinem Handy.\n\nSSCANER ist der Dokumentenordner deiner Familie, nur auf deinem Handy. Scanne Ausweis, Führerschein, Kfz-Versicherung oder eine Garantie, lege das Ablaufdatum fest, und die App erinnert dich rechtzeitig: 30 Tage, 7 Tage und 1 Tag vorher.\n\nWARUM SSCANER\n• Kein Konto und keine Werbung.\n• Dokumente werden auf keinen Server hochgeladen: Sie bleiben im Speicher der App auf deinem Handy.\n• Der Quellcode ist öffentlich, jeder kann prüfen, was die App tut.\n\nABLAUFDATEN\n• Der Bereich „Bald ablaufende Dokumente“ zeigt, was in den nächsten 30 Tagen abläuft.\n• Erinnerungen 30, 7 und 1 Tag vorher sowie am Tag selbst.\n• Kurzwahl für übliche Fristen: +1 Jahr für die Kfz-Versicherung, +2 Jahre für eine Garantie, +10 Jahre für den Ausweis.\n• Datum direkt nach dem Scannen festlegen.\n\nSCANNEN\n• Automatisches Zuschneiden und Perspektivkorrektur.\n• Mehrere Seiten in einem PDF.\n• Beide Seiten des Ausweises auf einer A4-Seite.\n• Texterkennung (OCR) auf dem Handy und Suche nach Inhalt.\n\nORDNEN UND BEARBEITEN\n• Ordner, Favoriten, Tags und intelligente Ordner.\n• Seiten sortieren, drehen, löschen und extrahieren.\n• Unterschrift, Stempel, Seitenzahlen und dauerhaftes Schwärzen sensibler Daten.\n• Word-Export und komprimierte Kopien.\n\nSCHUTZ\n• Sperre mit Fingerabdruck oder Geräte-PIN.\n• Passwortgeschützte Kopien zum Teilen.\n• Mit Passwort verschlüsseltes Backup (AES-256), gespeichert, wo du willst.\n• Senden ohne Speichern: Die temporäre Kopie wird nach einer Stunde automatisch gelöscht.\n\nDie App ist kostenlos. Fragen und Vorschläge: [Kontakt-E-Mail].",
+  "shots": [
+   [
+    "In Sekunden gescannt",
+    "Automatisch zugeschnitten und korrigiert"
+   ],
+   [
+    "Fristen rechtzeitig im Blick",
+    "Erinnerung 30, 7 und 1 Tag vorher"
+   ],
+   [
+    "Deine Dokumente bleiben bei dir",
+    "Kein Konto, keine Werbung"
+   ],
+   [
+    "Alles über den Text finden",
+    "Texterkennung auf dem Handy"
+   ],
+   [
+    "Unterschreiben, schwärzen, teilen",
+    "Unterschrift, Schwärzung, Passwortkopie"
+   ]
+  ]
+ },
+ "fr": {
+  "name": "Français",
+  "title": "SSCANER : scanner documents",
+  "short": "Scannez vos papiers en PDF et soyez prévenu avant leur expiration. Sans compte.",
+  "full": "Scannez vos papiers importants et ne ratez plus aucune échéance. Vos documents restent sur votre téléphone.\n\nSSCANER est le dossier de papiers de votre famille, gardé uniquement sur votre téléphone. Scannez votre carte d'identité, votre permis, votre assurance auto ou une garantie, indiquez la date d'expiration, et l'application vous prévient à temps : 30 jours, 7 jours et 1 jour avant.\n\nPOURQUOI SSCANER\n• Pas de compte, pas de publicité.\n• Les documents ne sont envoyés sur aucun serveur : ils restent dans l'application, sur votre téléphone.\n• Le code source est public : chacun peut vérifier ce que fait l'application.\n\nDATES D'EXPIRATION\n• La section « Documents bientôt expirés » montre ce qui expire dans les 30 prochains jours.\n• Rappels 30, 7 et 1 jour avant, et le jour même.\n• Raccourcis pour les durées courantes : +1 an pour l'assurance auto, +2 ans pour une garantie, +10 ans pour une carte d'identité.\n• Ajoutez la date juste après le scan.\n\nNUMÉRISATION\n• Recadrage automatique et correction de perspective.\n• Plusieurs pages dans un seul PDF.\n• Recto et verso de la carte d'identité sur une seule page A4.\n• Reconnaissance de texte (OCR) sur le téléphone et recherche dans le contenu.\n\nORGANISER ET MODIFIER\n• Dossiers, favoris, étiquettes et dossiers intelligents.\n• Réordonner, pivoter, supprimer et extraire des pages.\n• Signature, tampon, numérotation et caviardage définitif des données sensibles.\n• Export Word et copie compressée.\n\nPROTECTION\n• Verrouillage par empreinte ou code du téléphone.\n• Copies protégées par mot de passe pour le partage.\n• Sauvegarde chiffrée par mot de passe (AES-256), enregistrée où vous voulez.\n• Envoi sans conservation : la copie temporaire est supprimée automatiquement au bout d'une heure.\n\nL'application est gratuite. Questions et suggestions : [adresse e-mail de contact].",
+  "shots": [
+   [
+    "Scannez en quelques secondes",
+    "Recadrage et correction automatiques"
+   ],
+   [
+    "Prévenu avant l'expiration",
+    "Rappels 30, 7 et 1 jour avant"
+   ],
+   [
+    "Vos papiers restent chez vous",
+    "Sans compte, sans publicité"
+   ],
+   [
+    "Retrouvez tout par le texte",
+    "Reconnaissance de texte sur le téléphone"
+   ],
+   [
+    "Signez, caviardez, partagez",
+    "Signature, caviardage, copie protégée"
+   ]
+  ]
+ },
+ "it": {
+  "name": "Italiano",
+  "title": "SSCANER: scanner documenti",
+  "short": "Scansiona documenti in PDF e ricevi un avviso prima che scadano. Niente account.",
+  "full": "Scansiona i tuoi documenti importanti e non perdere più una scadenza. I documenti restano sul tuo telefono.\n\nSSCANER è la cartella dei documenti della tua famiglia, conservata solo sul telefono. Scansiona carta d'identità, patente, assicurazione auto o una garanzia, imposta la data di scadenza e l'app ti avvisa in tempo: 30 giorni, 7 giorni e 1 giorno prima.\n\nPERCHÉ SSCANER\n• Nessun account e nessuna pubblicità.\n• I documenti non vengono caricati su alcun server: restano nella memoria dell'app, sul telefono.\n• Il codice sorgente è pubblico: chiunque può verificare cosa fa l'app.\n\nSCADENZE\n• La sezione «Documenti in scadenza» mostra cosa scade nei prossimi 30 giorni.\n• Promemoria 30, 7 e 1 giorno prima e il giorno stesso.\n• Scorciatoie per le durate comuni: +1 anno per l'assicurazione auto, +2 anni per una garanzia, +10 anni per la carta d'identità.\n• Aggiungi la data subito dopo la scansione.\n\nSCANSIONE\n• Ritaglio automatico e correzione della prospettiva.\n• Più pagine in un unico PDF.\n• Fronte e retro della carta d'identità su una sola pagina A4.\n• Riconoscimento del testo (OCR) sul telefono e ricerca nel contenuto.\n\nORGANIZZARE E MODIFICARE\n• Cartelle, preferiti, etichette e cartelle intelligenti.\n• Riordina, ruota, elimina ed estrai pagine.\n• Firma, timbro, numerazione e oscuramento definitivo dei dati sensibili.\n• Esportazione in Word e copia compressa.\n\nPROTEZIONE\n• Blocco con impronta o PIN del telefono.\n• Copie protette da password per la condivisione.\n• Backup cifrato con password (AES-256), salvato dove vuoi.\n• Invio senza conservare: la copia temporanea viene eliminata automaticamente dopo un'ora.\n\nL'app è gratuita. Domande e suggerimenti: [indirizzo e-mail di contatto].",
+  "shots": [
+   [
+    "Scansioni in pochi secondi",
+    "Ritaglio e correzione automatici"
+   ],
+   [
+    "Sai in tempo cosa scade",
+    "Promemoria 30, 7 e 1 giorno prima"
+   ],
+   [
+    "I documenti restano sul telefono",
+    "Senza account, senza pubblicità"
+   ],
+   [
+    "Trovi tutto dal testo",
+    "Riconoscimento del testo sul telefono"
+   ],
+   [
+    "Firma, oscura, condividi",
+    "Firma, oscuramento, copia con password"
+   ]
+  ]
+ },
+ "es": {
+  "name": "Español",
+  "title": "SSCANER: escáner documentos",
+  "short": "Escanea documentos en PDF y recibe un aviso antes de que caduquen. Sin cuenta.",
+  "full": "Escanea tus documentos importantes y no vuelvas a olvidar una fecha de caducidad. Tus documentos se quedan en tu teléfono.\n\nSSCANER es la carpeta de documentos de tu familia, guardada solo en tu teléfono. Escanea el DNI, el carné de conducir, el seguro del coche o una garantía, indica la fecha de caducidad y la aplicación te avisa a tiempo: 30 días, 7 días y 1 día antes.\n\nPOR QUÉ SSCANER\n• Sin cuenta y sin anuncios.\n• Los documentos no se suben a ningún servidor: se quedan en la aplicación, en tu teléfono.\n• El código fuente es público: cualquiera puede comprobar lo que hace la aplicación.\n\nFECHAS DE CADUCIDAD\n• La sección «Documentos que caducan pronto» muestra lo que caduca en los próximos 30 días.\n• Avisos 30, 7 y 1 día antes, y el mismo día.\n• Atajos para los plazos habituales: +1 año para el seguro del coche, +2 años para una garantía, +10 años para el DNI.\n• Añade la fecha justo después de escanear.\n\nESCANEO\n• Recorte automático y corrección de perspectiva.\n• Varias páginas en un solo PDF.\n• Las dos caras del DNI en una sola página A4.\n• Reconocimiento de texto (OCR) en el teléfono y búsqueda por contenido.\n\nORGANIZAR Y EDITAR\n• Carpetas, favoritos, etiquetas y carpetas inteligentes.\n• Reordenar, girar, eliminar y extraer páginas.\n• Firma, sello, numeración y tachado permanente de datos sensibles.\n• Exportación a Word y copia comprimida.\n\nPROTECCIÓN\n• Bloqueo con huella o PIN del teléfono.\n• Copias protegidas con contraseña para compartir.\n• Copia de seguridad cifrada con contraseña (AES-256), guardada donde quieras.\n• Enviar sin guardar: la copia temporal se borra automáticamente al cabo de una hora.\n\nLa aplicación es gratuita. Preguntas y sugerencias: [correo de contacto].",
+  "shots": [
+   [
+    "Escanea en segundos",
+    "Recorte y corrección automáticos"
+   ],
+   [
+    "Sabes a tiempo qué caduca",
+    "Avisos 30, 7 y 1 día antes"
+   ],
+   [
+    "Tus documentos, en tu teléfono",
+    "Sin cuenta y sin anuncios"
+   ],
+   [
+    "Encuentra todo por el texto",
+    "Reconocimiento de texto en el teléfono"
+   ],
+   [
+    "Firma, tacha, comparte",
+    "Firma, tachado y copia con contraseña"
+   ]
+  ]
+ },
+ "pl": {
+  "name": "Polski",
+  "title": "SSCANER: skaner dokumentów",
+  "short": "Skanuj dokumenty do PDF i dostań przypomnienie przed końcem ważności. Bez konta.",
+  "full": "Skanuj ważne dokumenty i nie przegap żadnego terminu. Twoje dokumenty zostają w telefonie.\n\nSSCANER to rodzinna teczka na dokumenty, trzymana tylko w telefonie. Zeskanuj dowód osobisty, prawo jazdy, polisę OC lub gwarancję, ustaw datę ważności, a aplikacja przypomni ci w porę: 30 dni, 7 dni i 1 dzień wcześniej.\n\nDLACZEGO SSCANER\n• Bez konta i bez reklam.\n• Dokumenty nie są wysyłane na żaden serwer: zostają w pamięci aplikacji, w telefonie.\n• Kod źródłowy jest publiczny, więc każdy może sprawdzić, co robi aplikacja.\n\nTERMINY WAŻNOŚCI\n• Sekcja „Dokumenty z bliskim terminem” pokazuje, co wygasa w ciągu 30 dni.\n• Przypomnienia 30, 7 i 1 dzień wcześniej oraz w dniu wygaśnięcia.\n• Skróty dla typowych terminów: +1 rok dla OC, +2 lata dla gwarancji, +10 lat dla dowodu osobistego.\n• Datę dodasz zaraz po skanowaniu.\n\nSKANOWANIE\n• Automatyczne kadrowanie i korekcja perspektywy.\n• Wiele stron w jednym PDF.\n• Obie strony dowodu osobistego na jednej stronie A4.\n• Rozpoznawanie tekstu (OCR) w telefonie i wyszukiwanie po treści.\n\nPORZĄDKOWANIE I EDYCJA\n• Foldery, ulubione, tagi i foldery inteligentne.\n• Zmiana kolejności, obracanie, usuwanie i wyodrębnianie stron.\n• Podpis, pieczątka, numeracja i trwałe zaczernianie wrażliwych danych.\n• Eksport do Worda i kopia skompresowana.\n\nOCHRONA\n• Blokada odciskiem palca lub kodem telefonu.\n• Kopie chronione hasłem do udostępniania.\n• Kopia zapasowa szyfrowana hasłem (AES-256), zapisana tam, gdzie wybierzesz.\n• Wyślij bez zachowania: tymczasowa kopia jest usuwana automatycznie po godzinie.\n\nAplikacja jest bezpłatna. Pytania i sugestie: [adres e-mail do kontaktu].",
+  "shots": [
+   [
+    "Skanujesz w kilka sekund",
+    "Automatyczne kadrowanie i korekcja"
+   ],
+   [
+    "Wiesz, zanim coś wygaśnie",
+    "Przypomnienia 30, 7 i 1 dzień wcześniej"
+   ],
+   [
+    "Dokumenty zostają w telefonie",
+    "Bez konta, bez reklam"
+   ],
+   [
+    "Znajdziesz wszystko po tekście",
+    "Rozpoznawanie tekstu w telefonie"
+   ],
+   [
+    "Podpisz, zaczernij, wyślij",
+    "Podpis, zaczernianie, kopia z hasłem"
+   ]
+  ]
+ },
+ "hu": {
+  "name": "Magyar",
+  "title": "SSCANER: dokumentum szkenner",
+  "short": "Szkennelj PDF-be, és kapj emlékeztetőt lejárat előtt. Fiók és reklám nélkül.",
+  "full": "Szkenneld be a fontos irataidat, és ne maradj le egyetlen határidőről sem. A dokumentumaid a telefonodon maradnak.\n\nAz SSCANER a családod irattartója, csak a telefonodon. Szkenneld be a személyit, a jogosítványt, a kötelező biztosítást vagy egy garanciajegyet, állítsd be a lejárati dátumot, és az alkalmazás időben szól: 30, 7 és 1 nappal előtte.\n\nMIÉRT AZ SSCANER\n• Nincs fiók és nincs reklám.\n• A dokumentumok nem kerülnek fel semmilyen szerverre: az alkalmazás tárhelyén maradnak, a telefonodon.\n• A forráskód nyilvános, így bárki ellenőrizheti, mit csinál az alkalmazás.\n\nLEJÁRATI DÁTUMOK\n• A „Hamarosan lejáró dokumentumok” rész mutatja, mi jár le a következő 30 napban.\n• Emlékeztető 30, 7 és 1 nappal előtte, valamint a lejárat napján.\n• Gyorsgombok a szokásos időtartamokhoz: +1 év a kötelező biztosításhoz, +2 év a garanciához, +10 év a személyihez.\n• A dátumot rögtön a beolvasás után megadhatod.\n\nBEOLVASÁS\n• Automatikus vágás és perspektívajavítás.\n• Több oldal egyetlen PDF-ben.\n• A személyi mindkét oldala egyetlen A4-es oldalon.\n• Szövegfelismerés (OCR) a telefonon és keresés a tartalomban.\n\nRENDSZEREZÉS ÉS SZERKESZTÉS\n• Mappák, kedvencek, címkék és intelligens mappák.\n• Oldalak átrendezése, forgatása, törlése és kiemelése.\n• Aláírás, bélyegző, oldalszámozás és érzékeny adatok végleges kitakarása.\n• Word-export és tömörített másolat.\n\nVÉDELEM\n• Zárolás ujjlenyomattal vagy a telefon kódjával.\n• Jelszóval védett másolat megosztáshoz.\n• Jelszóval titkosított biztonsági mentés (AES-256), oda mentve, ahová szeretnéd.\n• Küldés megőrzés nélkül: az ideiglenes másolat egy óra múlva automatikusan törlődik.\n\nAz alkalmazás ingyenes. Kérdések és javaslatok: [kapcsolattartási e-mail-cím].",
+  "shots": [
+   [
+    "Beolvasás pár másodperc alatt",
+    "Automatikus vágás és javítás"
+   ],
+   [
+    "Időben tudod, mi jár le",
+    "Emlékeztető 30, 7 és 1 nappal előtte"
+   ],
+   [
+    "Az iratok a telefonon maradnak",
+    "Fiók és reklám nélkül"
+   ],
+   [
+    "Keress a szövegben is",
+    "Szövegfelismerés a telefonon"
+   ],
+   [
+    "Aláírás, kitakarás, küldés",
+    "Aláírás, kitakarás, jelszavas másolat"
+   ]
+  ]
+ }
+}

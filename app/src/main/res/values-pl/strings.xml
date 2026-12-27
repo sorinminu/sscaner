@@ -215,9 +215,11 @@
         <item>Zapięcie na spinacz</item>
         <item>Spinacz biurowy</item>
     </string-array>
-    <string name="legal_privacy">SSCANER nie zbiera, nie wysyła i nie udostępnia danych osobowych. Nie wymaga konta i nie wyświetla reklam.
+    <string name="legal_privacy">Twórca SSCANER nie otrzymuje żadnych twoich danych, a aplikacja nikomu nie udostępnia twoich dokumentów. Nie wymaga konta i nie wyświetla reklam.
 
 Dokumenty, miniatury, rozpoznany tekst (OCR) i ustawienia pozostają na Twoim telefonie. Tekst jest rozpoznawany na urządzeniu.
+
+Skanowanie i rozpoznawanie tekstu korzystają z Google ML Kit, który wysyła do Google techniczne dane diagnostyczne (np. model telefonu, wersję aplikacji i wydajność), nigdy dokumenty ani ich treść.
 
 Dokumenty opuszczają telefon tylko wtedy, gdy wybierzesz: przez menu udostępniania Androida, przez udostępnianie w sieci lokalnej (uruchamiane i zatrzymywane przez Ciebie) albo przez „Wyślij bez zachowywania” (kopia usuwana automatycznie po godzinie).
 

@@ -215,9 +215,11 @@
         <item>Kapocs-zárás</item>
         <item>Irodai csipesz</item>
     </string-array>
-    <string name="legal_privacy">Az SSCANER nem gyűjt, nem küld és nem oszt meg személyes adatokat. Nem kér fiókot, és nem jelenít meg hirdetéseket.
+    <string name="legal_privacy">Az SSCANER fejlesztője semmilyen adatot nem kap rólad, és az alkalmazás senkivel nem osztja meg a dokumentumaidat. Nem kér fiókot, és nem jelenít meg hirdetéseket.
 
 A dokumentumok, a bélyegképek, a felismert szöveg (OCR) és a beállítások a telefonodon maradnak. A szövegfelismerés az eszközön történik.
+
+A beolvasás és a szövegfelismerés a Google ML Kitet használja, amely technikai diagnosztikai adatokat küld a Google-nek (például a telefon típusát, az alkalmazás verzióját és a teljesítményt), a dokumentumokat és azok szövegét soha.
 
 A dokumentumok csak akkor hagyják el a telefont, ha te döntesz: az Android megosztási menüvel, a helyi hálózaton történő megosztással (te indítod és állítod le), vagy a „Küldés mentés nélkül” funkcióval (egy órán belül automatikusan törölt másolat).
 

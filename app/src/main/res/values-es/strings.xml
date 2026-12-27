@@ -215,9 +215,11 @@
         <item>Cierre con broche</item>
         <item>Clip de oficina</item>
     </string-array>
-    <string name="legal_privacy">SSCANER no recopila, no envía y no comparte datos personales. No pide cuenta y no muestra anuncios.
+    <string name="legal_privacy">El desarrollador de SSCANER no recibe ningún dato tuyo, y la aplicación no comparte tus documentos con nadie. No pide cuenta y no muestra anuncios.
 
 Los documentos, las miniaturas, el texto reconocido (OCR) y los ajustes se quedan en tu teléfono. El texto se reconoce en el dispositivo.
+
+El escaneo y el reconocimiento de texto usan Google ML Kit, que envía a Google datos técnicos de diagnóstico (como el modelo del teléfono, la versión de la aplicación y el rendimiento), nunca tus documentos ni su texto.
 
 Los documentos salen del teléfono solo si tú lo eliges: mediante el menú de compartir de Android, mediante el uso compartido en la red local (iniciado y detenido por ti) o mediante «Enviar sin conservar» (una copia que se borra automáticamente tras una hora).
 

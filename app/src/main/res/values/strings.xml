@@ -215,9 +215,11 @@
         <item>Clasp closure</item>
         <item>Binder clip</item>
     </string-array>
-    <string name="legal_privacy">SSCANER does not collect, send or share personal data. It does not require an account and does not show ads.
+    <string name="legal_privacy">The developer of SSCANER receives no data about you, and the app does not share your documents with anyone. It does not require an account and does not show ads.
 
 Documents, thumbnails, recognised text (OCR) and settings stay on your phone. Text is recognised on the device.
+
+Scanning and text recognition use Google ML Kit. It sends Google technical diagnostic data (such as the phone model, app version and performance), never your documents or their text.
 
 Documents leave your phone only when you choose: through the Android sharing menu, through local network sharing (started and stopped by you) or through “Send without keeping” (a copy deleted automatically after one hour).
 
