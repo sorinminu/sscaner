@@ -1,5 +1,6 @@
 // Generează capturile pentru Google Play (1080×1920) din capturile reale ale aplicației.
 //
+// 0. Fără capturi reale: node store/capturi/ecrane.js desenează ecranele aplicației în brute/<limbă>/.
 // 1. Pune capturile de pe telefon în store/capturi/brute/1.png … 5.png (aceleași pentru toate limbile)
 //    sau în store/capturi/brute/<limbă>/1.png … 5.png (de exemplu brute/de/2.png), dacă vrei aplicația în limba respectivă.
 //    Ordinea: 1 scanare, 2 „Documente cu termen apropiat”, 3 lista de documente, 4 căutare, 5 editorul de pagini.
